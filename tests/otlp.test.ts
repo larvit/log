@@ -2091,10 +2091,32 @@ test("a Queue with no otlpProtocol reads back http/json", t => {
 	t.end();
 });
 
-test("queue.conf.storage is hidden from stringify and spread, and otherwise a plain conf key", t => {
+test("queue.conf.storage is hidden from stringify and spread", t => {
 	const storage = fakeStorage(false);
 
-	t.deepEqual(Object.getOwnPropertyDescriptor(new Queue({ otlpHttpBaseURI: "http://127.0.0.1:4318", storage }).conf, "storage"), { configurable: true, enumerable: false, value: storage, writable: true }, "non-enumerable is its one difference");
+	t.strictEqual(Object.getOwnPropertyDescriptor(new Queue({ otlpHttpBaseURI: "http://127.0.0.1:4318", storage }).conf, "storage")?.enumerable, false);
+	t.end();
+});
+
+test("queue.conf refuses a write to a key the queue reads only at construction, and reads back what it sends with", async t => {
+	const { calls, fetch } = fetchRecorder();
+	const storage = fakeStorage(false);
+	const queue = new Queue({ acceptPlainHttpCredentials: true, fetch, key: "first", otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: "http/json", report: () => {}, storage });
+	const writes: Record<string, unknown> = { acceptPlainHttpCredentials: false, key: "second", otlpHttpBaseURI: "http://elsewhere.example:4318", otlpProtocol: "http/protobuf", storage: fakeStorage(false) };
+
+	for (const [key, value] of Object.entries(writes)) {
+		t.throws(() => { (queue.conf as Record<string, unknown>)[key] = value; }, `a write to ${key} throws`);
+	}
+
+	t.deepEqual(
+		{ acceptPlainHttpCredentials: queue.conf.acceptPlainHttpCredentials, key: queue.conf.key, otlpHttpBaseURI: queue.conf.otlpHttpBaseURI, otlpProtocol: queue.conf.otlpProtocol, storage: queue.conf.storage },
+		{ acceptPlainHttpCredentials: true, key: "first", otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: "http/json", storage },
+		"each reads back as given",
+	);
+
+	queue.enqueue(resourceLogsOf("after the writes"));
+	await queue.flush();
+	t.strictEqual(calls[0].url, "http://127.0.0.1:4318/v1/logs", "the batch goes to the endpoint conf reads back");
 	t.end();
 });
 

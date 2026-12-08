@@ -88,7 +88,13 @@ export class Queue implements OtlpQueue {
 		};
 
 		// A browser's localStorage holds the origin's session tokens, so no stringify or spread may carry it.
-		Object.defineProperty(this.conf, "storage", { configurable: true, enumerable: false, value: conf.storage, writable: true });
+		Object.defineProperty(this.conf, "storage", { configurable: true, enumerable: false, value: conf.storage, writable: false });
+
+		// The sender reads these once, and the store is loaded once, so a write would leave conf naming an endpoint,
+		// protocol or store the queue doesn't use. Read-only, a write throws instead.
+		for (const key of ["acceptPlainHttpCredentials", "key", "otlpHttpBaseURI", "otlpProtocol"]) {
+			Object.defineProperty(this.conf, key, { writable: false });
+		}
 
 		// An option that is no number above zero (a given 0, a negative or NaN) would retry at once, drop everything or
 		// never flush on size. Zero is rejected too, though a batchDelayMs of 0 once meant the next tick: a delay that

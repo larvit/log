@@ -12,6 +12,11 @@ change in your code, now or before 3.0.0.
 
 ### Action needed
 
+- **Build a new `Queue` to change its endpoint, protocol or store, since `queue.conf` now throws on
+  a write to one.** A write to `acceptPlainHttpCredentials`, `key`, `otlpHttpBaseURI`,
+  `otlpProtocol` or `storage` changed what `queue.conf` read back but not what the queue sent with,
+  and a replaced `storage` or `key` was saved to without ever being loaded from. Each is now
+  read-only, and a write to one throws a `TypeError` in strict-mode code, such as a module.
 - **Pass `1` where you passed `0` for a `Queue`'s `batchDelayMs` or `retryDelayMs`.** A zero, negative or `NaN` `batchDelayMs`, `maxBatchBytes`, `maxItems` or `retryDelayMs` now warns once and uses the default. A `0` for a delay, which sent or retried at once, now waits 1000 ms. The warning goes to the queue's `report`, or to the `Log`'s `stderr` for a queue it built.
 - **Name the span of a `Log` with an OTLP queue before 3.0.0 throws without `spanName`.** The `Log` warns once now. It fires on a `Log` given `otlpQueue`, and on a child or clone of one with `otlpHttpBaseURI` or `otlpQueue`.
 - **Move `colors`, `format`, `printTraceInfo` and `stdout` to `consoleTransport`, and the `otlp*`

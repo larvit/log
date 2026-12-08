@@ -33,7 +33,12 @@ export type QueueConf = {
 	storage?: QueueStorage;
 };
 
-export type ResolvedQueueConf = QueueConf & Required<Pick<QueueConf, "acceptPlainHttpCredentials" | "batchDelayMs" | "clock" | "key" | "maxBatchBytes" | "maxItems" | "otlpProtocol" | "report" | "retryDelayMs">>;
+// The keys a Queue reads only at construction, which its conf so makes read-only.
+type ReadOnceKey = "acceptPlainHttpCredentials" | "key" | "otlpHttpBaseURI" | "otlpProtocol" | "storage";
+
+export type ResolvedQueueConf = Omit<QueueConf, ReadOnceKey>
+	& Readonly<Pick<QueueConf, "storage"> & Required<Pick<QueueConf, Exclude<ReadOnceKey, "storage">>>>
+	& Required<Pick<QueueConf, "batchDelayMs" | "clock" | "maxBatchBytes" | "maxItems" | "report" | "retryDelayMs">>;
 
 // A queue's protocol when its conf sets none, which a Log also reads to recognise its own default queue.
 export const DEFAULT_OTLP_PROTOCOL = "http/json";
