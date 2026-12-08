@@ -19,7 +19,6 @@
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 |  |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
-| 01a256c9-99f1-7242-b5d9-b65debe9bc67 | 2.7.0 |  |  | **Deprecate `parentLog` together with `traceparent`.** | 1 | 1 | 2 | 2 | 2 | 4 by 4 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.7.0 |  |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 |  |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
@@ -48,7 +47,7 @@
 | 01a256c9-99f1-7242-b5d9-b66aa610728f | 3.0.0 |  | decision | **Write `MIGRATION.md`: one entry per 3.0.0 item, with the 2.x spelling and the 3.0.0 spelling.** | 1 | 2 | 2 | 3 | 3 | 1 by 8 | 2.0 |
 | 01a256c9-99f1-7242-b5d9-b66b07a6e5fb | 3.0.0 |  |  | **Retry only what OTLP/HTTP calls retryable: 429, 502, 503 and 504.** | 1 | 1 | 2 | 2 | 2 | 2 by 5 | 1.8 |
 | 01a256c9-99f1-7242-b5d9-b66c67b3e0fe | 3.0.0 |  |  | **Stop a child inheriting `spanName`.** | 1 | 1 | 2 | 2 | 1 | 4 by 4 | 1.8 |
-| 01a256c9-99f1-7242-b5d9-b66d5055a712 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b65debe9bc67 |  | **Allow `parentLog` with `traceparent`.** | 2 | 1 | 2 | 3 | 3 | 4 by 8 | 1.8 |
+| 01a256c9-99f1-7242-b5d9-b66d5055a712 | 3.0.0 |  |  | **Allow `parentLog` with `traceparent`.** | 2 | 1 | 2 | 3 | 3 | 4 by 8 | 1.8 |
 | 01a256c9-99f1-7242-b5d9-b66e1b1a6303 | 3.0.0 |  |  | **Make `LogInt` `Logger` plus its own members, `enabled`, `flush` and `sampled` required.** | 1 | 1 | 2 | 2 | 2 | 4 by 5 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b66ff1bb7021 | 3.0.0 |  |  | **Attach a child's log records to its own span instead of the parent's.** | 2 | 1 | 2 | 3 | 2 | 4 by 6 | 1.6 |
 | 01a256c9-99f1-7242-b5d9-b67004779439 | 3.0.0 |  |  | **Keep the auth scheme when an allow-listed `authorization` records `REDACTED`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
@@ -266,16 +265,6 @@ Touches:
 - `package.json`: lines 10-23 (small)
 - `release-tooling/test-node.mjs`
 - `README.md`: `## Audience` (small), `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b65debe9bc67. Deprecate `parentLog` together with `traceparent`.
-
-Today `traceparent` is silently ignored.
-
-Touches:
-
-- `log/deprecated-options/default-changes-in-3.ts`: `defaultChangeWarnings` (small)
-- `README.md`: `## Join an incoming trace` (small), `## Options` (small)
-- `tests/trace-context.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b65e251d21b2. Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.
 
