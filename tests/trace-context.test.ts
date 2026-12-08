@@ -136,6 +136,7 @@ test("traceparent adoption: incoming joins; malformed, parentLog and clone do no
 
 	t.strictEqual(v230Child.span.parentSpanId, parent.span.spanId, "a parentLog written against v2.3.0 is nested under");
 	t.strictEqual(v230Child.sampled, true, "and its missing sampled reads as sampled");
+	t.strictEqual(new Log({ parentLog: v230Parent, traceSampleRatio: 0 }).sampled, true, "whatever the child's traceSampleRatio");
 	v230Parent.info("forwarded", forwarded);
 
 	// A clone is its own trace, never re-adopting the base's traceparent.
@@ -305,7 +306,7 @@ test("an incoming traceparent's flag and a parent's decision win over traceSampl
 	t.end();
 });
 
-test("an unsampled ratio exports the entries and no spans", async t => {
+test("a trace the ratio leaves unsampled exports the entries and no spans", async t => {
 	const { calls, fetch } = fetchRecorder();
 	const log = new Log({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", stderr: () => {}, stdout: () => {}, traceSampleRatio: 0 });
 
@@ -318,21 +319,23 @@ test("an unsampled ratio exports the entries and no spans", async t => {
 });
 
 test("a traceSampleRatio outside 0 to 1 throws", t => {
-	for (const traceSampleRatio of [-0.1, 1.1, NaN, "0.5" as unknown as number]) {
-		t.throws(() => new Log({ traceSampleRatio }), `${String(traceSampleRatio)} is refused`);
-	}
+	t.throws(() => new Log({ traceSampleRatio: -0.1 }), "-0.1 is refused");
+	t.throws(() => new Log({ traceSampleRatio: 1.1 }), "1.1 is refused");
+	t.throws(() => new Log({ traceSampleRatio: NaN }), "NaN is refused");
+	t.throws(() => new Log({ traceSampleRatio: "0.5" as unknown as number }), "the string \"0.5\" is refused");
+	t.throws(() => new Log({ parentLog: new Log(), traceSampleRatio: 2 }), "and 2 on a child, whose parent decides");
 
-	t.throws(() => new Log({ parentLog: new Log(), traceSampleRatio: 2 }), "and on a child, whose parent decides");
+	const messageFor = (traceSampleRatio: number): string => {
+		try {
+			new Log({ traceSampleRatio });
+		} catch (err) {
+			return (err as Error).message;
+		}
 
-	let message = "";
+		return "";
+	};
 
-	try {
-		new Log({ traceSampleRatio: 2 });
-	} catch (err) {
-		message = (err as Error).message;
-	}
-
-	t.strictEqual(message, "Invalid conf.traceSampleRatio: \"2\", which takes a number from 0 to 1", "the error names the option, the value and the range");
-
+	t.ok(/traceSampleRatio.*number 2\b.*0 to 1/.test(messageFor(2)), "the error names the option, the value with its type, and the range");
+	t.ok(/traceSampleRatio.*string 0\.5\b/.test(messageFor("0.5" as unknown as number)), "and says a string is a string");
 	t.end();
 });
