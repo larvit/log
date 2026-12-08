@@ -1410,6 +1410,19 @@ test("OTLP puts the context's service.* and deployment.* keys on the resource, a
 	t.end();
 });
 
+test("OTLP names a service with no service.name context key unnamed-service", async t => {
+	const { calls, fetch } = fetchRecorder();
+	const log = new Log({ otlpQueue: new Queue({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318" }), stderr: () => {} });
+
+	log.info("anonymous");
+	await log.end();
+
+	const serviceName = calls.find(call => call.path === "/v1/logs")!.body.resourceLogs[0].resource.attributes[0];
+
+	t.deepEqual(serviceName, { key: "service.name", value: { stringValue: "unnamed-service" } }, "the resource's service.name is the default");
+	t.end();
+});
+
 for (const [scope, expected, name] of [
 	[{ process: { versions: { node: "22.12.0" } } }, "nodejs", "a process naming a Node version, as Node, Bun and Deno 2 have"],
 	[{ process: { env: {} } }, "webjs", "a process with only an env, as React Native has"],
