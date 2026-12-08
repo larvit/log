@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 
 import { chromium } from "playwright";
 
-const RATES = [1, 10];
+const RATES = [1, 20];
 const SAVES_PER_RATE = 21;
 
 execFileSync("npm", ["run", "build"], { stdio: "inherit" });
@@ -28,7 +28,7 @@ const page = await browser.newPage();
 
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 
-// A send that never settles keeps every entry queued. The entries are sized so a full queue holds
+// A send that never settles keeps the queue full. The entries are sized so a full queue holds
 // about 1 MiB, near the 1.1 MiB README → Audience states.
 const full = await page.evaluate(async () => {
 	const { Log, otlpTransport } = await import("/index.js");
@@ -62,9 +62,45 @@ const full = await page.evaluate(async () => {
 	return { chars: saved.value.length, items: globalThis.saved.payloads.length };
 });
 
+// Lighthouse's benchmark index, computed as its computeBenchmarkIndex does: how many times a second
+// the page builds a 10,000-character string, and copies a 100,000-item array, each divided by 10,
+// then averaged. Lighthouse's throttling guide picks the slowdown that emulates a phone from it.
+const benchmarkIndex = await page.evaluate(() => {
+	const perSecondOverTen = work => {
+		const start = performance.now();
+		let iterations = 0;
+
+		while (iterations % 10 !== 0 || performance.now() - start < 500) {
+			work(iterations);
+			iterations++;
+		}
+
+		return Math.round(iterations / 10 / ((performance.now() - start) / 1000));
+	};
+	const arrays = [Array.from({ length: 100_000 }, (_, i) => i), Array.from({ length: 100_000 }, (_, i) => i)];
+	const buildString = () => {
+		let text = "";
+
+		for (let i = 0; i < 10_000; i++) {
+			text += "a";
+		}
+
+		return text;
+	};
+	const copyArray = iteration => {
+		const [source, target] = iteration % 2 === 0 ? arrays : [arrays[1], arrays[0]];
+
+		for (let i = 0; i < source.length; i++) {
+			target[i] = source[i];
+		}
+	};
+
+	return (perSecondOverTen(buildString) + perSecondOverTen(copyArray)) / 2;
+});
+
 const cdp = await page.context().newCDPSession(page);
 
-console.log(`CPU: ${cpus()[0].model}`);
+console.log(`CPU: ${cpus()[0].model}, Lighthouse benchmark index ${Math.round(benchmarkIndex)}`);
 console.log(`Full queue: ${full.items} items, ${(full.chars / (2 ** 20)).toFixed(2)} Mi characters`);
 
 for (const rate of RATES) {
@@ -74,9 +110,12 @@ for (const rate of RATES) {
 		const durations = [];
 
 		for (let i = 0; i < saves; i++) {
+			// Moves the oldest payload last, so each save stores a new value, as the queue's saves do.
+			// setItem returns without storing anything when given the value the key already holds.
+			globalThis.saved.payloads.push(globalThis.saved.payloads.shift());
+
 			const start = performance.now();
 
-			// Overwrites the full queue its last save stored, as each save does.
 			localStorage.setItem(globalThis.saved.key, JSON.stringify(globalThis.saved.payloads));
 			durations.push(performance.now() - start);
 		}
