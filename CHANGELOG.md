@@ -7,7 +7,8 @@ list replaces are deprecated and keep working until 3.0.0. A string `format` oth
 `"json"` now warns, and the entry a formatter takes has a new name, `LogEntry`. A second entry
 point, `@larvit/log/otel`, exports the spans that OpenTelemetry's instrumentation packages record.
 A `Log` also warns once on `stderr` when 3.0.0 will turn its text colour off, will need a `spanName`
-it lacks, or will nest under a `traceparent` it ignores today. Only `### Action needed` asks for a change in your code, now or before 3.0.0.
+it lacks, or will nest under a `traceparent` it ignores today. Only `### Action needed` asks for a
+change in your code, now or before 3.0.0.
 
 ### Action needed
 
@@ -42,11 +43,12 @@ it lacks, or will nest under a `traceparent` it ignores today. Only `### Action 
 - **Match `telemetry.sdk.language` on `nodejs` or `webjs`, where you matched `ecmascript`.** The
   exported resource now carries the OpenTelemetry semantic conventions' value: `nodejs` on Node, Bun
   and Deno 2, and `webjs` in a browser or React Native.
-- **Pass `traceparent` or `parentLog`, not both, before 3.0.0 nests under `traceparent`.** Today
-  `traceparent` is ignored beside `parentLog`, and such a `Log` now warns once per `stderr` sink. From
-  3.0.0 it nests under `traceparent` and still inherits `parentLog`'s options. To join the incoming
-  trace now, call `clone({ traceparent })` on the parent in place of `parentLog`, as README → Join an
-  incoming trace shows; to keep the parent's span, leave `traceparent` out.
+- **Pass `traceparent` or `parentLog`, not both, before 3.0.0 nests under `traceparent`.** Today a
+  well-formed `traceparent` is ignored beside `parentLog`, and such a `Log` now warns once per
+  `stderr` sink. From 3.0.0 it nests under `traceparent` and still inherits `parentLog`'s options.
+  To join the incoming trace now, call `clone({ traceparent })` on the parent in place of
+  `parentLog`, as README → Join an incoming trace shows; to keep the parent's span, leave
+  `traceparent` out.
 
 ### Everything else
 
@@ -84,8 +86,9 @@ it lacks, or will nest under a `traceparent` it ignores today. Only `### Action 
 - **Hand a `Log` the `fetch` it sends through, with the new `fetch` option.** `log.fetch` and the queue built from `otlpHttpBaseURI` send with it, and a child and a clone inherit it. A `Log` handed none still sends through the global `fetch`, read at each call, so a polyfill installed later still wins. See README → Options.
 - **A `clock` that throws while the queue restores its saved payloads no longer fails the queue's flushes.** The queue reports "OTLP queue restore failed, what it restored is kept" through `report` and goes on, instead of leaving an unhandled rejection and failing every flush.
 - **CI runs the browser suite in Firefox and WebKit as well as Chromium.** README → Runtimes now says so; no library code changed.
-- **A `clock`, `stdout` or `stderr` that throws no longer throws out of `log.info` and the other level
-  methods.** A sink that throws loses its line, and a `clock` whose `now()` throws loses the entry.
+- **A `stdout`, `stderr` or `clock.now()` that throws no longer throws out of `log.info` and the
+  other level methods.** A sink that throws loses its line, and a `clock` whose `now()` throws loses
+  the entry.
   `consoleTransport` doesn't pass on what its sinks throw, so the transports after it are still reached.
 - **Each exported log record's `flags` carry its trace's W3C sampled flag.** A record of a sampled
   trace carries `1`, and one of an unsampled trace `0`, so a backend can tell its span will never

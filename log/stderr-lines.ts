@@ -8,11 +8,10 @@ import { writeOnce } from "../primitives/once-per-sink.js";
 export function writeStderr(conf: ResolvedLogConf, logLevel: "error" | "warn", metadata: MetadataInput | undefined, msg: string): void {
 	let msTimestamp: number;
 
-	// A clock that throws costs the line, as a throwing stderr does in writeConsoleLine.
 	try {
 		msTimestamp = conf.clock.now();
 	} catch {
-		return;
+		return; // docs/decisions.md: a clock or console sink that throws costs one record, never the call that logged.
 	}
 
 	writeConsoleLine(conf, resolveFormatter(conf), { logLevel, metadata: withoutUndefined(metadata), msTimestamp, msg });

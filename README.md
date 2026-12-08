@@ -269,14 +269,16 @@ myClient.send({ headers: { traceparent: reqLog.traceparent() } });
 ```
 
 `clone()` rather than `parentLog`: when `parentLog` is set, `traceparent` is ignored and the
-instance nests under the parent instead. Passing both is deprecated and warns once per `stderr`
-sink: from 3.0.0 the instance nests under `traceparent`, and still inherits the parent's options. A malformed header is ignored and a fresh trace starts, so
-an untrusted header is safe to pass.
+instance nests under the parent instead. Passing a well-formed `traceparent` beside `parentLog` is
+deprecated and warns once per `stderr` sink: from 3.0.0 the instance nests under `traceparent`, and
+still inherits the parent's options.
+
+A malformed header is ignored and a fresh trace starts, so an untrusted header is safe to pass.
 
 An unsampled header (flags `00`) is honoured: the instance and its children export no spans, and
 `log.traceparent()` and `log.fetch` pass `00` on; `log.sampled` is `false`. Log entries still
-export, their OTLP `flags` `0` where a sampled trace's are `1`, so a backend can tell their span
-will never arrive.
+export. Each carries OTLP `flags` `0`, where an entry of a sampled trace carries `1`, so a backend
+can tell that the entry's span will never arrive.
 
 ## Export what OpenTelemetry instrumentation records
 
@@ -583,9 +585,9 @@ instead.
 | `printTraceInfo` | `boolean` | `false` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ printTraceInfo })`. Append `spanId`, `traceId` and `spanName` to console output. |
 | `randomBytes` | `(size: number) => Uint8Array` | Web Crypto, else `Math.random` | Returns `size` random bytes for each trace and span id the `Log` makes. Supply one for deterministic ids in a test. Return exactly `size` bytes, and never all zeros: W3C Trace Context makes an all-zero id invalid, so a receiver drops it. Children and clones inherit it. |
 | `spanName` | `string` | `"unnamed-span"` | The instance's span name. Inherited from `parentLog` when set there. 3.0.0 throws on an instance with an OTLP queue and no name, so one that has a queue and leaves `spanName` unset warns once per `stderr` sink. That is a `Log` given `otlpQueue`, and a child or clone of one with `otlpHttpBaseURI` or `otlpQueue`; the `Log` with only `otlpHttpBaseURI` doesn't warn. |
-| `stderr` | `(msg: string) => void` | `console.error` | Sink for this library's own warnings. Without `transports`, also for `error` and `warn`. If it throws, the line is lost and the call doesn't throw. |
-| `stdout` | `(msg: string) => void` | `console.log` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ stdout })`. Sink for the other levels. If it throws, the line is lost and the call doesn't throw. |
-| `traceparent` | `string` | none | Incoming W3C `traceparent` to nest under; an unsampled one (`00`) drops spans, not log entries. Ignored when malformed or when `parentLog` is set; beside `parentLog` it is deprecated, since 3.0.0 nests under it there (see [Join an incoming trace](#join-an-incoming-trace)). |
+| `stderr` | `(msg: string) => void` | `console.error` | Sink for this library's own warnings. Without `transports`, also for `error` and `warn`. If it throws, the line is lost, and the call that logged, such as `log.warn`, doesn't throw. |
+| `stdout` | `(msg: string) => void` | `console.log` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ stdout })`. Sink for the other levels. If it throws, the line is lost, and the call that logged, such as `log.info`, doesn't throw. |
+| `traceparent` | `string` | none | Incoming W3C `traceparent` to nest under; an unsampled one (`00`) drops spans, not log entries. Ignored when malformed or when `parentLog` is set. A well-formed one beside `parentLog` is deprecated and warns, since from 3.0.0 the instance nests under the `traceparent` there; see [Join an incoming trace](#join-an-incoming-trace). |
 | `transports` | `Transport[]` | the console | Every destination entries and spans go to, see [Transports](#transports). Inherited by children and clones. |
 
 ## Output formats

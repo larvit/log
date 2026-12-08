@@ -814,7 +814,7 @@ test("a level method on an ended log throws", async t => {
 	t.end();
 });
 
-test("a stdout, stderr or clock that throws costs the line, never the call that logged", t => {
+test("a stdout or stderr that throws costs the line, and a clock that throws the entry, never the call that logged", t => {
 	const broken = () => { throw new Error("sink broke"); };
 	const log = new Log({ colors: false, logLevel: "trace" as LogLevel, stderr: broken, stdout: broken });
 
