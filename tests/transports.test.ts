@@ -379,3 +379,17 @@ test("two otlpTransports sharing a report write the plain-http credential warnin
 	t.ok(reports[0]?.endsWith("set acceptPlainHttpCredentials: true on otlpTransport"), "in the transport's names");
 	t.end();
 });
+
+test("a throwing stdout costs the console line, and a throwing clock the entry, never the call that logged", t => {
+	const { entries, transport } = spy();
+	let clockThrows = false;
+	const clock = { clearTimeout: () => {}, now: () => { if (clockThrows) throw new Error("clock broke"); return 1758150000000; }, setTimeout: () => 0 };
+	const log = new Log({ clock, transports: [consoleTransport({ stdout: () => { throw new Error("stdout broke"); } }), transport] });
+
+	t.strictEqual(thrown(() => { log.info("written"); }), "", "a throwing stdout");
+	t.deepEqual(entries.map(entry => entry.msg), ["written"], "the transports after the console one still get the entry");
+	clockThrows = true;
+	t.strictEqual(thrown(() => { log.info("unstamped"); }), "", "a throwing clock");
+	t.deepEqual(entries.map(entry => entry.msg), ["written"], "no transport gets an entry the clock could not stamp");
+	t.end();
+});

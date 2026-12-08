@@ -813,3 +813,17 @@ test("a level method on an ended log throws", async t => {
 	t.strictEqual(thrown(() => { log.info("x"); }), "Error: Logging instance is already ended", "logging after end() throws, naming why");
 	t.end();
 });
+
+test("a stdout, stderr or clock that throws costs the line, never the call that logged", t => {
+	let clockThrows = false;
+	const clock = { clearTimeout: () => {}, now: () => { if (clockThrows) throw new Error("clock broke"); return 1758150000000; }, setTimeout: () => 0 };
+	const broken = () => { throw new Error("sink broke"); };
+	const log = new Log({ clock, colors: false, logLevel: "trace" as LogLevel, stderr: broken, stdout: broken });
+
+	t.strictEqual(thrown(() => { log.info("x"); }), "", "a throwing stdout, and a throwing stderr for the unknown logLevel's warning");
+	t.strictEqual(thrown(() => { log.error("x"); }), "", "a throwing stderr");
+	clockThrows = true;
+	log.conf.logLevel = "loud" as LogLevel;
+	t.strictEqual(thrown(() => { log.info("x"); }), "", "a throwing clock, for the entry and for the warning");
+	t.end();
+});
