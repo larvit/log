@@ -27,7 +27,6 @@
 | 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
 | 01a25733-1f3f-776a-bdf5-69111313bb89 | 2.7.0 |  | decision | **Keep a `clock` whose `setTimeout` or `clearTimeout` throws from escaping a level method.** | 2 | 2 | 2 | 4 | 3 | 1 by 4 | 0.9 |
 | 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
-| 01a256c9-99f1-7242-b5d9-b661ceefcb96 | 2.7.0 |  | principle | **Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.** | 2 | 2 | 2 | 4 | 4 | 2 by 4 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.7.0 |  |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
@@ -399,17 +398,6 @@ Touches:
 - `README.md`: `## Queue exports` (small)
 - `tests/otlp.test.ts`
 - `tests/test-doubles.ts`: `response` (small)
-
-### 01a256c9-99f1-7242-b5d9-b661ceefcb96. Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.
-
-A timeout or 5xx after the collector accepted a batch sends it again; spans dedupe by id, records do
-not, and OTLP has no idempotency key. Principle: Idempotent data writing.
-
-Whether the item dedupes records or records why duplicates stand is not predictable; the list assumes a new decision, whose heading is not predictable.
-Touches:
-
-- `docs/decisions.md`
-- `README.md`: `## Queue exports` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b662a90f03ff. Propagate `tracestate`.
 
