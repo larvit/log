@@ -400,7 +400,7 @@ test("Queue waits as long as a 429's or 503's Retry-After asks before a retry, o
 	}
 
 	t.strictEqual(attempts, 4, "the retry after the last wait is accepted");
-	t.deepEqual(reports.lines.map(line => line.retryInMs), [5000, 3000, 4000], "seconds, a date 3 s ahead, and a 0 the doubled backoff outlasts");
+	t.deepEqual(reports.lines.map(line => line.retryInMs), [5000, 3000, 4000], "seconds, a date 3 s ahead, and the doubled 4 s backoff over a Retry-After of 0");
 	t.end();
 });
 
@@ -1621,7 +1621,7 @@ for (const [state, event, expected, name] of [
 	});
 }
 
-test("backoff waits as long as a Retry-After asks, up to 30 s, where that is longer than its own delay", t => {
+test("backoff returns the wait a Retry-After asks for, up to 30 s, where that is longer than its own delay", t => {
 	const retryIn = (retryAfterMs: number) => new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 20 }, Promise.resolve(), async () => {}).backoff(retryAfterMs);
 
 	t.deepEqual(retryIn(10000), 10000, "a longer Retry-After sets the retry delay");
