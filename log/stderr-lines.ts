@@ -6,7 +6,16 @@ import { writeOnce } from "../primitives/once-per-sink.js";
 
 // A line this library writes of its own accord, stamped now: a warning, or the default queue's error report.
 export function writeStderr(conf: ResolvedLogConf, logLevel: "error" | "warn", metadata: MetadataInput | undefined, msg: string): void {
-	writeConsoleLine(conf, resolveFormatter(conf), { logLevel, metadata: withoutUndefined(metadata), msTimestamp: conf.clock.now(), msg });
+	let msTimestamp: number;
+
+	// A clock that throws costs the line, as a throwing stderr does in writeConsoleLine.
+	try {
+		msTimestamp = conf.clock.now();
+	} catch {
+		return;
+	}
+
+	writeConsoleLine(conf, resolveFormatter(conf), { logLevel, metadata: withoutUndefined(metadata), msTimestamp, msg });
 }
 
 export function warnOnceToStderr(conf: ResolvedLogConf, metadata: MetadataInput | undefined, msg: string): void {

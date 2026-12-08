@@ -169,12 +169,21 @@ export class Log implements LogInt {
 
 		if (!this.enabled(logLevel)) return;
 
+		let msTimestamp: number;
+
+		// A clock that throws costs the entry, never the call that logged, as it costs log.fetch its span.
+		try {
+			msTimestamp = this.conf.clock.now();
+		} catch {
+			return;
+		}
+
 		// An entry belongs to the parent's span where there is one.
 		const span = this.conf.parentLog?.span.spanId ? this.conf.parentLog.span : this.span;
 		const entry = {
 			logLevel,
 			metadata: Object.assign(withoutUndefined(metadata), this.context),
-			msTimestamp: this.conf.clock.now(),
+			msTimestamp,
 			msg,
 			spanId: span.spanId,
 			spanName: span.name,

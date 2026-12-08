@@ -375,6 +375,8 @@ a list, and a child that passes a list of its own takes none of it.
 | `stderr` | `(msg: string) => void` | `console.error` | Sink for `error` and `warn`. |
 | `stdout` | `(msg: string) => void` | `console.log` | Sink for the other levels. |
 
+A sink that throws loses its line, and the call that logged doesn't throw.
+
 `otlpTransport(options)` exports over OTLP/HTTP through an [export queue](#queue-exports) of its
 own, and takes every option of that queue. Three have shorter names here, and `fetch` is the one
 most apps on React Native set:
@@ -413,7 +415,8 @@ const log = new Log({ transports: [consoleTransport(), sentry] });
 
 Leave out the methods for what you don't handle. A later minor may add a method for a new kind of
 record. Each record goes to the transports in the order of the list. What a method throws is thrown
-from the call that logged, and the transports after it are not reached.
+from the call that logged, and the transports after it are not reached. `consoleTransport` doesn't
+pass on what its sinks throw, so the transports after it are still reached.
 
 ### Deprecated options
 
@@ -563,7 +566,7 @@ instead.
 | `captureQuery` | `boolean` | `false` | `log.fetch` only: keep the query string in `url.full`. Not every secret in it is redacted — see [Credentials in a captured value](#credentials-in-a-captured-value). |
 | `captureRequestHeaders` | `string[]` | none | `log.fetch` only: request header names to record as `http.request.header.*`. Not every secret in one is redacted — see [Credentials in a captured value](#credentials-in-a-captured-value). An invalid name is skipped, with one `stderr` warning. |
 | `captureResponseHeaders` | `string[]` | none | `log.fetch` only: response header names to record as `http.response.header.*`. Same redaction and invalid-name handling as `captureRequestHeaders`. |
-| `clock` | `Clock` | system clock | `{ now, setTimeout, clearTimeout }` behind every span and entry timestamp. Passed on to the default `Queue`; a `Queue` you build takes its own. |
+| `clock` | `Clock` | system clock | `{ now, setTimeout, clearTimeout }` behind every span and entry timestamp. If `now()` throws in a level method, such as `log.info`, the entry is lost and the call doesn't throw. Passed on to the default `Queue`; a `Queue` you build takes its own. |
 | `colors` | `boolean` | `true` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ colors })`. ANSI colour codes in text output. Unset in code, the env decides: `NO_COLOR` (non-empty) turns it off; otherwise `FORCE_COLOR` turns it on, except `0` or `false` which turn it off. Where none of these decides, colour is on until 3.0.0 turns it on only for a TTY. A `Log` that writes text, where stdout is no TTY or there is none, as in a browser, warns of that once per `stderr` sink. To decide now, pass [`transports`](#transports) with `consoleTransport({ colors })`, or set `NO_COLOR` or `FORCE_COLOR`. |
 | `context` | `MetadataInput` | `{}` | Added to every entry. Wins over a per-call key of the same name. An `undefined` key is dropped, so `log.conf.context` reads back as `Metadata`. |
 | `entryFormatter` | `EntryFormatter` | none | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ format })`. Warns once per `stderr` sink. Wins over a `"text"`/`"json"` `format`; two different formatters, one per spelling, throw. On `log.conf` it reads the formatter in use, and writing it swaps it. |
@@ -578,8 +581,8 @@ instead.
 | `printTraceInfo` | `boolean` | `false` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ printTraceInfo })`. Append `spanId`, `traceId` and `spanName` to console output. |
 | `randomBytes` | `(size: number) => Uint8Array` | Web Crypto, else `Math.random` | Returns `size` random bytes for each trace and span id the `Log` makes. Supply one for deterministic ids in a test. Return exactly `size` bytes, and never all zeros: W3C Trace Context makes an all-zero id invalid, so a receiver drops it. Children and clones inherit it. |
 | `spanName` | `string` | `"unnamed-span"` | The instance's span name. Inherited from `parentLog` when set there. 3.0.0 throws on an instance with an OTLP queue and no name, so one that has a queue and leaves `spanName` unset warns once per `stderr` sink. That is a `Log` given `otlpQueue`, and a child or clone of one with `otlpHttpBaseURI` or `otlpQueue`; the `Log` with only `otlpHttpBaseURI` doesn't warn. |
-| `stderr` | `(msg: string) => void` | `console.error` | Sink for this library's own warnings. Without `transports`, also for `error` and `warn`. |
-| `stdout` | `(msg: string) => void` | `console.log` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ stdout })`. Sink for the other levels. |
+| `stderr` | `(msg: string) => void` | `console.error` | Sink for this library's own warnings. Without `transports`, also for `error` and `warn`. If it throws, the line is lost and the call doesn't throw. |
+| `stdout` | `(msg: string) => void` | `console.log` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ stdout })`. Sink for the other levels. If it throws, the line is lost and the call doesn't throw. |
 | `traceparent` | `string` | none | Incoming W3C `traceparent` to nest under; an unsampled one (`00`) drops spans, not log entries. Ignored when malformed or when `parentLog` is set. |
 | `transports` | `Transport[]` | the console | Every destination entries and spans go to, see [Transports](#transports). Inherited by children and clones. |
 
