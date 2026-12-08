@@ -53,7 +53,7 @@ In [docs/decisions.md](docs/decisions.md):
 - A clock or console sink that throws costs one record, never the call that logged
 - `index.js` is budgeted at 13 KB gzipped
 - A retried batch may deliver a log record twice
-- The six levels and the console's `stderr` stay, and the queue's failure lines move to `warn` in 3.0.0
+- The six levels and the console's `stderr` stay, and an export queue's `report` defaults to `console.warn` from 3.0.0
 
 ## Working here
 
