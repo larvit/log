@@ -93,6 +93,10 @@ change in your code, now or before 3.0.0.
 - **Each exported log record's `flags` carry its trace's W3C sampled flag.** A record of a sampled
   trace carries `1`, and one of an unsampled trace `0`, so a backend can tell its span will never
   arrive. A transport's `entry` is handed the same flag, as `sampled`.
+- **Map a stack frame in `index.js` or `otel.js` to its source module without pointing a tool at the
+  map.** Each file now ends with a `sourceMappingURL` comment, so Node's `--enable-source-maps`, a
+  browser's devtools and a bundler load `index.js.map` or `otel.js.map` on their own. Each map now
+  holds its modules' source text, since the package ships no `.ts` module.
 
 ## v2.6.1
 
