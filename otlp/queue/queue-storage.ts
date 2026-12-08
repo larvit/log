@@ -5,7 +5,7 @@ import type { QueuedItem } from "../send/batch.ts";
 import type { QueueStorage, ResolvedQueueConf } from "./queue-types.ts";
 import { stringField } from "../../primitives/field-reads.ts";
 
-// What a queue's storage holds: the payloads it saved, and how many it held of no payload's shape, or why they can't be read.
+// What a queue's storage holds: the payloads it saved and how many malformed ones it dropped, or why it can't be read.
 function parseStoredPayloads(raw: string): { dropped: number, payloads: OtlpPayload[] } | { error: string | undefined } {
 	let parsed: unknown;
 
@@ -121,7 +121,7 @@ export class StoredQueue {
 		if ("payloads" in stored) {
 			if (stored.dropped > 0) {
 				this.report("OTLP queue storage held malformed payloads, dropped", { dropped: stored.dropped, key });
-				// Else, with no payload restored to send, they stay stored and are reported again on every load.
+				// Saved now: with no payload restored, no send would save, and the next load would report them again.
 				this.save();
 			}
 			restore(stored.payloads);

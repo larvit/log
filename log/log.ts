@@ -183,7 +183,7 @@ export class Log implements LogInt {
 		try {
 			msTimestamp = this.conf.clock.now();
 		} catch {
-			return; // docs/decisions.md: a clock or console sink that throws costs one record, never the call that logged.
+			return; // docs/decisions.md: a clock or console sink that throws costs at most one record, never the call that logged.
 		}
 
 		// An entry belongs to the parent's span where there is one.

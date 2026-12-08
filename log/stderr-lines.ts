@@ -11,7 +11,7 @@ export function writeStderr(conf: ResolvedLogConf, logLevel: "error" | "warn", m
 	try {
 		msTimestamp = conf.clock.now();
 	} catch {
-		return; // docs/decisions.md: a clock or console sink that throws costs one record, never the call that logged.
+		return; // docs/decisions.md: a clock or console sink that throws costs at most one record, never the call that logged.
 	}
 
 	writeConsoleLine(conf, resolveFormatter(conf), { logLevel, metadata: withoutUndefined(metadata), msTimestamp, msg });

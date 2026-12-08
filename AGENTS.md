@@ -50,7 +50,7 @@ In [docs/decisions.md](docs/decisions.md):
 - The package publishes one bundled file per entry point, built from a module per part
 - The OpenTelemetry adapter exports a span through the `Log` handed to `runWithLog`, redacted as a `log.fetch` span is
 - CI is one `Gate` job that tests the source on the newest Node and one build on Node 18 to 24 and in three browsers, and a branch changing only Markdown skips its tests
-- A clock or console sink that throws costs one record, never the call that logged
+- A clock or console sink that throws costs at most one record, never the call that logged
 - `index.js` is budgeted at 13 KB gzipped
 - A retried batch may deliver a log record twice
 - The six levels and the console's `stderr` stay, and an export queue's `report` defaults to `console.warn` from 3.0.0
