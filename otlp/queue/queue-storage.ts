@@ -116,12 +116,7 @@ export class StoredQueue {
 		const stored = parseStoredPayloads(raw);
 
 		if ("payloads" in stored) {
-			try {
-				restore(stored.payloads);
-			} catch (err) {
-				// The storage was read, so writes go on. The payloads `restore` queued before it threw stay queued.
-				this.report("OTLP queue restore failed, what it restored is kept", withoutUndefined({ error: stringField(err, "message"), key }));
-			}
+			restore(stored.payloads);
 
 			return true;
 		}

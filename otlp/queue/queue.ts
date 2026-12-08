@@ -2,9 +2,10 @@ import { DEFAULT_OTLP_PROTOCOL, type OtlpQueue, type QueueConf, type ResolvedQue
 import { ExportScheduler } from "./export-scheduler.ts";
 import { isOtlpPayload, type OtlpPayload, payloadKind } from "../payloads.ts";
 import { KEEPALIVE_MAX_BYTES, type QueuedItem, withBytes } from "../send/batch.ts";
-import type { Metadata } from "../../primitives/metadata.ts";
+import { type Metadata, withoutUndefined } from "../../primitives/metadata.ts";
 import { OtlpSender } from "../send/sender.ts";
 import { StoredQueue } from "./queue-storage.ts";
+import { stringField } from "../../primitives/field-reads.ts";
 import { systemClock } from "../../primitives/clock.ts";
 import { writeOnce } from "../../primitives/once-per-sink.ts";
 
@@ -121,7 +122,7 @@ export class Queue implements OtlpQueue {
 		// A batch being sent is out of the buffer, but stays in storage until its send settles.
 		this.stored = new StoredQueue(this.conf, report, () => [...this.batchBeingSent, ...this.buffer.items], payloads => this.restore(payloads));
 		// Leftovers load before the first round.
-		this.scheduler = new ExportScheduler(this.conf, this.stored.loaded, () => this.round());
+		this.scheduler = new ExportScheduler(this.conf, this.stored.loaded, () => this.round(), err => this.clockThrew(err));
 	}
 
 	enqueue(payload: OtlpPayload): void {
@@ -136,7 +137,8 @@ export class Queue implements OtlpQueue {
 		this.stored.save();
 
 		if (this.buffer.bytes >= this.conf.maxBatchBytes) {
-			void this.flush();
+			// Only a clock that throws rejects it, and no caller waits to hear of it.
+			this.flush().catch(err => this.clockThrew(err));
 		} else {
 			this.scheduler.schedule();
 		}
@@ -216,6 +218,10 @@ export class Queue implements OtlpQueue {
 		} catch {
 			// A sink that throws must not break the export loop.
 		}
+	}
+
+	private clockThrew(err: unknown): void {
+		this.report("OTLP queue clock threw, queued items wait for the next entry or flush()", withoutUndefined({ error: stringField(err, "message") }));
 	}
 
 	private report(msg: string, metadata: Metadata): void {

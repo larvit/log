@@ -115,7 +115,11 @@ change in your code, now or before 3.0.0.
   redacts more: `https://[` nested nine urls deep was exported as written.
 - **`log.fetch` leaves a `Request` object untraced and passes it to the platform whole.** Before, a browser recorded a span for a url made of the page's address and `[object Request]`. Pass a `string` or a `URL` to have the call traced.
 - **Hand a `Log` the `fetch` it sends through, with the new `fetch` option.** `log.fetch` and the queue built from `otlpHttpBaseURI` send with it, and a child and a clone inherit it. A `Log` handed none still sends through the global `fetch`, read at each call, so a polyfill installed later still wins. See README → Options.
-- **A `clock` that throws while the queue restores its saved payloads no longer fails the queue's flushes.** The queue reports "OTLP queue restore failed, what it restored is kept" through `report` and goes on, instead of leaving an unhandled rejection and failing every flush.
+- **A queue's `clock` whose `setTimeout` or `clearTimeout` throws no longer throws out of `log.info`, and costs no item.**
+  A send it stops is retried. A `flush()` whose round it stops rejects with the error instead of
+  throwing it. Otherwise the queue reports "OTLP queue clock threw, queued items wait for the next entry or
+  flush()" through `report`. Before, the throw reached the app through the level method or a timer,
+  lost the batch being sent, and, while the queue restored its saved payloads, failed every flush.
 - **CI runs the browser suite in Firefox and WebKit as well as Chromium.** README → Runtimes now says so; no library code changed.
 - **A `stdout`, `stderr` or `clock.now()` that throws no longer throws out of `log.info` and the
   other level methods.** A sink that throws loses its line, and a `clock` whose `now()` throws loses

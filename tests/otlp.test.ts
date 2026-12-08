@@ -1,5 +1,5 @@
 import { callHeader, exportedRecords, exportedSpans, fakeClock, fakeStorage, fetchRecorder, nanos, nextTurn, reportSink, response, storedRecords, thrown, waitFor, withGlobals } from "./test-doubles.ts";
-import { type Clock, Log, type Metadata, type OtlpPayload, type OtlpQueue, Queue, type QueueStorage, type TimerHandle } from "../index.ts";
+import { type Clock, Log, type Metadata, type OtlpPayload, type OtlpQueue, otlpTransport, Queue, type QueueStorage, type TimerHandle } from "../index.ts";
 import { encodeBatch } from "../otlp/send/batch.ts";
 import { ExportScheduler, transition, unref } from "../otlp/queue/export-scheduler.ts";
 import { partialRejection, retryAfter, statusFailure } from "../otlp/send/response.ts";
@@ -9,6 +9,9 @@ import { saveTransition } from "../otlp/queue/queue-storage.ts";
 import { sdkLanguage } from "../primitives/process-env.ts";
 import { systemClock } from "../primitives/clock.ts";
 import test from "./tap.ts";
+
+// The failure sink of a scheduler whose test expects no effect to throw.
+const throwFailure = (err: unknown) => { throw err; };
 
 test("a transient export failure keeps the batch queued, reports one line and the retry delivers it", async t => {
 	const refused = fetchRecorder(() => { throw new Error("connection refused"); });
@@ -688,7 +691,7 @@ for (const async of [false, true]) {
 	});
 }
 
-test("Queue reports a restore that throws, and its storage read does not reject", async t => {
+test("Queue restoring under a clock whose setTimeout throws keeps what it restored and reports the clock once", async t => {
 	const storage = fakeStorage(true);
 	const reports = reportSink();
 	const { payload } = recordPayload("held");
@@ -715,7 +718,7 @@ test("Queue reports a restore that throws, and its storage read does not reject"
 
 	t.strictEqual(storage.data.get("@larvit/log:otlp-queue"), stored, "storage still holds the payloads");
 	t.deepEqual(unhandled, [], "no rejection reaches the runtime");
-	t.deepEqual(reports.lines, [{ error: "no timers here", key: "@larvit/log:otlp-queue", msg: "OTLP queue restore failed, what it restored is kept" }], "the failure is reported once");
+	t.deepEqual(reports.lines, [{ error: "no timers here", msg: "OTLP queue clock threw, queued items wait for the next entry or flush()" }], "the failure is reported once");
 	t.end();
 });
 
@@ -1481,7 +1484,7 @@ for (const [scope, expected, name] of [
 	});
 }
 
-test("Queue under a clock whose setTimeout throws still runs the round a mid-round flush() joins", async t => {
+test("Queue under a clock whose setTimeout throws keeps the batch it was sending, and a later round sends it", async t => {
 	let broken = false;
 	let released = false;
 	const clock = {
@@ -1506,8 +1509,8 @@ test("Queue under a clock whose setTimeout throws still runs the round a mid-rou
 	const failed = log.flush().then(() => "resolved", () => "rejected");
 	const joined = log.flush().then(() => "resolved", () => "rejected");
 
-	t.strictEqual(await failed, "rejected", "the round the throw breaks rejects");
-	t.strictEqual(await joined, "resolved", "the flush() that joined it runs a round of its own");
+	t.strictEqual(await failed, "resolved", "the send the clock fails is reported, not thrown");
+	t.strictEqual(await joined, "resolved", "so is the flush() that joined it");
 
 	broken = false;
 	log.info("second");
@@ -1520,7 +1523,7 @@ test("Queue under a clock whose setTimeout throws still runs the round a mid-rou
 	released = true;
 	await round;
 	await next;
-	t.deepEqual(exportedRecords(calls), ["second", "third"], "and a later mid-round flush() queues a round again");
+	t.deepEqual(exportedRecords(calls), ["lost", "second", "third"], "the kept batch goes with the next round, and a later mid-round flush() queues a round again");
 	t.end();
 });
 
@@ -1567,7 +1570,7 @@ test("a flush() joining a round that rejects still gets a round of its own", asy
 		rounds++;
 
 		if (rounds === 1) throw new Error("round broke");
-	});
+	}, throwFailure);
 	const first = scheduler.flush();
 	const joined = scheduler.flush();
 
@@ -1622,7 +1625,7 @@ for (const [state, event, expected, name] of [
 }
 
 test("backoff returns the wait a Retry-After asks for, up to 30 s, where that is longer than its own delay", t => {
-	const retryIn = (retryAfterMs: number) => new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 20 }, Promise.resolve(), async () => {}).backoff(retryAfterMs);
+	const retryIn = (retryAfterMs: number) => new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 20 }, Promise.resolve(), async () => {}, throwFailure).backoff(retryAfterMs);
 
 	t.deepEqual(retryIn(10000), 10000, "a longer Retry-After sets the retry delay");
 	t.deepEqual(retryIn(5), 20, "a shorter one keeps the backoff");
@@ -1631,7 +1634,7 @@ test("backoff returns the wait a Retry-After asks for, up to 30 s, where that is
 });
 
 test("resetBackoff makes the next failed send's retry wait retryDelayMs again", t => {
-	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 20 }, Promise.resolve(), async () => {});
+	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 20 }, Promise.resolve(), async () => {}, throwFailure);
 	const delays = [scheduler.backoff(), scheduler.backoff()];
 
 	scheduler.resetBackoff();
@@ -1639,17 +1642,105 @@ test("resetBackoff makes the next failed send's retry wait retryDelayMs again", 
 	t.end();
 });
 
-test("schedule() throws what the clock's setTimeout threw", t => {
+test("schedule() hands what the clock's setTimeout threw to the scheduler's failure sink, and returns", t => {
 	const clock = { ...fakeClock(), setTimeout: () => { throw new Error("clock broke"); } };
-	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock, retryDelayMs: 600000 }, Promise.resolve(), async () => {});
+	const failures: unknown[] = [];
+	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock, retryDelayMs: 600000 }, Promise.resolve(), async () => {}, err => failures.push(err));
 
-	t.strictEqual(thrown(() => { scheduler.schedule(); }), "Error: clock broke", "the clock's own error");
+	t.strictEqual(thrown(() => { scheduler.schedule(); }), "", "schedule() returns");
+	t.deepEqual(failures.map(String), ["Error: clock broke"], "the clock's own error, once");
+	t.end();
+});
+
+test("a flush() whose round the clock's clearTimeout stops rejects with that error, and the failure sink gets nothing", async t => {
+	const clock = { ...fakeClock(), clearTimeout: () => { throw new Error("clock broke"); } };
+	const failures: unknown[] = [];
+	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock, retryDelayMs: 600000 }, Promise.resolve(), async () => {}, err => failures.push(err));
+	let outcome = "";
+
+	t.strictEqual(thrown(() => { void scheduler.flush().then(() => { outcome = "resolved"; }, err => { outcome = String(err); }); }), "", "flush() returns a promise");
+	await waitFor(() => outcome !== "");
+	t.strictEqual(outcome, "Error: clock broke", "the promise rejects with the clock's error");
+	t.deepEqual(failures, [], "the caller holds the error");
+	t.end();
+});
+
+test("a timer whose round the clock's clearTimeout stops hands the error to the failure sink", async t => {
+	const clock = fakeClock();
+	const failures: unknown[] = [];
+	const scheduler = new ExportScheduler({ batchDelayMs: 1000, clock, retryDelayMs: 600000 }, Promise.resolve(), async () => {}, err => failures.push(err));
+
+	scheduler.schedule();
+	clock.clearTimeout = () => { throw new Error("clock broke"); };
+	await clock.advance(1000);
+	t.deepEqual(failures.map(String), ["Error: clock broke"], "nothing throws out of the timer");
+	t.end();
+});
+
+test("a Log's level method returns, and its queue reports once, where the queue's clock throws from setTimeout or clearTimeout", async t => {
+	const unhandled: unknown[] = [];
+	const onNode = (reason: unknown) => { unhandled.push(reason); };
+	const onBrowser = (event: PromiseRejectionEvent) => { event.preventDefault(); unhandled.push(event.reason); };
+	const nodeProcess = typeof process === "undefined" ? undefined : process;
+
+	nodeProcess?.on("unhandledRejection", onNode);
+	globalThis.addEventListener?.("unhandledrejection", onBrowser);
+
+	for (const [broken, maxBatchBytes] of [["setTimeout", 65536], ["clearTimeout", 1]] as const) {
+		const reports = reportSink();
+		const clock = { ...fakeClock(), [broken]: () => { throw new Error("clock broke"); } };
+		const log = new Log({ spanName: "job", stderr: () => {}, transports: [otlpTransport({ baseUrl: "http://127.0.0.1:4318", clock, fetch: fetchRecorder().fetch, maxBatchBytes, report: reports.report })] });
+
+		t.strictEqual(thrown(() => { log.info("kept"); }), "", `log.info returns where ${broken} throws`);
+		await nextTurn();
+		t.deepEqual(reports.lines, [{ error: "clock broke", msg: "OTLP queue clock threw, queued items wait for the next entry or flush()" }], `${broken}'s error is reported once`);
+	}
+
+	nodeProcess?.off("unhandledRejection", onNode);
+	globalThis.removeEventListener?.("unhandledrejection", onBrowser);
+	t.deepEqual(unhandled, [], "no rejection reaches the runtime");
+	t.end();
+});
+
+test("a send whose clock's setTimeout throws keeps its batch for retry, and one whose clearTimeout throws still counts as delivered", async t => {
+	const clock = fakeClock();
+	let sendTimer: TimerHandle | undefined;
+	let broken: "clearTimeout" | "setTimeout" = "setTimeout";
+	const sendClock: Clock = {
+		clearTimeout: timer => {
+			if (broken === "clearTimeout" && timer !== undefined && timer === sendTimer) throw new Error("clock broke");
+
+			clock.clearTimeout(timer);
+		},
+		now: clock.now,
+		setTimeout: (callback, delayMs) => {
+			if (broken === "setTimeout" && delayMs === 3000) throw new Error("clock broke");
+
+			const timer = clock.setTimeout(callback, delayMs);
+
+			if (delayMs === 3000) sendTimer = timer;
+
+			return timer;
+		},
+	};
+	const reports = reportSink();
+	const { calls, fetch } = fetchRecorder();
+	const queue = new Queue({ clock: sendClock, fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: reports.report });
+
+	queue.enqueue(resourceLogsOf("a"));
+	await queue.flush();
+	t.deepEqual([calls.length, reports.lines.map(line => [line.msg, line.error])], [0, [["OTLP export failed, will retry", "clock broke"]]], "the throwing setTimeout fails the send before it goes out");
+
+	broken = "clearTimeout";
+	await clock.advance(1000);
+	t.strictEqual(calls.length, 1, "the retry goes out");
+	t.strictEqual(reports.lines.length, 1, "and is not reported, though clearTimeout threw on its timer");
 	t.end();
 });
 
 test("a flush() that joined a round rejects with the error of an effect that threw", async t => {
 	const clock: Clock = fakeClock();
-	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock, retryDelayMs: 600000 }, Promise.resolve(), async () => {});
+	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock, retryDelayMs: 600000 }, Promise.resolve(), async () => {}, throwFailure);
 	let outcome = "";
 
 	void scheduler.flush().catch(() => {});
@@ -1667,7 +1758,7 @@ test("a flush() that joined a round whose send failed resolves without a round o
 	const scheduler: ExportScheduler = new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 600000 }, Promise.resolve(), async () => {
 		rounds++;
 		scheduler.backoff();
-	});
+	}, throwFailure);
 
 	void scheduler.flush();
 	void scheduler.flush().then(() => { released = true; });
@@ -1678,7 +1769,7 @@ test("a flush() that joined a round whose send failed resolves without a round o
 
 test("every flush() that joins a round is released by the next round", async t => {
 	let settled = 0;
-	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 600000 }, Promise.resolve(), async () => {});
+	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 600000 }, Promise.resolve(), async () => {}, throwFailure);
 
 	void scheduler.flush();
 	void scheduler.flush().then(() => { settled++; });
@@ -1760,7 +1851,7 @@ test("an injected clock's numeric timer id is never handed to Deno's unrefTimer"
 // one on Deno, with the `Deno` and `setTimeout` globals replaced.
 const onDeno = (deno: unknown, body: (scheduler: ExportScheduler) => void) => {
 	withGlobals({ Deno: deno, setTimeout: () => 7 }, () => {
-		body(new ExportScheduler({ batchDelayMs: 600000, clock: systemClock, retryDelayMs: 600000 }, Promise.resolve(), async () => {}));
+		body(new ExportScheduler({ batchDelayMs: 600000, clock: systemClock, retryDelayMs: 600000 }, Promise.resolve(), async () => {}, throwFailure));
 	});
 };
 
