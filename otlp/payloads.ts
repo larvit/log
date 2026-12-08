@@ -109,28 +109,25 @@ export function getNsTimestamp(msTimestamp: number): string {
 	return totalNanos.toString();
 }
 
-// Grafana groups by service.name, service.version and deployment.environment(.name), read from the resource.
-// A service.* or deployment.* key other than service.name also stays on each record and span, where it
-// went before 2.7.0, since moving it off them in a minor would break a query that reads it there (README → Audience).
-const RESOURCE_KEY = /^(service|deployment)\./u;
+// The keys besides service.name that semconv puts on a resource, and Grafana groups by: the service attributes
+// but service.peer.*, which name the service called (https://opentelemetry.io/docs/specs/semconv/registry/attributes/service/),
+// and the environment under both its names (https://opentelemetry.io/docs/specs/semconv/registry/attributes/deployment/).
+// In a fixed order, so entries whose keys and values match share one resource in a batch.
+const RESOURCE_KEYS = ["deployment.environment", "deployment.environment.name", "service.instance.id", "service.namespace", "service.version"];
 
 function buildResourceAttributes(attributes: Metadata): OtlpAttribute[] {
-	const described = Object.keys(attributes)
-		.filter(key => key !== "service.name" && RESOURCE_KEY.test(key))
-		// Sorted, so two instances with the same keys share one resource in a batch.
-		.sort()
-		.map(key => ({ key, value: { stringValue: String(attributes[key]) } }));
-
 	return [
 		{ key: "service.name", value: { stringValue: String(attributes["service.name"] || "unnamed-service") } },
-		...described,
+		...RESOURCE_KEYS.filter(key => key in attributes).map(key => ({ key, value: { stringValue: String(attributes[key]) } })),
 		{ key: "telemetry.sdk.language", value: { stringValue: SDK_LANGUAGE } },
 		{ key: "telemetry.sdk.name", value: { stringValue: SCOPE.name } },
 		{ key: "telemetry.sdk.version", value: { stringValue: SCOPE.version } },
 	];
 }
 
-// service.name is carried on the resource, so it is excluded from the per-record and span attributes.
+// service.name is carried on the resource only. A key of RESOURCE_KEYS stays on each record and span too, as it did
+// before it went on the resource: moving it off them in a minor would break a query that reads it there
+// (README → Audience).
 export function attributesOf(attributes: Metadata): OtlpAttribute[] {
 	return Object.entries(attributes)
 		.filter(([key]) => key !== "service.name")
