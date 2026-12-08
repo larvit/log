@@ -39,9 +39,16 @@ it lacks. Only `### Action needed` asks for a change in your code, now or before
   payloads can pass it on unchanged; one that branches on the payload needs a `default` branch. See
   README → Queue exports.
 - **Choose your text colour before 3.0.0 turns it off.** A `Log` warns once per `stderr` sink where it, or a `consoleTransport` in its `transports`, leaves `colors` unset with a format other than `"json"`. It warns only where neither `NO_COLOR` nor `FORCE_COLOR` is set and stdout is no TTY or there is none, as in a browser. To decide now, pass `consoleTransport({ colors })` in `transports`, or set `NO_COLOR` or `FORCE_COLOR`.
+- **Match `telemetry.sdk.language` on `nodejs` or `webjs`, where you matched `ecmascript`.** The
+  exported resource now carries the OpenTelemetry semantic conventions' value: `nodejs` on Node, Bun
+  and Deno 2, and `webjs` in a browser or React Native.
 
 ### Everything else
 
+- **Group by `service.version` and `deployment.environment.name` in Grafana.** A context's
+  `service.version`, `service.namespace`, `service.instance.id`, `deployment.environment.name` and
+  `deployment.environment` keys now go on the exported resource too, and stay on each record and
+  span. See README → Group logs into a trace.
 - **Send to any set of destinations with `transports`.**
   `new Log({ transports: [consoleTransport({ format: "json" }), otlpTransport({ baseUrl })] })`
   lists every destination, and an object with `entry(entry)`, `span(span)` or `flush()` is a

@@ -1379,10 +1379,17 @@ test("OTLP instances export independently, each with its own service.name", asyn
 	t.end();
 });
 
-test("OTLP puts the context's service.* and deployment.* keys on the resource, and keeps them on the record and span", async t => {
+test("OTLP puts semconv's resource keys of the context on the resource, and keeps them on the record and span", async t => {
 	const { calls, fetch } = fetchRecorder();
 	const otlp = { otlpQueue: new Queue({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318" }), stderr: () => {} };
-	const context = { "app.service.tier": "gold", "deployment.environment.name": "production", "service.name": "shop", "service.version": "1.4.2" };
+	const described = {
+		"deployment.environment": "production",
+		"deployment.environment.name": "production",
+		"service.instance.id": "pod-7",
+		"service.namespace": "checkout",
+		"service.version": "1.4.2",
+	};
+	const context = { ...described, "service.name": "shop", "service.peer.name": "payments" };
 
 	const v142 = new Log({ context, ...otlp });
 
@@ -1398,19 +1405,26 @@ test("OTLP puts the context's service.* and deployment.* keys on the resource, a
 	const asMap = (attrs: { key: string, value: { stringValue: string } }[]) => Object.fromEntries(attrs.map(attr => [attr.key, attr.value.stringValue]));
 	const logs = calls.filter(call => call.path === "/v1/logs").map(call => call.body.resourceLogs[0]);
 	const spans = calls.filter(call => call.path === "/v1/traces").map(call => call.body.resourceSpans[0]);
-	const sdk = { "telemetry.sdk.language": sdkLanguage(), "telemetry.sdk.name": "@larvit/log", "telemetry.sdk.version": asMap(logs[0].resource.attributes)["telemetry.sdk.version"] };
-	const resource = { ...sdk, "deployment.environment.name": "production", "service.name": "shop", "service.version": "1.4.2" };
+	const language = asMap(logs[0].resource.attributes)["telemetry.sdk.language"];
+	const sdk = { "telemetry.sdk.language": language, "telemetry.sdk.name": "@larvit/log", "telemetry.sdk.version": asMap(logs[0].resource.attributes)["telemetry.sdk.version"] };
+	const resource = { ...sdk, ...described, "service.name": "shop" };
+	const onRecords = { ...described, "service.peer.name": "payments" };
 
-	t.deepEqual(asMap(logs[0].resource.attributes), resource, "the log resource carries the service and deployment keys");
+	t.ok(["nodejs", "webjs"].includes(language), "telemetry.sdk.language is a semconv value");
+	t.deepEqual(asMap(logs[0].resource.attributes), resource, "the log resource carries the service and environment keys, and not service.peer.name");
 	t.deepEqual(asMap(spans[0].resource.attributes), resource, "and so does the span resource");
 	t.deepEqual(asMap(logs[1].resource.attributes), { ...resource, "service.version": "1.4.3" }, "each instance exports its own version");
-	t.deepEqual(logs.map(log => log.resource.attributes.slice(1, 3).map((attr: { key: string }) => attr.key)), [["deployment.environment.name", "service.version"], ["deployment.environment.name", "service.version"]], "after service.name, in key order whatever order the context set them in");
-	t.deepEqual(asMap(logs[0].scopeLogs[0].logRecords[0].attributes), { "app.service.tier": "gold", "deployment.environment.name": "production", "service.version": "1.4.2" }, "the record keeps every context key but service.name");
-	t.deepEqual(asMap(spans[0].scopeSpans[0].spans[0].attributes), { "app.service.tier": "gold", "deployment.environment.name": "production", "service.version": "1.4.2" }, "and so does the span");
+	t.deepEqual(
+		logs.map(log => log.resource.attributes.map((attr: { key: string }) => attr.key)),
+		[logs[0].resource.attributes.map((attr: { key: string }) => attr.key), logs[0].resource.attributes.map((attr: { key: string }) => attr.key)],
+		"both resources list their keys in one order, whatever order the context set them in",
+	);
+	t.deepEqual(asMap(logs[0].scopeLogs[0].logRecords[0].attributes), onRecords, "the record keeps every context key but service.name");
+	t.deepEqual(asMap(spans[0].scopeSpans[0].spans[0].attributes), onRecords, "and so does the span");
 	t.end();
 });
 
-test("OTLP names a service with no service.name context key unnamed-service", async t => {
+test("OTLP exports a Log with no service.name under the service name unnamed-service", async t => {
 	const { calls, fetch } = fetchRecorder();
 	const log = new Log({ otlpQueue: new Queue({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318" }), stderr: () => {} });
 
