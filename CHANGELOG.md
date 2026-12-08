@@ -100,6 +100,10 @@ change in your code, now or before 3.0.0.
   `sourceMappingURL` comment, so browser devtools, `node --enable-source-maps` and a bundler's
   source-map loader find its map unasked. The map carries the source, since the package ships no
   `.ts` files.
+- **Ignore a `traceparent` with uppercase hex, and join one of version `01` to `fe` by its first four
+  fields, as W3C Trace Context says.** An uppercase header now starts a new trace, where it used to be
+  joined. A header of version `01` to `fe` with fields after its flags is now joined, where it used to
+  start a new trace.
 
 ## v2.6.1
 
