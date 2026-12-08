@@ -7,11 +7,12 @@ const run = (tool, args) => execFileSync(tool, args, { stdio: "inherit" });
 
 for (const path of ["index.js", "index.js.map", "otel.js", "otel.js.map", "types"]) rmSync(path, { force: true, recursive: true });
 run("tsc", ["-p", "tsconfig.build.json"]);
-// tsc keeps the source's .ts import names in a declaration, which TypeScript before 5.0 rejects.
+// tsc keeps the source's .ts module names in a declaration, both after `from` and in an `import()`
+// type, and TypeScript before 5.0 rejects them.
 for (const file of readdirSync("types", { recursive: true }).filter(file => file.endsWith(".d.ts"))) {
 	const path = `types/${file}`;
 
-	writeFileSync(path, readFileSync(path, "utf8").replace(/(from "\.{1,2}\/[^"]*)\.ts"/g, "$1.js\""));
+	writeFileSync(path, readFileSync(path, "utf8").replace(/((?:from |import\()"\.{1,2}\/[^"]*)\.ts"/g, "$1.js\""));
 }
 run("node", ["release-tooling/bundle.mjs", "index"]);
 run("node", ["release-tooling/bundle.mjs", "otel"]);

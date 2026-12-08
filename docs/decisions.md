@@ -510,9 +510,10 @@ Publishing the compiler's modules instead would stop a minifier shortening any n
 exports to another, and a browser without a bundler would fetch about thirty files. Measured in
 the repo's container image at the split, the bundle was 11366 bytes gzipped against 11480 for the
 single source file. Declarations are not bundled:
-`types/` mirrors the modules, and `types/index.d.ts` names the public ones. The suite tests the
-bundle through `index.js`. A test that imports a module directly runs tsc's output for that module,
-not the bundle, so it suits a pure rule and never what the bundler or minifier could change.
+`types/` mirrors the modules, and `types/index.d.ts` names the public ones. The compiled suite
+tests the bundle through `index.js`, and the newest Node's run from the source tests the modules
+(see "CI is one `Gate` job"). A test that imports a module directly never tests the bundle, so it
+suits a pure rule and never what the bundler or minifier could change.
 Imports point one way, `log/` → `tracing/` → `otlp/` → `credentials/` → `primitives/`, and no
 import runs against it: `Log` hands `tracing/` plain values (`SpanOrigin`, `SpanHost`, and
 `FetchTrace` with its `fetch` and `warn` functions), so `tracing/` never names `Log`. Building those values added

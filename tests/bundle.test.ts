@@ -27,9 +27,13 @@ test("the minifier keeps each function export's name, which a debugger prints", 
 	t.deepEqual(functionNames(otel), { logTracerProvider: "logTracerProvider", runWithLog: "runWithLog" });
 });
 
-test("the build replaces the placeholder version that a span's scope and resource carry", t => {
-	t.notOk(read("index.js").includes("__version__"), "in index.js");
-	t.notOk(read("otel.js").includes("__version__"), "in otel.js");
+test("the build gives a span's scope and resource the package's version, in place of the source's placeholder", t => {
+	const { version } = JSON.parse(read("package.json")) as { version: string };
+
+	for (const file of ["index.js", "otel.js"]) {
+		t.ok(read(file).includes(`version:"${version}"`), `${file} carries ${version}`);
+		t.notOk(read(file).includes("__version__"), `${file} carries no placeholder`);
+	}
 });
 
 test("each published file names its source map, which carries the source modules", t => {
@@ -44,6 +48,10 @@ test("each published file names its source map, which carries the source modules
 test("the declarations import each module by its .js name, which TypeScript before 5.0 resolves", t => {
 	const files = readdirSync(new URL("../types", import.meta.url), { recursive: true }).map(String).filter(file => file.endsWith(".d.ts"));
 
+	// Both `from "…"` and an inline `import("…")` type name a module.
+	const names = files.flatMap(file => [...read(`types/${file}`).matchAll(/(?:from |import\()"(\.{1,2}\/[^"]*)"/g)].map(([, name]) => name));
+
 	t.ok(files.includes("index.d.ts"), "types/ holds index.d.ts");
-	t.deepEqual(files.filter(file => /from "\.{1,2}\/[^"]*\.ts"/.test(read(`types/${file}`))), []);
+	t.ok(names.length > 0, "the declarations import modules");
+	t.deepEqual(names.filter(name => !name.endsWith(".js")), []);
 });
