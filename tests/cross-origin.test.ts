@@ -34,7 +34,8 @@ test("the runner hands over the cross-origin server's url", t => {
 	t.end();
 });
 
-// Each case: its name, its message, and its body's size, both from the bytes 64 KiB leaves past an empty message's body.
+// Each case: its name, then its message and its body's size in bytes, each made from `padding`, what an empty
+// message's body lacks of 64 KiB.
 const keepaliveCases: [string, (padding: number) => string, (padding: number) => number][] = [
 	["a batch of exactly 64 KiB, sent with keepalive", padding => "x".repeat(padding), () => 65536],
 	["a batch one byte over 64 KiB, sent without keepalive", padding => `${"x".repeat(padding)}y`, () => 65537],
