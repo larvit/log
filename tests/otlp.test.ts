@@ -1016,6 +1016,11 @@ test("isOtlpPayload accepts a log and a span payload holding every optional fiel
 	t.end();
 });
 
+test("isOtlpPayload rejects null and a string, without throwing", t => {
+	t.deepEqual([isOtlpPayload(null), isOtlpPayload("resourceLogs")], [false, false], "both");
+	t.end();
+});
+
 test("isOtlpPayload accepts upper-case hex ids, and empty ones where an id may be left out", t => {
 	t.deepEqual([
 		isOtlpPayload(fullLogPayload({ spanId: "", traceId: "" })),
@@ -1044,6 +1049,7 @@ for (const [payload, name] of [
 	[fullLogPayload({ spanId: "00f067aa0ba902" }), "a span id of the wrong length"],
 	[fullSpanPayload({ traceId: "" }), "a span with an empty trace id"],
 	[fullSpanPayload({ spanId: "" }), "a span with an empty span id"],
+	[fullSpanPayload({ spanId: 1234567890123456 }), "a span id that is a number of 16 digits"],
 	[fullSpanPayload({ parentSpanId: "4bf92f3577b34da6a3ce929d0e0e4736" }), "a parent span id of a trace id's length"],
 	[{ ...fullSpanPayload(), resourceLogs: null }, "valid spans beside a resourceLogs key, which makes it a log payload to the encoder"],
 ] as const) {
