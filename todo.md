@@ -13,10 +13,9 @@
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
-| 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 |  |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.7.0 |  |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
@@ -182,27 +181,6 @@ Touches:
 - `package.json`: lines 10-23 (small)
 - `README.md`: `## Development` (small)
 - `AGENTS.md`: `## Working here` (small)
-
-### 01a256c9-99f1-7242-b5d9-b64c0098646f. Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.
-
-README → Footprint budgets `index.js` at ≤10 KB gzipped for Goals #5. On 2026-11-10, during the
-2.5.0 release review, the build was 11056 bytes: `npm run build` in the repo's container image, then
-`gzip -9c index.js | wc -c`. The budget is broken, and nothing checks it. Whether to shrink the
-build or re-state the budget is for this item to work out. Item 01a256c9-99f1-7242-b5d9-b64dea94bf2d will check the budget in CI, and
-that check will fail from its first run until this item lands. Found on 2026-10-28, at 10439 bytes.
-On 2026-11-13 the bundled build was 11366 bytes, and 11668 after the release review of 2.6.0
-split the credential, settings and queue modules. With `uglifyjs --toplevel` the 11366 became 10241. That flag
-shortens every top-level name, keeping only the names consumers import. So `Log.name` and
-`Queue.name`, which a debugger prints, are shortened too unless the build reserves them.
-On 2026-11-15 `transports`, with `consoleTransport` and `otlpTransport`, took the build to 13638 bytes.
-The maintainer approved merging `transports` over the budget the same day; this item brings the build
-back under it.
-
-Which source modules the item shrinks, if it shrinks any beyond the minifier's flags, is not predictable.
-Touches:
-
-- `release-tooling/bundle.mjs`: lines 13-15
-- `README.md`: `## Footprint` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b65a8c0b76bb. End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.
 
