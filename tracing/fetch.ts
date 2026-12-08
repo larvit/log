@@ -83,6 +83,10 @@ function outgoing(url: URL, init: RequestInit | undefined, traceparent: string):
 	return { headers, request };
 }
 
+// HTTP semconv names a client span `{method} {url template}`, and `{method}` alone without a template, which
+// log.fetch never has. A method that isn't a string names the span `HTTP`, as semconv names one of an unknown method.
+const UNKNOWN_METHOD_SPAN_NAME = "HTTP";
+
 // What the span says of a request so far, and at the end beside the response or the error thrown.
 type SpanSoFar = { attributes: Metadata, name: string, statusCode: number };
 type FetchOutcome = SpanSoFar & ({ failure: SpanFailure, res?: undefined } | { failure?: undefined, res: Response });
@@ -90,12 +94,12 @@ type FetchOutcome = SpanSoFar & ({ failure: SpanFailure, res?: undefined } | { f
 // Sends the request. A thrown error comes back as `failure`, beside what was known of the request
 // when it was thrown, so the caller exports the span either way.
 async function sendTraced(trace: FetchTrace, url: URL, init: RequestInit | undefined, started: OtlpSpan): Promise<FetchOutcome> {
-	let known: SpanSoFar = { attributes: { ...trace.context }, name: url.host, statusCode: STATUS_CODE_UNSET };
+	let known: SpanSoFar = { attributes: { ...trace.context }, name: UNKNOWN_METHOD_SPAN_NAME, statusCode: STATUS_CODE_UNSET };
 
 	try {
 		const method = (init?.method ?? "GET").toUpperCase();
 
-		known = { ...known, name: `${method} ${url.host}` };
+		known = { ...known, name: method };
 		known = { ...known, attributes: requestAttributes(trace, url, method) };
 
 		const { headers, request } = outgoing(url, init, formatTraceparent(started.traceId, started.spanId, trace.sampled));
@@ -117,7 +121,7 @@ async function tracedFetch(trace: FetchTrace, url: URL, init: RequestInit | unde
 	let started: OtlpSpan;
 
 	try {
-		started = childSpan(trace, url.host, SPAN_KIND_CLIENT);
+		started = childSpan(trace, UNKNOWN_METHOD_SPAN_NAME, SPAN_KIND_CLIENT);
 	} catch {
 		return trace.fetch(url, init);
 	}

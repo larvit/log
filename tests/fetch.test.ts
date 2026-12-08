@@ -23,7 +23,7 @@ test("log.fetch traces a successful call and drops the query by default", async 
 	const attr = (key: string) => span.attributes.find((attribute: any) => attribute.key === key)?.value.stringValue;
 
 	t.strictEqual(span.kind, 3, "client span kind");
-	t.strictEqual(span.name, "POST api.test:8443", "low-cardinality name (method + host)");
+	t.strictEqual(span.name, "POST", "named by its method alone, as HTTP semconv names a span with no url template");
 	t.strictEqual(span.parentSpanId, trace.span.spanId, "span nests under the calling log span");
 	t.strictEqual(span.spanId, sent?.spanId, "the propagated span id is the exported span");
 	t.strictEqual(attr("http.request.method"), "POST", "method attribute");
@@ -573,7 +573,7 @@ test("await log.end() drains a fire-and-forget log.fetch span, and its rejection
 	globalThis.removeEventListener?.("unhandledrejection", onBrowser);
 
 	// The span must be delivered by the time end() resolves, else a short-lived process would exit first.
-	t.strictEqual(exportedSpans(calls).find(span => span.kind === 3 && span.status.code !== 2)?.name, "GET api.test", "the client span was exported before end() resolved");
+	t.strictEqual(exportedSpans(calls).find(span => span.kind === 3 && span.status.code !== 2)?.name, "GET", "the client span was exported before end() resolved");
 	t.strictEqual(unhandled.length, 1, "a rejection nobody awaited reaches the runtime, as plain fetch's would");
 	t.end();
 });
@@ -595,7 +595,7 @@ test("await log.flush() waits for a fire-and-forget log.fetch still in flight, a
 	t.notOk(flushed, "flush() waits while the request is in flight");
 	released = true;
 	await flushing;
-	t.strictEqual(exportedSpans(calls).find(span => span.kind === 3)?.name, "GET api.test", "and resolves once the client span is delivered");
+	t.strictEqual(exportedSpans(calls).find(span => span.kind === 3)?.name, "GET", "and resolves once the client span is delivered");
 	t.end();
 });
 
@@ -695,6 +695,7 @@ test("log.fetch keeps the log's context on the error span of a request whose met
 
 	t.strictEqual(span.attributes.find((attribute: any) => attribute.key === "tenant")?.value.stringValue, "acme", "the context rides on the span");
 	t.strictEqual(span.status.code, 2, "the span is an error");
+	t.strictEqual(span.name, "HTTP", "a method that isn't a string names the span HTTP, as semconv names one of an unknown method");
 	t.end();
 });
 
@@ -887,7 +888,7 @@ test("log.fetch: a pending request's span goes to the queue the Log had when the
 	await firstQueue.flush();
 	await secondQueue.flush();
 
-	t.deepEqual(exportedSpans(first.calls).map(span => span.name), ["GET api.test"], "the queue set at the call takes the span, as in 2.6.1");
+	t.deepEqual(exportedSpans(first.calls).map(span => span.name), ["GET"], "the queue set at the call takes the span, as in 2.6.1");
 	t.deepEqual(exportedSpans(second.calls), [], "and a queue written to log.conf.otlpQueue while it was pending takes none");
 	t.end();
 });
