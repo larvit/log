@@ -93,8 +93,8 @@ In [docs/decisions.md](docs/decisions.md):
 - Import a module by its `.ts` name: the newest Node runs the suite from the source, where a `.js`
   name doesn't find a file.
 - `npm test` runs everything CI does: lint, the Node suite on Node 18 to 26, the browser suite and
-  the collector tests. `npm run lint` runs eslint alone on the host, after `npm ci`
-  on Node 20+. [README](README.md) → Development has the mutation test command.
+  the collector tests. `npm run lint` runs oxlint alone on the host, after `npm ci`
+  on Node 22.18+. [README](README.md) → Development has the mutation test command.
 - Don't wait on CodeRabbit: under 10 stars it reviews only when triggered by hand.
 
 ## Words

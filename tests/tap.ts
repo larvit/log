@@ -12,6 +12,7 @@ export interface Assertions {
 	fail(msg?: string): void;
 	notOk(value: unknown, msg?: string): void;
 	notStrictEqual(actual: unknown, expected: unknown, msg?: string): void;
+	// eslint-disable-next-line id-length -- "ok" mirrors tape's assertion name
 	ok(value: unknown, msg?: string): void;
 	strictEqual(actual: unknown, expected: unknown, msg?: string): void;
 	throws(cb: () => void, msg?: string): void;
