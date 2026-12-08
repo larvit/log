@@ -239,8 +239,8 @@ test("consoleTransport with colors unset in a text format warns once per stderr 
 	const lines: string[] = [];
 	const stderr = (line: string) => { lines.push(`stderr ${line}`); };
 	const stdout = (line: string) => { lines.push(`stdout ${line}`); };
-	const at = 1758150000000;
-	const clock = { clearTimeout: () => {}, now: () => at, setTimeout: () => 0 };
+	const stamp = 1758150000000;
+	const clock = { clearTimeout: () => {}, now: () => stamp, setTimeout: () => 0 };
 	const scope = { env: {} as Record<string, string>, stdout: { isTTY: true } };
 	const original: unknown = Reflect.get(globalThis, "process");
 	let quiet: string[];
@@ -272,7 +272,7 @@ test("consoleTransport with colors unset in a text format warns once per stderr 
 
 	t.deepEqual(quiet, [], "no warning on a TTY, where the env or colors decides, where the output is JSON, or before an entry is written");
 	t.strictEqual(lines.length, 3, "one warning for the stderr sink, and both entries");
-	t.ok(lines[0].startsWith(`stderr ${new Date(at).toISOString()} `), "the warning comes first, stamped as the entry it precedes");
+	t.ok(lines[0].startsWith(`stderr ${new Date(stamp).toISOString()} `), "the warning comes first, stamped as the entry it precedes");
 	t.ok(lines[0].endsWith(notice), "and says what 3.0.0 does");
 	t.ok(lines[1].startsWith("stdout") && lines[1].endsWith("first"), "then the entry");
 	t.end();
