@@ -255,7 +255,6 @@ function withProcess(scope: object, make: (stderr: (line: string) => void) => vo
 	return lines;
 }
 
-// Each case runs where neither env var decides and stdout is no TTY, unless it sets them.
 for (const [name, options, env, isTTY] of [
 	["stdout is a TTY", {}, {}, true],
 	["NO_COLOR decides", {}, { NO_COLOR: "1" }, false],
