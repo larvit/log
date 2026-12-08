@@ -61,8 +61,7 @@ class ProtoWriter {
 		return this;
 	}
 
-	// A log record's flags: fixed32, 4 bytes LE. The 24 high bits are reserved as zero, so only the
-	// low byte, the W3C trace flags, is written.
+	// A log record's flags keep their 24 high bits reserved as zero; the low byte holds the W3C trace flags.
 	traceFlags(fieldNo: number, value: number): this {
 		this.pushTag(fieldNo, WIRE_FIXED32);
 		this.buf.push(value & 0xff, 0, 0, 0);

@@ -63,7 +63,7 @@ export class Log implements LogInt {
 			try {
 				warnOnceToStderr(conf, this.context, msg);
 			} catch {
-				// A stderr that throws must not stop a Log from being made over a warning.
+				// A formatter that throws must not stop a Log from being made over a warning.
 			}
 		}
 
@@ -171,11 +171,10 @@ export class Log implements LogInt {
 
 		let msTimestamp: number;
 
-		// A clock that throws costs the entry, never the call that logged, as it costs log.fetch its span.
 		try {
 			msTimestamp = this.conf.clock.now();
 		} catch {
-			return;
+			return; // docs/decisions.md: a clock or console sink that throws costs one record, never the call that logged.
 		}
 
 		// An entry belongs to the parent's span where there is one.
