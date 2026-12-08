@@ -50,7 +50,7 @@ type SchedulerEvent =
 	| { type: "loaded" }
 	| { type: "roundDone" }
 	| { type: "schedule" }
-	// `retryInMs`: how long the retry that follows waits, which backoff works out.
+	// `retryInMs`: how long the retry that follows waits, as `ExportScheduler.backoff` worked it out.
 	| { retryInMs: number, type: "sendFailed" }
 	| { type: "sendSucceeded" }
 	| { type: "timerFired" };
@@ -70,8 +70,7 @@ type SchedulerEffect =
 
 type Transition = { effects: SchedulerEffect[], state: SchedulerState };
 
-// The backoff doubles up to 30 s, and a collector's Retry-After, also capped at 30 s, wins where it is longer.
-// The OpenTelemetry Collector's exporters retry by the same rule.
+// The OpenTelemetry Collector's exporters work out a retry's delay the same way.
 function retryDelay(failures: number, delays: SchedulerDelays, retryAfterMs = 0): number {
 	const backoff = delays.retryDelayMs * (2 ** (failures - 1));
 
@@ -177,8 +176,8 @@ export class ExportScheduler {
 		void this.dispatch({ type: "sendSucceeded" });
 	}
 
-	// Called by the round whose send failed, with how long the collector asked the retry to wait, where it
-	// asked. Returns the delay of the retry that follows that round.
+	// Called by the round whose send failed, with how long the collector asked the retry to wait.
+	// Returns the delay of the retry that follows that round.
 	backoff(retryAfterMs?: number): number {
 		const retryInMs = retryDelay(this.state.failures + 1, this.conf, retryAfterMs);
 
