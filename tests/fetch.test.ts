@@ -686,16 +686,31 @@ test("log.fetch with an invalid header rejects but never hangs end()", async t =
 	t.end();
 });
 
-test("log.fetch keeps the log's context on the error span of a request whose method is not a string", async t => {
+test("log.fetch keeps the log's context and the url on the error span of a request whose method is not a string", async t => {
 	const { calls, logFetch } = testFetchTrace({ context: { tenant: "acme" } });
 
-	await logFetch("https://api.test/x", { method: 5 as unknown as string }).catch(() => {});
+	await logFetch("https://api.test:8443/x", { method: 5 as unknown as string }).catch(() => {});
 
 	const span = clientSpan(calls);
+	const attr = (key: string) => span.attributes.find((attribute: any) => attribute.key === key)?.value.stringValue;
 
-	t.strictEqual(span.attributes.find((attribute: any) => attribute.key === "tenant")?.value.stringValue, "acme", "the context rides on the span");
+	t.strictEqual(attr("tenant"), "acme", "the context rides on the span");
+	t.strictEqual(attr("server.address"), "api.test", "the host rides on the span");
+	t.strictEqual(attr("server.port"), "8443", "the explicit port rides on the span");
+	t.strictEqual(attr("url.full"), "https://api.test:8443/x", "the url rides on the span");
+	t.strictEqual(attr("url.scheme"), "https", "the scheme rides on the span");
+	t.strictEqual(attr("http.request.method"), undefined, "no method is recorded");
 	t.strictEqual(span.status.code, 2, "the span is an error");
-	t.strictEqual(span.name, "HTTP", "a method that isn't a string names the span HTTP, as semconv names one of an unknown method");
+	t.strictEqual(span.name, "HTTP", "a method it can't read names the span HTTP");
+	t.end();
+});
+
+test("log.fetch names the span of a request with an empty method HTTP", async t => {
+	const { calls, logFetch } = testFetchTrace();
+
+	await logFetch("https://api.test/x", { method: "" }).catch(() => {});
+
+	t.strictEqual(clientSpan(calls).name, "HTTP", "an empty method names the span HTTP");
 	t.end();
 });
 
@@ -807,17 +822,15 @@ test("isCredentialHeaderName tells a credential header from any other, read from
 	t.end();
 });
 
-test("requestAttributes drops the query and keeps the port, scheme and context", t => {
-	const attributes = requestAttributes(testFetchTrace().trace, new URL("https://api.test:8443/users?token=secret"), "GET");
+test("requestAttributes drops the query and keeps the port and scheme", t => {
+	const attributes = requestAttributes(testFetchTrace().trace, new URL("https://api.test:8443/users?token=secret"));
 
 	t.deepEqual(attributes, {
-		"http.request.method": "GET",
 		"server.address": "api.test",
 		"server.port": 8443,
-		"service.name": "svc",
 		"url.full": "https://api.test:8443/users",
 		"url.scheme": "https",
-	}, "no token, no query");
+	}, "no token, no query, and no method, which log.fetch adds once it reads one");
 	t.end();
 });
 
