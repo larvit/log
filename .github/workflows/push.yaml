@@ -3,6 +3,13 @@ on: [push]
 # The jobs only read the repo, so a dependency's install script gets no write scope.
 permissions:
   contents: read
+# A newer push to a branch cancels that branch's older run, so superseded runs don't hold the org's
+# 20 concurrent job slots. The group is per branch, so other branches keep running in parallel.
+# Each main run gets a group of its own: publish.yaml needs a passing run for the release's exact
+# commit, and a shared group would cancel a waiting main run even with cancel-in-progress off.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
 jobs:
   Build-and-test:
     runs-on: ubuntu-26.04
