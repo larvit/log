@@ -64,6 +64,7 @@
 | 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 |  | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67e679e30d7 | 3.0.0 |  |  | **Send `traceparent` cross-origin only to urls the caller lists, or record why not.** | 2 | 2 | 3 | 5 | 3 | 3 by 4 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
+| 01a2571e-dc59-77b4-8c3d-c645a338d135 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b665ae7043ca, 01a256c9-99f1-7242-b5d9-b669aa11983d, 01a256c9-99f1-7242-b5d9-b673ad4b3da1, 01a256c9-99f1-7242-b5d9-b67a67d15e53, 01a256c9-99f1-7242-b5d9-b67bedb1366e | decision | **Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 13 KB gzipped".** | 1 | 2 | 1 | 2 | 1 | 5 by 4 | 1.7 |
 
 ## Details
 
@@ -740,3 +741,11 @@ Every tab builds a `Queue` on the same `localStorage` key: each loads another ta
 then overwrites or removes the key on every change, so offline records go twice and a tab that drains
 first deletes another's backlog. README's "one `Queue` per `key` per process" is advice a web app
 cannot follow. `~/.claude/principles/frontend.md` → Prefer state in the URL first, backend second.
+
+### 01a2571e-dc59-77b4-8c3d-c645a338d135. Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 13 KB gzipped".
+
+The decision "`index.js` is budgeted at 13 KB gzipped" restated README → Footprint's 10 KB budget as 13 KB, against Goals #5's signal that the budgets hold or tighten, while `index.js` still carries 2.x's deprecated options. Once 3.0.0's removals of deprecated code from `index.js` have landed, the items this one is blocked by, measure the build: `npm run build` in the repo's container image, then `gzip -9c index.js | wc -c`. Set the budget no looser than that measure, tightening it toward 10 KB, and revise or end the decision to match.
+
+Touches:
+- `README.md`: `## Footprint` (small)
+- `docs/decisions.md`: `` ## `index.js` is budgeted at 13 KB gzipped `` (small)
