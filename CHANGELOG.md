@@ -44,7 +44,9 @@ it lacks, or will nest under a `traceparent` it ignores today. Only `### Action 
   and Deno 2, and `webjs` in a browser or React Native.
 - **Pass `traceparent` or `parentLog`, not both, before 3.0.0 nests under `traceparent`.** Today
   `traceparent` is ignored beside `parentLog`, and such a `Log` now warns once per `stderr` sink. From
-  3.0.0 it nests under `traceparent` and still inherits `parentLog`'s options.
+  3.0.0 it nests under `traceparent` and still inherits `parentLog`'s options. To join the incoming
+  trace now, call `clone({ traceparent })` on the parent in place of `parentLog`, as README → Join an
+  incoming trace shows; to keep the parent's span, leave `traceparent` out.
 
 ### Everything else
 

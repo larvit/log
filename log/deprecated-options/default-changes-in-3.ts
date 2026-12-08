@@ -25,7 +25,7 @@ export function defaultChangeWarnings(conf: LogConf, env: unknown, isTTY: unknow
 	// 3.0.0 nests the span under traceparent and keeps what the child inherits from parentLog. Neither key is inherited,
 	// so both are the caller's own options.
 	if (conf.parentLog && conf.traceparent) {
-		warnings.push("@larvit/log: traceparent is ignored beside parentLog, so the span nests under the parent's; 3.0.0 nests it under traceparent instead, so leave traceparent out to keep the parent's");
+		warnings.push("@larvit/log: traceparent is ignored beside parentLog, so the span nests under the parent's, and 3.0.0 nests it under traceparent instead; to join that trace now, call clone({ traceparent }) on the parent in place of parentLog, or leave traceparent out to keep the parent's span");
 	}
 
 	return warnings;
