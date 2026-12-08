@@ -2,8 +2,7 @@ import type { Metadata } from "./metadata.ts";
 
 // An ended span of a sampled trace, as a transport is handed it: README → Transports → Write your own.
 export type TransportSpan = {
-	// What the span is exported with: the context of the Log that ended it, with `error.type` and, on
-	// a log.fetch span, its HTTP attributes.
+	// What the span is exported with, `service.name` included.
 	attributes: Metadata;
 	// How many of each the span could not record.
 	dropped: { attributes: number, events: number, links: number };

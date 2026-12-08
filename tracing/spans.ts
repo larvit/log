@@ -93,7 +93,7 @@ export function spanEnd(host: Pick<SpanHost, "clock" | "sampled">, attributes: M
 	return { attributes: ended, fields: { endTimeUnixNano, ...status, ...spanAttributes.length ? { attributes: spanAttributes } : {} } };
 }
 
-// Hands an ended span to each transport that takes spans, where its trace is sampled: each its own copy.
+// Hands an ended span to each transport that takes spans, where its trace is sampled.
 export function exportSpan(host: Pick<SpanHost, "sampled" | "transports">, span: OtlpSpan, attributes: Metadata): void {
 	if (host.sampled) {
 		for (const transport of host.transports) {
