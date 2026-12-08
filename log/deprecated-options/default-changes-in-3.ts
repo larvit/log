@@ -1,12 +1,15 @@
 import { colorsDefaultWarning } from "../entry-format.js";
+import { leavesColorsToDefault } from "../console-transport.js";
 import type { LogConf } from "../types.js";
 
 // The warnings for what 3.0.0 changes where a Log's options say nothing: its text colour follows stdout's TTY flag,
 // and an instance with a queue must name its span. `conf` is the options after inheritance, before any default.
-// A Log in JSON, one with a `transports` list, or one at "none" writes no text colour of its own.
+// The colour is the Log's own where it has no `transports` list, and each consoleTransport's in a list. A Log at "none"
+// writes no entry, so no colour.
 export function defaultChangeWarnings(conf: LogConf, env: unknown, isTTY: unknown): string[] {
 	const warnings: string[] = [];
-	const colorWarning = conf.colors === undefined && !conf.transports && conf.format !== "json" && conf.logLevel !== "none" ? colorsDefaultWarning(env, isTTY) : undefined;
+	const colorsUnset = conf.transports ? conf.transports.some(leavesColorsToDefault) : conf.colors === undefined && conf.format !== "json";
+	const colorWarning = colorsUnset && conf.logLevel !== "none" ? colorsDefaultWarning(env, isTTY) : undefined;
 
 	if (colorWarning) {
 		warnings.push(colorWarning);

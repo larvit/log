@@ -79,7 +79,7 @@ test("colors unset in code follows the process env, defaulting to on; set in cod
 	t.end();
 });
 
-const COLORS_NOTICE = "@larvit/log: colors is unset and stdout is no TTY or has none, so text entries carry colour codes, which 3.0.0 turns off here; to decide now, pass transports with consoleTransport({ colors }), or set NO_COLOR or FORCE_COLOR";
+const COLORS_NOTICE = "@larvit/log: colors is unset and stdout is no TTY or has none, so text entries carry colour codes, which 3.0.0 turns off here; to decide now, pass consoleTransport({ colors }) in transports, or set NO_COLOR or FORCE_COLOR";
 
 for (const [name, env, isTTY, expected] of [
 	["no env var and no TTY", {}, undefined, COLORS_NOTICE],
