@@ -32,7 +32,7 @@ test("the build gives a span's scope and resource the package's version, in plac
 
 	for (const file of ["index.js", "otel.js"]) {
 		t.ok(read(file).includes(`version:"${version}"`), `${file} carries ${version}`);
-		t.notOk(read(file).includes("__version__"), `${file} carries no placeholder`);
+		t.notOk(read(file).includes("__version__"), `${file} doesn't carry the placeholder`);
 	}
 });
 
