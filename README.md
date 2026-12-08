@@ -773,7 +773,7 @@ The exceptions: `npm test` needs Node 18+ on the host, and `npm run lint` needs 
 
 | Command | |
 |---|---|
-| `npm test` | Everything CI runs, in its one job. It installs and builds once, on the image the `Dockerfile` pins, then runs on that build: eslint; the Node suite on Node 18 to 26; the same suite in Chromium, Firefox and WebKit, less the OpenTelemetry adapter's tests; and an export to a real OpenTelemetry Collector, JSON and protobuf. For the collector, `OTLP_DEBUG=1` prints what it received. `OTLP_CONTAINER` (`larvit-log-otlp-verify`), `OTLP_IMAGE` and `OTLP_PORT` (4318) set the container name, the collector image and the host port: a run in another checkout sets a container name and a port of its own. |
+| `npm test` | Everything CI runs, in its one job. It installs once, in an image on Node 26, and there runs eslint, builds, and runs the Node suite. It then runs that build's suite on Node 18 to 24 and in Chromium, Firefox and WebKit, less the OpenTelemetry adapter's tests in a browser, and exports from that build to a real OpenTelemetry Collector, JSON and protobuf. For the collector, `OTLP_DEBUG=1` prints what it received. `OTLP_CONTAINER`, `OTLP_IMAGE` and `OTLP_PORT` set its container name, its image and the host port; left unset, each run takes a container name and a free port of its own. |
 | `npm run test-mutation` | Stryker mutation tests of the library, against the Node suite. `npm run test-mutation -- --mutate credentials/path.ts:30-50` mutates only those lines. |
 | `npm run lint` | eslint alone, on the host. |
 | `npm run lint-fix` | eslint, fixing what it can, such as import order. |
@@ -781,7 +781,7 @@ The exceptions: `npm test` needs Node 18+ on the host, and `npm run lint` needs 
 ### Releasing
 
 A published GitHub release runs `.github/workflows/publish.yaml`, which runs `npm publish` on the
-build that the release commit's `Push` run on `main` already tested. It builds nothing. It fails when that
+build that the release commit's `Push` run on `main` already tested. It doesn't build anything. It fails when that
 commit has no passing `Push` run on `main`, and a run's build is kept for 90 days, so after that release a
 newer commit.
 It needs an `NPM_TOKEN` repository secret (an npm automation token with publish rights).
