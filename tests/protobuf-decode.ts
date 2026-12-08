@@ -112,7 +112,7 @@ export function pbDecodeSpans(buf: Uint8Array) {
 
 		span: {
 			attributes: (span.get(9) ?? []).map(pbKeyValue),
-			// proto3 leaves a 0 count off the wire.
+			// proto3 encodes a 0 count as an absent field.
 			droppedAttributesCount: Number(span.get(10)?.[0] ?? 0n),
 			droppedEventsCount: Number(span.get(12)?.[0] ?? 0n),
 			droppedLinksCount: Number(span.get(14)?.[0] ?? 0n),
