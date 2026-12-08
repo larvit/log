@@ -394,7 +394,7 @@ test("Queue batches by time and by size, with keepalive under the browser cap", 
 	t.strictEqual(calls[0].keepalive, true, "a batch under 64 KiB is sent with keepalive");
 
 	calls.length = 0;
-	// No console line: a GitHub runner takes seconds over a 70 KB line, and its log ends there.
+	// No console line: in Push run 48144787264 a GitHub runner took seconds over each such line, and each job's log ends at this one.
 	const sized = new Log({ clock, otlpQueue: new Queue({ batchDelayMs: 10000, clock, fetch, maxBatchBytes: 3000, otlpHttpBaseURI: "http://127.0.0.1:4318" }), stderr: () => {}, stdout: () => {} });
 
 	sized.info("a".repeat(700));

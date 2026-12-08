@@ -576,12 +576,13 @@ and the `Log` handed over explicitly at the request's edge. What that left open:
 
 Serves README → Goals #2 and #4. Valid while the adapter ships from this package.
 
-## CI is one `Gate` job that tests one build on every runtime, and a branch changing only Markdown skips it
+## CI is one `Gate` job that tests one build on Node 18 to 26 and in three browsers, and a branch changing only Markdown skips its tests
 
-2026-12-08, lilleman's ask through the plan's CI gate item. `release-tooling/gate.mjs` installs and
-builds once, on the Node image the `Dockerfile` pins. It then runs lint, the suite on Node 18 to 24
-and in three browsers, and the collector tests against that build, mounted read-only. `npm test`
-runs it locally as `.github/workflows/push.yaml` does.
+2026-12-08, lilleman's ask through the plan's CI gate item. `release-tooling/gate.mjs` installs
+once, in an image on the newest Node it tests, and there lints the source, builds and runs the
+suite. It then runs that build's suite on each older Node and in three browsers, from a read-only
+mount, and that build's `index.js` against a real collector, on the host. `npm test` runs it
+locally as `.github/workflows/push.yaml` does.
 
 - **One job, not eight.** The `larvit` org shares 20 concurrent hosted jobs, and with six branches
   pushing, an eight-job run waited about 6.5 minutes for slots. Six of a push's 13.5 job-minutes
@@ -590,13 +591,13 @@ runs it locally as `.github/workflows/push.yaml` does.
   for itself, so Node 18 tested a build nobody publishes. What the gate no longer proves is that
   esbuild and tsc run on Node 18 to 24: no consumer builds this package, and a contributor builds
   in the `Dockerfile`'s image.
+- **`gate.mjs` names all five Node images, and Renovate keeps each on its major.** The `Dockerfile`'s
+  default, which Renovate may move to a new major, picks the Node only of `npm run test-mutation`.
 - **A branch that changes only Markdown skips the tests and reports green,** since no test, build
   or lint step reads a Markdown file, and 78 of 200 commits on `main` changed only Markdown. A
   `paths-ignore` filter would leave the required check unreported and block the merge. `main` never
-  skips, so `publish.yaml` takes only a `main` run's build.
-- **A test doesn't print a line of tens of kilobytes.** The hosted runner took about 3 s over each
-  such line and cut the job's log at the first, which hid every later failure. The suite itself
-  runs in about 1.2 s.
+  skips. `publish.yaml` takes only a `main` run's build, so it never picks a branch's skipped run
+  at the release's commit.
 
 Serves README → Goals #3, whose signal is what CI proves, and code health: a gate that answers in
 minutes is run before every merge. Valid while the org's job slots are shared, and while no test,
