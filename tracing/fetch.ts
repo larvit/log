@@ -47,11 +47,9 @@ export function capturedHeaders(trace: FetchTrace, option: "captureRequestHeader
 	return captured;
 }
 
-// Every attribute known from the url and the method alone, so a request that fails to build still records them.
-export function requestAttributes(trace: FetchTrace, url: URL, method: string): Metadata {
+// Every attribute known from the url alone, so a request whose method can't be read, or that fails to build, still records them.
+export function requestAttributes(trace: FetchTrace, url: URL): Metadata {
 	return {
-		...trace.context,
-		"http.request.method": method,
 		"server.address": url.hostname,
 		...url.port ? { "server.port": Number(url.port) } : {},
 		"url.full": buildUrlFull(url, trace.captureQuery === true),
@@ -83,8 +81,7 @@ function outgoing(url: URL, init: RequestInit | undefined, traceparent: string):
 	return { headers, request };
 }
 
-// HTTP semconv names a client span `{method} {url template}`, and `{method}` alone without a template, which
-// log.fetch never has. A method that isn't a string names the span `HTTP`, as semconv names one of an unknown method.
+// Semconv's name for a client span whose method it doesn't know; log.fetch has no url template, so a span is named by its method alone.
 const UNKNOWN_METHOD_SPAN_NAME = "HTTP";
 
 // What the span says of a request so far, and at the end beside the response or the error thrown.
@@ -97,10 +94,11 @@ async function sendTraced(trace: FetchTrace, url: URL, init: RequestInit | undef
 	let known: SpanSoFar = { attributes: { ...trace.context }, name: UNKNOWN_METHOD_SPAN_NAME, statusCode: STATUS_CODE_UNSET };
 
 	try {
+		known = { ...known, attributes: { ...known.attributes, ...requestAttributes(trace, url) } };
+
 		const method = (init?.method ?? "GET").toUpperCase();
 
-		known = { ...known, name: method };
-		known = { ...known, attributes: requestAttributes(trace, url, method) };
+		known = { ...known, attributes: { ...known.attributes, "http.request.method": method }, name: method || UNKNOWN_METHOD_SPAN_NAME };
 
 		const { headers, request } = outgoing(url, init, formatTraceparent(started.traceId, started.spanId, trace.sampled));
 
