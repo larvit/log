@@ -311,7 +311,7 @@ test("a kind OpenTelemetry does not define is exported as internal", t => {
 	t.strictEqual(spans[0]?.span.kind, 1);
 });
 
-// Records a span that leaves out 2 attributes, 3 events and 4 links.
+// Records a span whose export leaves out and counts 2 attributes, 3 events and 4 links.
 function recordSpanWithLeftOuts(): void {
 	const link = { context: { spanId: "b7ad6b7169203331", traceFlags: 1, traceId: "0af7651916cd43dd8448eb211c80319c" } };
 	const span = pgTracer.startSpan("batch", { attributes: { "db.ids": [1, 2], kept: "yes" }, links: [link] });
@@ -338,7 +338,7 @@ test("events, links and attribute values OTLP's stringValue cannot hold are left
 	t.deepEqual(spans[0]?.span.links, []);
 });
 
-test("the left-out counts reach the collector the same over http/json and http/protobuf", async t => {
+test("a span's dropped counts reach the collector the same over http/json and http/protobuf", async t => {
 	const exported = [];
 
 	for (const protocol of ["http/json", "http/protobuf"] as const) {
