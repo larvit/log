@@ -347,12 +347,12 @@ Touches:
 
 ### 01a257b6-b572-7743-8545-4f0d3d8d0019. Keep a browser export's `keepalive` requests within the page's shared 64 KiB, so a batch near 64 KiB never fails as a network error.
 
-Browsers cap the bytes of all keepalive requests in flight on a page together at 64 KiB. `OtlpSender.send` sets `keepalive` whenever its own body is at most 64 KiB, so the quota others hold makes a browser refuse the batch, which the queue then retries. Two holders, measured on 2026-12-08 in Playwright 1.65.2's Chromium, Firefox and WebKit, against a cross-origin server:
+Browsers cap the bytes of all keepalive requests in flight on a page together at 64 KiB. `OtlpSender.send` sets `keepalive` whenever its own body is at most 64 KiB. When other keepalive requests in flight already hold part of the 64 KiB, the browser refuses the batch, and the queue retries it. Two cases, measured on 2026-12-08 in Playwright 1.65.2's Chromium, Firefox and WebKit, against a cross-origin server:
 
-- The sender never reads a protobuf export's response body. Chromium keeps a keepalive request counted until its response is read: after a 227-byte protobuf export, it refused the next JSON batch of 65536 bytes with `Failed to fetch`. Firefox and WebKit sent it.
+- A protobuf export, whose response body the sender never reads. Chromium keeps a keepalive request counted until its response is read: after a 227-byte protobuf export, it refused the next JSON batch of 65536 bytes with `Failed to fetch`. Firefox and WebKit sent it.
 - Any other keepalive request in flight, such as the app's own beacons or another transport's queue. With a 1000-byte keepalive request pending, all three refused a 64537-byte one.
 
-Each retry can fail the same way while the quota stays held. Item 01a256c9-99f1-7242-b5d9-b6542c9e9f04's `tests/cross-origin.test.ts` found it, and runs its 64 KiB case before its protobuf case for this reason; this item adds the case of a protobuf export followed by a 64 KiB batch, and drops that ordering note.
+Each retry can fail the same way while the quota stays held. Item 01a256c9-99f1-7242-b5d9-b6542c9e9f04's `tests/cross-origin.test.ts` found it, and runs its 64 KiB case before its protobuf case for this reason; this item adds the case of a protobuf export followed by a 64 KiB batch, and deletes the comment at the top of the 64 KiB test that explains this order.
 
 Touches:
 
