@@ -332,7 +332,7 @@ test("a traceSampleRatio outside 0 to 1 throws", t => {
 		message = (err as Error).message;
 	}
 
-	t.strictEqual(message, 'Invalid conf.traceSampleRatio: "2", which takes a number from 0 to 1', "the error names the option, the value and the range");
+	t.strictEqual(message, "Invalid conf.traceSampleRatio: \"2\", which takes a number from 0 to 1", "the error names the option, the value and the range");
 
 	t.end();
 });
