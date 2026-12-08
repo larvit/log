@@ -666,21 +666,21 @@ page, so it is untraced where there is no page, as on a server, and where the pa
 an untraced `fetch`: no span, and no `traceparent` sent. A `Request` object passes through the same way: pass a `string` or a `URL` to have the call traced.
 
 The span is named by its method alone, such as `GET`, as the OpenTelemetry HTTP semantic conventions
-name a client span with no url template. A method that isn't a string names it `HTTP`, and from
-3.0.0 so does one outside the methods the conventions know, which the `http.request.method` row
-lists.
+name a client span with no url template. An empty method names it `HTTP`, and so does a number or
+another value `log.fetch` can't upper-case; `null` counts as unset. From 3.0.0, a method the
+conventions don't know names it `HTTP` too. The `http.request.method` row lists the ones they know.
 
-Span attributes follow the same conventions:
+Span attributes, named as those conventions name them:
 
 | Attribute | Value |
 |---|---|
-| `http.request.method` | Request method, `GET` when unset. 3.0.0 records `_OTHER` for a method other than `CONNECT`, `DELETE`, `GET`, `HEAD`, `OPTIONS`, `PATCH`, `POST`, `PUT`, `QUERY` or `TRACE`, and the method in `http.request.method_original` |
+| `http.request.method` | Request method, `GET` when unset. 3.0.0 records `_OTHER` for a method other than `CONNECT`, `DELETE`, `GET`, `HEAD`, `OPTIONS`, `PATCH`, `POST`, `PUT`, `QUERY` or `TRACE`, and the method in `http.request.method_original`. Until every sender runs 3.0.0, look for such a method in both attributes |
 | `url.full` | The URL without the outer userinfo. Path and query redacted as [Credentials in a captured value](#credentials-in-a-captured-value) says; query string dropped unless `captureQuery` |
 | `url.scheme`, `server.address`, `server.port` | From the URL; port only when explicit |
 | `http.request.header.<name>` | Headers listed in `captureRequestHeaders` |
 | `http.response.status_code` | Response status |
 | `http.response.header.<name>` | Headers listed in `captureResponseHeaders` |
-| `error.type` | On a thrown error: its `code`, a numeric one as digits (an abort records `"20"`), else `name`, else `"fetch_error"`. 3.0.0 records a string `code`, else `name`, else `"_OTHER"`, as `end({ error })` does: an abort records `"AbortError"` instead of `"20"`. Until every sender runs 3.0.0, match both values in a query on `error.type`. 3.0.0 also records it on a 4xx or 5xx response, as the status code, such as `"404"` |
+| `error.type` | On a thrown error: its `code`, a numeric one as digits (an abort records `"20"`), else `name`, else `"fetch_error"`. 3.0.0 records a string `code`, else `name`, else `"_OTHER"`, as `end({ error })` does: an abort records `"AbortError"` instead of `"20"`. 3.0.0 also records it on a 4xx or 5xx response, as the status code, such as `"404"`. Until every sender runs 3.0.0, match both values in a query on `error.type`, and tell a thrown error by its missing `http.response.status_code` |
 
 A 4xx/5xx response marks the span errored; a thrown error does too, its message the status
 message, redacted as [Credentials in a captured value](#credentials-in-a-captured-value) says.
