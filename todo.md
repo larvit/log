@@ -13,6 +13,7 @@
 | 01a2574d-4316-7656-b594-9f84536583d8 | 2.7.0 |  | owner | **Make the CI gate take far fewer job slots and far less wall-clock per push, without catching less.** | 4 | 2 | 2 | 6 | 6 |  | 0.0 |
 | 01a25711-fdf6-7795-9c3d-d5af76606cf3 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | defect | **Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.** | 1 | 1 | 2 | 2 | 2 | 6 by 3 | 4.7 |
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
+| 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
@@ -159,6 +160,21 @@ Touches:
 - `.github/workflows/push.yaml`: `Lint` (small)
 - `README.md`: `## Development` (small)
 - `AGENTS.md`: `## Working here` (small)
+
+### 01a25764-fa5d-764a-b786-53fb7e8b633b. Lower the reading cost of the files a chunk reads most before its first commit.
+
+`reading-cost` reported a rise on 2026-12-08: the last 5 chunks' median is 98929 new input tokens before their first commit, the 5 before them 60224.
+
+Read most over the last 5 (opens and searches): `README.md` 29, `todo.md` 11, `docs/decisions.md` 7, `log/log.ts` 6, `tests/transports.test.ts` 6, `log/conf.ts` 4, `otlp/payloads.ts` 4, `log/entry-format.ts` 3, `otlp/protobuf.ts` 3, `package.json` 3. `docs/reading-cost.md` holds the figures.
+
+`larv-review places` names `log/conf.ts` `resolveConf` as hard to read; where the change touches it, make it easier to read. The chunk that ships this runs `reading-cost --reset`.
+
+Touches:
+
+- `README.md`
+- `AGENTS.md`
+
+Which part of either file the change touches is not predictable before the chunk measures what its readers look up.
 
 ### 01a256c9-99f1-7242-b5d9-b68027850480. Make the source run under Node's type stripping, and keep it so.
 
