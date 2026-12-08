@@ -75,6 +75,24 @@ test("parseTraceparent rejects malformed headers", t => {
 	t.end();
 });
 
+// W3C Trace Context, "Versioning of traceparent": ids and flags are lowercase hex, version 00 is
+// exactly four fields, and a higher version is read by its first four, then a dash or the end.
+test("parseTraceparent follows W3C Trace Context on case and versions", t => {
+	const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+	const spanId = "00f067aa0ba902b7";
+
+	t.strictEqual(parseTraceparent(`00-${traceId.toUpperCase()}-${spanId}-01`), null, "an uppercase traceId is ignored");
+	t.strictEqual(parseTraceparent(`00-${traceId}-${spanId.toUpperCase()}-01`), null, "an uppercase spanId is ignored");
+	t.strictEqual(parseTraceparent(`00-${traceId}-${spanId}-0B`), null, "uppercase flags are ignored");
+	t.strictEqual(parseTraceparent(`0A-${traceId}-${spanId}-01`), null, "an uppercase version is ignored");
+	t.strictEqual(parseTraceparent(`00-${traceId}-${spanId}-01-extra`), null, "version 00 with a fifth field is ignored");
+	t.deepEqual(parseTraceparent(`01-${traceId}-${spanId}-01-extra`), { flags: "01", sampled: true, spanId, traceId }, "a higher version is read by its first four fields");
+	t.deepEqual(parseTraceparent(`cc-${traceId}-${spanId}-00`), { flags: "00", sampled: false, spanId, traceId }, "a higher version with four fields is read");
+	t.strictEqual(parseTraceparent(`01-${traceId}-${spanId}-01extra`), null, "a higher version whose flags run on without a dash is ignored");
+	t.strictEqual(parseTraceparent(`01-${traceId}-${spanId}-0`), null, "a higher version shorter than 55 characters is ignored");
+	t.end();
+});
+
 test("parseTraceparent reads the sampled flag", t => {
 	const ids = `${generateTraceId()}-${generateSpanId()}`;
 

@@ -751,7 +751,7 @@ configured, ≤1 KB per instance, ≤1.5 KB per queued record, ≤1.5 MiB for a 
 | `LogLevels` | Level → OTLP `severityNumber`/`severityText`, most to least severe. |
 | `msgTextFormatter`, `msgJsonFormatter` | The built-in formatters; wrap one to extend it. |
 | `resolveFormatter(conf)` | The `EntryFormatter` a `LogConf` writes with, e.g. a `LogInt.conf` you were handed. |
-| `parseTraceparent(header)` | `{ traceId, spanId, flags, sampled }` or `null` when malformed or version `ff`. |
+| `parseTraceparent(header)` | `{ traceId, spanId, flags, sampled }`, or `null` where W3C Trace Context makes the header invalid, as on uppercase hex or version `ff`. A version above `00` is read by its first four fields. |
 | `formatTraceparent(traceId, spanId, sampled?)` | Builds a W3C `traceparent` header value. |
 | `generateTraceId()`, `generateSpanId()` | Random 32- and 16-hex-char ids. |
 | `Logger` | The six level methods, taking `MetadataInput`, and `enabled(level)`. Accept this in library code. |

@@ -40,17 +40,19 @@ export function formatTraceparent(traceId: string, spanId: string, sampled: bool
 
 // Parses a W3C `traceparent`. Untrusted input: returns null (never throws) for any malformed,
 // version-ff or all-zero value, so the caller cleanly starts a fresh trace instead of continuing.
+// As W3C Trace Context's "Versioning of traceparent" says, every field is lowercase hex, and a
+// version above 00 is read by its first four fields, then a dash or the end.
 export function parseTraceparent(header: string): { flags: string, sampled: boolean, spanId: string, traceId: string } | null {
-	const match = /^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/.exec(header.trim().toLowerCase());
+	const match = /^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})(-.*)?$/.exec(header.trim());
 
 	if (!match) {
 		return null;
 	}
 
-	const [, version, traceId, spanId, flags] = match;
+	const [, version, traceId, spanId, flags, laterVersionFields] = match;
 
-	// ff is reserved and all-zero ids are invalid per the spec; treat them as absent.
-	if (version === "ff" || /^0+$/.test(traceId) || /^0+$/.test(spanId)) {
+	// ff is reserved, 00 ends at its flags, and all-zero ids are invalid per the spec; treat them as absent.
+	if (version === "ff" || (version === "00" && laterVersionFields !== undefined) || /^0+$/.test(traceId) || /^0+$/.test(spanId)) {
 		return null;
 	}
 
