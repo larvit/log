@@ -133,8 +133,8 @@ breaks the once-only rule. Every such line opens with `@larvit/log: `, part of t
 app developer can tell which dependency emitted one about code they may not own. A `Queue`'s failure
 lines through `report` carry no prefix, since they report that developer's own setup; its
 plain-`http:` `Authorization` warning is a warning, and keeps it. Serves README → Goals #1. Writing
-to `stderr` is checked against `logging.md` in "The six levels and the console's `stderr` stay, and an export queue's `report` defaults to `console.warn` from 3.0.0". Valid while this library writes its own warnings to a `stderr`
-sink.
+to `stderr` is checked against `logging.md` in "The six levels and the console's `stderr` stay, and an export queue's `report` defaults to `console.warn` from 3.0.0".
+Valid while this library writes its own warnings to a `stderr` sink.
 
 ## `otlpHttpBaseURI` userinfo becomes an `Authorization: Basic` header
 
@@ -392,9 +392,9 @@ spellings warn, so moving the credential never silences the exposure; refusing w
 in-cluster `http:` collector, a deliberate and common setup. 2026-09-30, the maintainer: a `Queue`
 given `acceptPlainHttpCredentials: true` (the name above) does not warn, the opt-out for a network
 the consumer trusts; it sits on the queue alone, which owns the endpoint. Serves README → Goals #7,
-"Credentials never leave", on the wire, without spending #8. Its `stderr` route is checked against
-`logging.md` in "The six levels and the console's `stderr` stay, and an export queue's `report` defaults to `console.warn` from 3.0.0". No expiry otherwise: the setups it
-serves are not all known.
+"Credentials never leave", on the wire, without spending #8. No expiry: the setups it serves are
+not all known. Its `stderr` route is checked against `logging.md` in
+"The six levels and the console's `stderr` stay, and an export queue's `report` defaults to `console.warn` from 3.0.0".
 
 ## `resolveFormatter` is exported
 
@@ -632,31 +632,30 @@ short of removing code the goals ask for. The maintainer accepted the `transport
 keeps a budget that a new feature has to argue its bytes against. Valid until 3.0.0 deletes the
 deprecated options: `todo.md` item 01a2571e-dc59-77b4-8c3d-c645a338d135 then measures `index.js` again
 and tightens the budget.
-
 ## A retried batch may deliver a log record twice
 
 2026-12-08, the implementing agent: a batch the collector stored before the send failed with a
-network error, a timeout or a 5xx is sent again. So is one whose 2xx the queue hadn't yet saved
-when the app stopped. Either way its log records may be stored twice. OTLP defines no idempotency
-key, and its specification, under Known Limitations → Duplicate Data, calls re-sending data the
-client can't confirm "a deliberate choice" and "the right tradeoff for telemetry data". A span comes
-again with its span id, so a trace store can drop the copy. A log record's only id is semantic
-conventions' `log.record.uid`, still in Development, and this change found no log store that
-deduplicates on it. Stamping one on every record would add about 80 bytes of JSON to each, which no
-store would act on. Dropping a batch whose send went unanswered would instead lose every batch a
-flaky cellular link times out, the case README → Audience makes a primary target. The technical
-principle "Idempotent data writing" needs a key the receiver honours, and OTLP doesn't give a log
-record one, so it can't apply here. Serves README → Goals #6 and #5. Valid while OTLP defines no
-idempotency key, and no log store this README names, such as Loki, deduplicates on
+network error, a timeout or a 5xx is sent again. With `storage`, so is one whose 2xx the queue
+hadn't yet saved when the app stopped. Either way its log records may be stored twice. OTLP defines
+no idempotency key, and its specification, under Known Limitations → Duplicate Data, calls
+re-sending data the client can't confirm "a deliberate choice" and "the right tradeoff for telemetry
+data". A span comes again with its span id, so a trace store can drop the copy. A log record's only
+id is semantic conventions' `log.record.uid`, still in Development, and this change found no log
+store that deduplicates on it. Stamping one on every record would add about 80 bytes of JSON to
+each, which no store would act on. Dropping a batch whose send went unanswered would instead lose
+every batch a flaky cellular link times out, the case README → Audience makes a primary target.
+The technical principle "Idempotent data writing" needs a key the receiver honours, and OTLP doesn't
+give a log record one, so it can't apply here. Serves README → Goals #6 and #5. Valid while OTLP
+defines no idempotency key, and no log store this README names, such as Loki, deduplicates on
 `log.record.uid`.
 
 ## The six levels and the console's `stderr` stay, and an export queue's `report` defaults to `console.warn` from 3.0.0
 
 2026-12-08, the implementing agent: this library keeps its six levels, their severity numbers and
 the console's `stderr`, though the technical principles' `logging.md` names five levels and sends
-logs to OTLP or stdout. That file is written for a service, so this library is held to letting a
-service that logs through it follow it. Only the export queue's failure lines break it, and those
-become warnings in 3.0.0.
+logs to OTLP or stdout. That file is written for a service, so the check is whether a service that
+logs through this library can follow `logging.md`. Only the export queue's failure lines break it,
+and those become warnings in 3.0.0.
 
 - Levels: the principle's five are this library's six less `silly`, which a service following it
   doesn't call. Removing `silly` would break every consumer that does.
@@ -666,15 +665,19 @@ become warnings in 3.0.0.
   So `verbose` could join that range only by moving `info` up, to a severity whose text is `INFO2`.
 - Console streams: `consoleTransport` writes `error` and `warn` to `stderr` by default, which the
   principle doesn't name. A service that follows it passes
-  `consoleTransport({ stderr: console.log })`, and the `Log`'s own `stderr` option, where this library's warnings go, takes `console.log` too.
-  Changing either default is a break. A container runtime collects `stderr` as it collects stdout,
-  so the default still reaches the observability platform.
+  `consoleTransport({ stderr: console.log })`, and passes `console.log` as the `Log`'s own `stderr`, where this library's warnings go, and
+  as an `otlpTransport`'s `report`, where its queue's go. Changing any of these defaults is a break.
+  A container runtime collects `stderr` as it collects stdout, so each default still reaches the
+  observability platform, as the principle asks.
 - The export queue's failure lines: `report` defaults to `console.error`, and the `Log`-built queue
   writes them at `error`. The principle keeps `error` for a crash or equal catastrophe, and calls a
-  fault that leaves the app working a warning, as a failed export does. README → Queue exports
-  documents the `console.error` default, and a default changes only in a major. So the `report` row
-  now says 3.0.0 makes it `console.warn`, which `todo.md` item 01a257b8-0022-7743-bb0f-4e46bcb7b0b4
-  does. The `Log`-built queue goes in 3.0.0 with the other deprecated options.
+  fault that leaves the app working a warning, as a failed export does. A stream is where a line
+  goes, and `stderr` reaches the platform; the `error` level, and `console.error` in a browser, call
+  a working app's fault a catastrophe, which the principle's levels don't allow. README → Queue
+  exports documents the `console.error` default, and a default changes only in a major. So the
+  `report` row now says 3.0.0 makes it `console.warn`, which `todo.md` item
+  01a257b8-0022-7743-bb0f-4e46bcb7b0b4 does. The `Log`-built queue goes in 3.0.0 with the other
+  deprecated options.
 
 Serves README → Goals #8, and #6 for the severity numbers. Valid while `logging.md`'s levels and
 infrastructure rules read as they did on 2026-12-08.

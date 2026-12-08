@@ -510,10 +510,10 @@ error, timeout, 408, 429 or 5xx keeps the batch for retry; any other non-2xx dro
 reported as `OTLP export unauthorized, batch dropped`.
 
 A batch can reach the collector twice. After a network error, a timeout or a 5xx, the collector may
-have stored the batch already, and the retry sends it again. With `storage`, so does the next start
-after one that ended between the collector's 2xx and the queue saving that answer. OTLP prefers a
-duplicate to a lost batch. A span arrives again with the same span id, which a trace store can
-deduplicate on, but a log record has no id, so a log store may show it twice.
+have stored the batch already, and the retry sends it again. With `storage`, a restart sends a
+batch again where the app stopped after the collector's 2xx but before the queue saved it. OTLP
+prefers a duplicate to a lost batch. A span arrives again with the same span id, which a trace store
+can deduplicate on, but a log record has no id, so a log store may show it twice.
 
 In a short-lived script, `await end()` before exit: it sends what is queued at once. A pending batch
 or retry never keeps a Node, Bun or Deno process alive, so a script that awaits neither `end()` nor
