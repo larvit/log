@@ -704,7 +704,15 @@ clone takes the live `log.context`, a child today reads `conf.context`, so they 
 
 ### 01a257b8-0022-7743-bb0f-4e46bcb7b0b4. Default an export queue's `report` to `console.warn`, so its failure lines read as warnings.
 
-The technical principles' `logging.md` keeps `error` for a crash or equal catastrophe, and calls a fault that leaves the app working a warning. A failed or dropped export leaves the app working, yet `Queue` (`otlp/queue/queue.ts`, `report: conf.report ?? console.error`) and `otlpTransport` (`log/otlp-transport.ts`, `report = console.error`) default `report` to `console.error`. A default is a break, so it waits for 3.0.0; the `Log`-built default queue, which writes these lines at `error` through `writeStderr` in `log/deprecated-options/default-queue.ts`, is deleted in 3.0.0 with the deprecated options. README → Queue exports, the `report` row, documents the default, and README → Credentials over plain `http:` repeats it. The 3.0.0 release section in `CHANGELOG.md` names the change under `### Action needed`, for a consumer who filters stderr by level. Principle: `logging.md`, Levels.
+The technical principles' `logging.md` keeps `error` for a crash or equal catastrophe, and calls a
+fault that leaves the app working a warning, as a failed or dropped export does. `Queue`
+(`otlp/queue/queue.ts`) and `otlpTransport` (`log/otlp-transport.ts`) default `report` to
+`console.error`. README states that default in three places: `## Transports`, where an
+`otlpTransport`'s reports go; `## Queue exports`, the paragraph on credential headers over plain
+`http:`; and the `report` row of its options table, which since 2.7.0 says 3.0.0 makes it
+`console.warn`. The change takes `MIGRATION.md`'s entry, which README → Audience asks of a break.
+Principle: `logging.md`, Levels. `docs/decisions.md` → "The six levels and the console's `stderr`
+stay, and an export queue's `report` defaults to `console.warn` from 3.0.0" holds the reasoning.
 
 ### 01a256c9-99f1-7242-b5d9-b67ceb99c89c. Export OTLP metrics from instruments that aggregate for the caller.
 
