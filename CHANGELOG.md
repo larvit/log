@@ -107,6 +107,9 @@ change in your code, now or before 3.0.0.
   fields, as W3C Trace Context says.** An uppercase header now starts a new trace, where it used to be
   joined. A header of version `01` to `fe` with fields after its flags is now joined, where it used to
   start a new trace.
+- **Expect a log record to reach the collector twice at times.** A batch the collector stored before
+  a network error, timeout or 5xx is sent again, and OTLP gives a log record no id to deduplicate
+  on. README → Queue exports says when it happens.
 
 ## v2.6.1
 
