@@ -675,9 +675,9 @@ and those become warnings in 3.0.0.
   goes, and `stderr` reaches the platform; the `error` level, and `console.error` in a browser, call
   a working app's fault a catastrophe, which the principle's levels don't allow. README → Queue
   exports documents the `console.error` default, and a default changes only in a major. So the
-  `report` row now says 3.0.0 makes it `console.warn`, which `todo.md` item
-  01a257b8-0022-7743-bb0f-4e46bcb7b0b4 does. The `Log`-built queue goes in 3.0.0 with the other
-  deprecated options.
+  `report` row now says 3.0.0 makes it `console.warn`, which
+  `todo.md` item 01a257b8-0022-7743-bb0f-4e46bcb7b0b4 does. The `Log`-built queue goes in 3.0.0
+  with the other deprecated options.
 
 Serves README → Goals #8, and #6 for the severity numbers. Valid while `logging.md`'s levels and
 infrastructure rules read as they did on 2026-12-08.
