@@ -54,16 +54,22 @@ async function runSuite(engine) {
 
 	await page.addInitScript(url => { globalThis.crossOriginServer = url; }, crossOriginServer.url);
 	const pageErrors = [];
+	// WebKit logs each fetch it refuses as a script error, even one the page catches, such as a keepalive request over
+	// the page's 64 KiB, and Playwright reports that as a page error, its name cut at the url's colon. A test the
+	// refusal breaks still fails.
+	const onPageError = handle => page.on("pageerror", err => {
+		if (!`${err.name}: ${err.message}`.includes("Fetch API cannot load")) handle(err);
+	});
 
 	page.on("console", msg => console.log(msg.text()));
-	page.on("pageerror", err => pageErrors.push(err));
+	onPageError(err => pageErrors.push(err));
 
 	try {
 		await page.goto(`http://127.0.0.1:${port}/`);
 		// Fail fast on a page error (e.g. the bundle failing to load) instead of waiting out the timeout.
 		await Promise.race([
 			page.waitForFunction(() => globalThis.__tap !== undefined, undefined, { timeout: 60000 }),
-			new Promise((_resolve, reject) => page.once("pageerror", reject)),
+			new Promise((_resolve, reject) => onPageError(reject)),
 		]);
 
 		return await page.evaluate(() => globalThis.__tap);

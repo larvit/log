@@ -68,28 +68,32 @@ export class OtlpSender {
 		// Called bare: a browser's fetch throws when its `this` is the conf.
 		const send = this.conf.fetch ?? fetch;
 
-		try {
-			const res = await send(this.url + otlpPath(batch[0].payload), {
-				body,
-				headers,
-				keepalive: bytes <= KEEPALIVE_MAX_BYTES,
-				method: "POST",
-				signal: controller.signal,
-			});
+		const post = (keepalive: boolean) => send(this.url + otlpPath(batch[0].payload), { body, headers, keepalive, method: "POST", signal: controller.signal });
 
+		try {
+			const keepalive = bytes <= KEEPALIVE_MAX_BYTES;
+			// A browser refuses a keepalive request, throwing as on a network error, while the keepalive requests in
+			// flight on its page, the app's own included, would hold over 64 KiB together. So a keepalive send that
+			// throws goes again at once without keepalive, which a page that unloads meanwhile cancels. On a real
+			// network error, that second send fails too.
+			const res = await post(keepalive).catch(async (err: unknown) => {
+				if (!keepalive || controller.signal.aborted) throw err;
+
+				return await post(false);
+			});
+			// Chromium counts a keepalive request against its page's 64 KiB until its response's body is read, so
+			// every body is read, even one only a JSON export's partialSuccess check uses.
+			const answer: unknown = await (this.protobuf ? res.arrayBuffer() : res.json()).catch(() => undefined);
 			const rejected = statusFailure(res.status);
 
 			if (rejected) {
 				return rejected;
 			}
 
-			// Protobuf responses are binary; only the JSON encoding reads the body, for a partialSuccess.
-			if (!this.protobuf) {
-				const rejection = partialRejection(await res.json().catch(() => undefined));
+			const rejection = this.protobuf ? undefined : partialRejection(answer);
 
-				if (rejection) {
-					this.report("OTLP export partially rejected", { ...this.describe(batch, { message: rejection.message, status: res.status }), rejected: rejection.rejected });
-				}
+			if (rejection) {
+				this.report("OTLP export partially rejected", { ...this.describe(batch, { message: rejection.message, status: res.status }), rejected: rejection.rejected });
 			}
 
 			return undefined;

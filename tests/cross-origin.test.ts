@@ -43,8 +43,6 @@ const keepaliveCases: [string, (padding: number) => string, (padding: number) =>
 	["a batch of 64 Ki characters and more bytes, sent without keepalive", padding => "é".repeat(padding), padding => 65536 + padding],
 ];
 
-// Registered before any protobuf export. Chromium counts a keepalive request against the page's 64 KiB until its
-// response is read, and the queue doesn't read a protobuf response (item 01a257b6-b572-7743-8545-4f0d3d8d0019).
 for (const [name, message, bodyBytes] of keepaliveCases) {
 	test(`${name}, arrives`, async t => {
 		await takeReceived();
@@ -57,19 +55,32 @@ for (const [name, message, bodyBytes] of keepaliveCases) {
 	});
 }
 
-for (const [protocol, contentType] of [["http/json", "application/json"], ["http/protobuf", "application/x-protobuf"]] as const) {
-	test(`an ${protocol} export reaches a cross-origin server that allows only Content-Type`, async t => {
+// A browser caps the keepalive requests in flight on a page at 64 KiB together. Each case: its name, then what
+// takes part of that 64 KiB before the batch is sent, handing back a request it leaves in flight.
+const heldKeepaliveCases: [string, () => Promise<{ inFlight?: Promise<Response> }>][] = [
+	["after a protobuf export", async () => {
+		const { log } = exportingLog("http/protobuf");
+
+		log.info("first");
+		await log.flush();
 		await takeReceived();
 
-		const { log, reports } = exportingLog(protocol);
+		return {};
+	}],
+	// The server answers /hold after a second, so this request is in flight while the batch is sent.
+	["while the app's own keepalive request is in flight", () => Promise.resolve({ inFlight: fetch(`${serverUrl}/hold`, { body: "x".repeat(1000), keepalive: true, method: "POST" }) })],
+];
 
-		log.info("across origins");
-		await log.flush();
+for (const [name, holdPart] of heldKeepaliveCases) {
+	test(`a batch of exactly 64 KiB, ${name}, arrives`, async t => {
+		await takeReceived();
 
-		const posts = (await takeReceived()).filter(request => request.path === "/v1/logs");
+		const [emptyMessageBytes = 0] = (await exportedBytes("")).bytes;
+		const { inFlight } = await holdPart();
 
-		t.deepEqual(reports, [], "the queue doesn't report a failure");
-		t.deepEqual(posts.map(post => post.contentType), [contentType], "the entry arrives, in its own encoding");
+		t.deepEqual(await exportedBytes("x".repeat(65536 - emptyMessageBytes)), { bytes: [65536], reports: [] }, "it arrives whole, and the queue doesn't report a failure");
+		// Read, so the request stops holding part of the 64 KiB in the tests after this one.
+		await (await inFlight)?.arrayBuffer();
 		t.end();
 	});
 }

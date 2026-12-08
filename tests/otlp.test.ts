@@ -1908,6 +1908,76 @@ test("keepalive is true for a protobuf body under 64 KiB", async t => {
 	t.end();
 });
 
+// A browser refuses a keepalive request when the keepalive requests in flight on its page would hold over 64 KiB
+// together, and its fetch throws as it does on a network error.
+test("a keepalive send that throws goes again at once without keepalive, and nothing is reported", async t => {
+	const recorder = fetchRecorder(() => {
+		if (recorder.calls[recorder.calls.length - 1].keepalive) throw new TypeError("Failed to fetch");
+	});
+	const sink = reportSink();
+	const queue = new Queue({ clock: fakeClock(), fetch: recorder.fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: sink.report });
+
+	queue.enqueue(resourceLogsOf("a"));
+	await queue.flush();
+	t.deepEqual(recorder.calls.map(call => call.keepalive), [true, false], "sent with keepalive, then without");
+	t.strictEqual(recorder.calls[1].rawBody, recorder.calls[0].rawBody, "the same body both times");
+	t.deepEqual(sink.lines, [], "the batch arrived, so nothing is reported");
+	t.end();
+});
+
+test("a send that throws with and without keepalive is reported once, with the second error, and retried", async t => {
+	let attempt = 0;
+	const { calls, fetch } = fetchRecorder(() => { throw new TypeError(`offline ${++attempt}`); });
+	const sink = reportSink();
+	const queue = new Queue({ clock: fakeClock(), fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: sink.report });
+
+	queue.enqueue(resourceLogsOf("a"));
+	await queue.flush();
+	t.deepEqual(calls.map(call => call.keepalive), [true, false], "two sends");
+	t.deepEqual(sink.lines.map(line => [line.msg, line.error]), [["OTLP export failed, will retry", "offline 2"]], "one report");
+	t.end();
+});
+
+test("a send without keepalive that throws isn't sent again at once", async t => {
+	const { calls, fetch } = fetchRecorder(() => { throw new TypeError("offline"); });
+	const queue = new Queue({ clock: fakeClock(), fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: () => {} });
+
+	queue.enqueue(payloadOfBytes(65537, "a"));
+	await queue.flush();
+	t.deepEqual(calls.map(call => call.keepalive), [false], "one send");
+	t.end();
+});
+
+// Chromium counts a keepalive request against its page's 64 KiB until the response's body is read.
+for (const [protocol, status, reader] of [["http/protobuf", 200, "arrayBuffer"], ["http/protobuf", 400, "arrayBuffer"], ["http/json", 503, "json"]] as const) {
+	test(`an ${protocol} export answered ${status} reads its response's body`, async t => {
+		let read = false;
+		const { fetch } = fetchRecorder(() => ({ ...response({ status }), [reader]: () => {
+			read = true;
+
+			return Promise.resolve(reader === "json" ? {} : new ArrayBuffer(0));
+		} }));
+		const queue = new Queue({ clock: fakeClock(), fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: protocol, report: () => {} });
+
+		queue.enqueue(resourceLogsOf("a"));
+		await queue.flush();
+		t.ok(read, "the body is read");
+		t.end();
+	});
+}
+
+test("a protobuf export whose response's body fails to read still counts as sent", async t => {
+	const { calls, fetch } = fetchRecorder(() => ({ ...response(), arrayBuffer: () => Promise.reject(new TypeError("network error")) }));
+	const sink = reportSink();
+	const queue = new Queue({ clock: fakeClock(), fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: "http/protobuf", report: sink.report });
+
+	queue.enqueue(resourceLogsOf("a"));
+	await queue.flush();
+	t.strictEqual(calls.length, 1, "sent once");
+	t.deepEqual(sink.lines, [], "the collector answered 200, so nothing is reported");
+	t.end();
+});
+
 test("Queue posts each batch", async t => {
 	const { calls, fetch } = fetchRecorder();
 	const queue = new Queue({ clock: fakeClock(), fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: () => {} });

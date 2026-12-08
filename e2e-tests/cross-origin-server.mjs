@@ -43,6 +43,15 @@ export async function startCrossOriginServer() {
 			traceparent: req.headers.traceparent,
 		});
 
+		if (path === "/hold") {
+			setTimeout(() => {
+				res.writeHead(200);
+				res.end();
+			}, 1000);
+
+			return;
+		}
+
 		if (path === "/v1/logs" || path === "/v1/traces") {
 			res.writeHead(200, { "content-type": "application/json" });
 			res.end("{\"partialSuccess\":{}}");
