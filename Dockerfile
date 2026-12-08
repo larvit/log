@@ -1,5 +1,5 @@
 # Installs the dependencies *inside* the image, so a local run is byte-for-byte the same as CI.
-# release-tooling/gate.mjs builds and tests in it, then runs that build on the other runtimes.
+# release-tooling/gate.mjs passes the newest Node it tests; `npm run test-mutation` builds on this default.
 ARG BASE_IMAGE=node:26.14.0-bookworm-slim
 FROM ${BASE_IMAGE}
 
@@ -11,7 +11,7 @@ WORKDIR /app
 
 # Stryker (`npm run test-mutation`) ends each test run's process tree with `ps`, which the slim
 # Node images lack.
-RUN command -v ps >/dev/null || (apt-get update && apt-get install -y --no-install-recommends procps && rm -rf /var/lib/apt/lists/*)
+RUN apt-get update && apt-get install -y --no-install-recommends procps && rm -rf /var/lib/apt/lists/*
 
 # Install and test as an unprivileged user, not root.
 RUN groupadd -r app && useradd -r -g app -d /app app && chown app:app /app

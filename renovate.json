@@ -19,7 +19,7 @@
 	"minimumReleaseAge": "3 days",
 	"packageRules": [
 		{
-			"description": "Each older Node image stays on its major.",
+			"description": "Each Node image the gate tests stays on its major.",
 			"enabled": false,
 			"matchFileNames": [
 				"release-tooling/gate.mjs"
