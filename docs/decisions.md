@@ -109,10 +109,9 @@ unless its `randomBytes` option says otherwise. Asking the caller for either wou
 01a254b3-c88a-7190-a61e-9afb80b778bb of the plan that keeps the technical principles will give
 "Sane defaults" an exception for a library whose goals ask that it work with no config, where a
 documented option overrides each default. The `clock` and `randomBytes` options are documented, so
-that item ends the departure for both, and
-`todo.md` item 01a256c9-99f1-7242-b5d9-b6472ae8d5cc then rewords this entry to cite the principle as
-applied. Serves README →
-Goals #1 and #2. Valid while Goal 2 asks for a logger useful with no config.
+that item ends the departure for both, and then
+`todo.md` item 01a256c9-99f1-7242-b5d9-b6472ae8d5cc rewords this entry to cite the principle as
+applied. Serves README → Goals #1 and #2. Valid while Goal 2 asks for a logger useful with no config.
 
 ## A required `Resolved*Conf` key is added in a minor and removed in a major
 

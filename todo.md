@@ -108,12 +108,11 @@ Touches:
 
 `docs/decisions.md` → "A `Log` and a `Queue` default their clock, and a `Log` its randomness"
 departs from the technical principle "Sane defaults", which still has a library ask for its clock
-and randomness. The exception is planned where the technical principles are kept, outside this
-repo. When it lands, reword the decision to cite the principle as applied, and finish this item.
-Until then the code stays: README → Goals #1 and #2 need the defaults. The item waits on
-item 01a254b3-c88a-7190-a61e-9afb80b778bb of dev-factory's plan, planned for its 0.23.0; on
-2026-12-08 the principle still had a library ask for both. Found by the principles pass of 2.6.0's
-release review.
+and randomness. Item 01a254b3-c88a-7190-a61e-9afb80b778bb of dev-factory's plan, planned for
+dev-factory's release 0.23.0, gives the principle an exception for such a library. When it lands,
+reword the decision to cite the principle as applied, and finish this item. Until then the code
+stays: README → Goals #1 and #2 need the defaults. Found by the principles pass of 2.6.0's release
+review.
 
 Touches:
 
