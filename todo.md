@@ -84,12 +84,25 @@ or the overall stays under 7.0, file items for the places the seats name, lowest
 and a copy of this item blocked by them. Where every score reaches 7.0, it doesn't file anything,
 and the run replaces the comprehension baseline.
 
+Beyond the plan and the records, what this item changes is not predictable: the scoring run files items rather than changing code, and replaces the baseline decision only if every score reaches 7.0.
+Touches:
+
+- `docs/decisions.md`: `## The comprehension baseline` (small)
+
 ### 01a256c9-99f1-7242-b5d9-b64afcffe63a. Warn once when `consoleTransport` leaves `colors` unset where 3.0.0 turns colour off.
 
 `transports: [consoleTransport()]` is the shape the transports release asks everyone to move to, and it
 takes its colour from `defaultColors()`, which item 01a256c9-99f1-7242-b5d9-b673ad4b3da1 changes in 3.0.0. A `Log` with a `transports`
 list is exempt from the colour warning on the `Log`'s `colors` option, so that consumer gets no notice.
 Found in the product-owner and stability reviews of 2.7.0's items 15 and 158.
+
+Touches:
+
+- `log/console-transport.ts`: `consoleTransport`
+- `log/entry-format.ts`: `colorsDefaultWarning` (small)
+- `README.md`: `## Transports` (small)
+- `tests/transports.test.ts`
+- `tests/console.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
 
@@ -100,10 +113,20 @@ repo. When it lands, reword the decision to cite the principle as applied, and f
 Until then the code stays: README → Goals #1 and #2 need the defaults. The item waits on
 claude-config's item 291. Found by the principles pass of 2.6.0's release review.
 
+Touches:
+
+- `docs/decisions.md`: `` ## A `Log` and a `Queue` default their clock, and a `Log` its randomness ``
+
 ### 01a256c9-99f1-7242-b5d9-b64ba0bf4619. Export resource attributes beyond `service.name`.
 
 `service.version` and `deployment.environment` are what the telemetry reader groups on in Grafana,
 and the shape is a map on the resource we already build.
+
+Touches:
+
+- `otlp/payloads.ts`: `buildResourceAttributes`, `attributesOf` (small)
+- `README.md`: `## Group logs into a trace` (small)
+- `tests/otlp.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b64c0098646f. Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.
 
@@ -120,16 +143,40 @@ On 2026-11-15 `transports`, with `consoleTransport` and `otlpTransport`, took th
 The maintainer approved merging `transports` over the budget the same day; this item brings the build
 back under it.
 
+Which source modules the item shrinks, if it shrinks any beyond the minifier's flags, is not predictable.
+Touches:
+
+- `release-tooling/bundle.mjs`: lines 13-15
+- `README.md`: `## Footprint` (small)
+
+### 01a256c9-99f1-7242-b5d9-b659cfdc95c7. Announce in the README and CHANGELOG that 3.0.0 stops `log.conf` and `queue.conf` handing back a credential, so a consumer reading one out of them moves to their own copy first.
+
+Touches:
+
+- `README.md`: `## Queue exports` (small), `## Options` (small)
+
 ### 01a256c9-99f1-7242-b5d9-b65a8c0b76bb. End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.
 
 The map matches `index.js` since the module split of 2026-11-13, yet `index.js` doesn't name it, so
 Node's `--enable-source-maps` and a browser's devtools don't load it. The comment adds about 40
 bytes to a file over README → Footprint's budget (item 01a256c9-99f1-7242-b5d9-b64c0098646f).
 
+Touches:
+
+- `release-tooling/bundle.mjs`: lines 15-15 (small)
+
 ### 01a256c9-99f1-7242-b5d9-b65b1da8eb8d. Keep an injected `clock` or `stdout` that throws from escaping a level method.
 
 `log.fetch` guards the same failure; `log.info` lets it through to the app. Principle: Handle errors
 explicitly, as values.
+
+Touches:
+
+- `log/log.ts`: `Log.log`
+- `log/console-output.ts`: `writeConsoleLine` (small)
+- `README.md`: `## Options` (small), `### Write your own` (small)
+- `tests/console.test.ts`
+- `tests/transports.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b65cf9bc06cc. Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.
 
@@ -138,31 +185,86 @@ own failures log at `error` where the app still works, `error` and `warn` go to 
 principle says OTLP or stdout, and nothing turns the console off beside OTLP. Principle:
 `~/.claude/principles/logging.md`, levels and where each goes.
 
+Whether the item changes the levels and their routing or records why not is not predictable; the code parts are those a match would change, and a new decision's heading is unknown.
+Touches:
+
+- `primitives/levels.ts`: `LogLevels`
+- `log/console-output.ts`: `writeConsoleLine` (small)
+- `log/console-transport.ts`: `consoleTransport` (small)
+- `log/stderr-lines.ts`: `writeStderr` (small)
+- `log/deprecated-options/default-queue.ts`: `attachDefaultQueue` (small)
+- `README.md`: `## Transports` (small), `## Queue exports` (small)
+- `docs/decisions.md`
+- `tests/console.test.ts`
+
 ### 01a256c9-99f1-7242-b5d9-b64dea94bf2d. Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.
 
 Bundle size is the easy half; the per-operation figures need a stable enough harness to not flake.
 
+The new footprint check's file name is not predictable; `release-tooling/footprint.mjs` stands in for it.
+Touches:
+
+- `release-tooling/footprint.mjs`
+- `package.json`: lines 10-23 (small)
+- `.github/workflows/push.yaml`
+- `README.md`: `## Footprint`, `## Development` (small)
+
 ### 01a256c9-99f1-7242-b5d9-b64e3531ed59. Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.
 
 `parseTraceparent` lowercases its input and requires an exact length.
+
+Touches:
+
+- `tracing/traceparent.ts`: `parseTraceparent`
+- `tests/trace-context.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b64fd4bfbd51. Set a log record's `flags` to the W3C trace flags.
 
 An unsampled request's records export without their span, and nothing on them tells the backend that
 span will never arrive.
 
+Touches:
+
+- `otlp/payloads.ts`: `OtlpLogPayload` (small), `buildLogPayload`
+- `otlp/protobuf.ts`: `ProtoWriter` (small), `encodeOtlpLogPayload` (small)
+- `log/transport.ts`: `TransportEntry` (small)
+- `log/log.ts`: `Log.log` (small)
+- `log/queue-transport.ts`: `queueTransport` (small)
+- `README.md`: `### Write your own` (small)
+- `tests/otlp.test.ts`
+- `tests/protobuf-decode.ts`: `pbDecode` (small), `pbDecodeLogs` (small)
+- `tests/trace-context.test.ts`
+- `tests/transports.test.ts`
+
 ### 01a256c9-99f1-7242-b5d9-b6500c91a39f. Run the suite on Deno and Bun in CI.
 
 README → Runtimes says Deno and Bun meet the rule and are not in CI; CI proving more runtimes is Goals #3's signal. Found by the goals principles audit on 2026-10-26.
+
+Touches:
+
+- `.github/workflows/push.yaml`
+- `package.json`: lines 10-23 (small)
+- `release-tooling/test-node.mjs`
+- `README.md`: `## Audience` (small), `## Development` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b65debe9bc67. Deprecate `parentLog` together with `traceparent`.
 
 Today `traceparent` is silently ignored.
 
+Touches:
+
+- `log/deprecated-options/default-changes-in-3.ts`: `defaultChangeWarnings` (small)
+- `README.md`: `## Join an incoming trace` (small), `## Options` (small)
+- `tests/trace-context.test.ts`
+
 ### 01a256c9-99f1-7242-b5d9-b65e251d21b2. Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.
 
 Each save stringifies the whole queue, about 1.1 MiB when full, and `localStorage` writes
 synchronously on the main thread.
+
+Touches:
+
+- `README.md`: `## Footprint` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b65187f53241. Name a `log.fetch` span and its errors as HTTP semconv does.
 
@@ -170,10 +272,24 @@ That is `{method}` alone without a url template, where today it is `{method} {ho
 method as `_OTHER` with `http.request.method_original`; and `error.type` set to the status code on a
 4xx or 5xx.
 
+Touches:
+
+- `tracing/fetch.ts`: `sendTraced`, `requestAttributes`, `responseAttributes` (small), `tracedFetch` (small)
+- `README.md`: `` ## `log.fetch` in depth ``
+- `tests/fetch.test.ts`
+
 ### 01a256c9-99f1-7242-b5d9-b652c52d30c8. Let a consumer sample by ratio.
 
 A fleet of phones on cellular has no way to cap what it sends, so the 1000-item queue bound is a
 sampling decision made by accident. An incoming `traceparent` flag still wins where there is one.
+
+Touches:
+
+- `log/types.ts`: `LogConf` (small)
+- `log/conf.ts`: `INHERITED_BY` (small), `withDefaults` (small)
+- `tracing/spans.ts`: `SpanOrigin` (small), `openSpan`
+- `README.md`: `## Join an incoming trace` (small), `## Options` (small)
+- `tests/trace-context.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b65393e87f1d. Run the suite on React Native's Hermes in CI.
 
@@ -181,11 +297,29 @@ README → Audience calls React Native a primary target, but CI runs Node and th
 under Hermes or React Native's own globals, such as a `URL` whose getters throw, ships unseen. Item 01a256c9-99f1-7242-b5d9-b6542c9e9f04 doesn't cover
 it. `~/.claude/principles/frontend.md` → Testability and broad device support.
 
+The new runner's file names are not predictable; the two new files below stand for a host script and an in-container runner.
+Touches:
+
+- `.github/workflows/push.yaml`: lines 39-48
+- `package.json`: lines 10-36
+- `package-lock.json`
+- `release-tooling/test-hermes.mjs`
+- `e2e-tests/run-hermes-tests.mjs`
+- `README.md`: `## Development` (small)
+
 ### 01a256c9-99f1-7242-b5d9-b6542c9e9f04. Test export and `log.fetch` against a real server in a browser.
 
 The browser run stubs `globalThis.fetch`, so the 64 KiB `keepalive` cap and the CORS preflight are
 never exercised. A `fetch` passed to `otlpTransport` lets a test skip the global swap, but does not close this gap. `~/.claude/principles/frontend.md` →
 testability.
+
+The browser test's own file is not predictable; `tests/browser-server.test.ts` stands in for it.
+Touches:
+
+- `e2e-tests/run-browser-tests.mjs`
+- `tests/browser-server.test.ts`
+- `release-tooling/test-browser.mjs`: lines 10-11 (small)
+- `README.md`: `## Development` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b6557a231bb9. Honour a collector's `Retry-After` before retrying a batch.
 
@@ -193,9 +327,23 @@ OTLP/HTTP asks a client to wait as long as a 429 or 503 response's `Retry-After`
 queue retries on its own backoff, which can hit a throttling collector again too soon. It adds to
 what the queue does, so it ships in a minor.
 
+Touches:
+
+- `otlp/send/response.ts`: `SendFailure` (small), `statusFailure`
+- `otlp/send/sender.ts`: `OtlpSender.send` (small)
+- `otlp/queue/export-scheduler.ts`: `SchedulerEvent` (small), `transition` (small), `ExportScheduler.backoff`
+- `otlp/queue/queue.ts`: `Queue.round` (small)
+- `README.md`: `## Queue exports` (small)
+- `tests/otlp.test.ts`
+
 ### 01a256c9-99f1-7242-b5d9-b656348515c3. Set `telemetry.sdk.language` to a semconv value, `nodejs` or `webjs`.
 
 Today it is `"ecmascript"`, which a backend keying on the language does not recognise.
+
+Touches:
+
+- `otlp/payloads.ts`: `buildResourceAttributes`
+- `tests/otlp.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b64838e8ff78. Hand a custom transport's `span` method a span in a consumer's shape, and each transport its own copy of an entry and a span.
 
@@ -229,10 +377,29 @@ A write to `otlpHttpBaseURI`, `otlpProtocol` or `acceptPlainHttpCredentials` doe
 sender froze, and a replaced `storage` is saved to a store it was never loaded from. Principle:
 Don't Repeat Yourself (two spellings that can disagree).
 
+Touches:
+
+- `otlp/queue/queue.ts`: `Queue.constructor`
+- `otlp/queue/queue-types.ts`: `ResolvedQueueConf` (small)
+- `README.md`: `## Queue exports` (small)
+- `tests/otlp.test.ts`
+
 ### 01a256c9-99f1-7242-b5d9-b6578e161d5a. Export span events.
 
 A reader expects to find the exception on an errored span, and the OTLP shape carries a
 dropped-count we would owe them.
+
+Touches:
+
+- `otlp/payloads.ts`: `OtlpSpan` (small)
+- `otlp/protobuf.ts`: `encodeOtlpSpanPayload`
+- `tracing/spans.ts`: `SpanEnd` (small), `spanEnd`
+- `log/log.ts`: `Log.end` (small)
+- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan.addEvent`, `RecordedSpan.recordException`
+- `README.md`: `## Group logs into a trace` (small), `## Export what OpenTelemetry instrumentation records` (small)
+- `tests/otlp.test.ts`
+- `tests/otel-adapter.test.ts`
+- `tests/protobuf-decode.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b66043067f7d. Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.
 
@@ -240,19 +407,57 @@ dropped-count we would owe them.
 merged with it is lost, on the offline phone path. Principle: Validate data and build DTOs as early
 as possible.
 
+Touches:
+
+- `otlp/payloads.ts`: `isOtlpPayload`
+- `otlp/queue/queue-storage.ts`: `parseStoredPayloads`
+- `otlp/queue/queue.ts`: `Queue.enqueue` (small)
+- `README.md`: `## Queue exports` (small)
+- `tests/otlp.test.ts`
+
 ### 01a256c9-99f1-7242-b5d9-b658c15ae5ef. Report a protobuf export's `partialSuccess` as the JSON transport does.
 
 Under `http/protobuf` a partially rejected batch counts as delivered.
+
+Touches:
+
+- `otlp/send/response.ts`: `partialRejection`
+- `otlp/send/sender.ts`: `OtlpSender.send` (small)
+- `README.md`: `## Queue exports` (small)
+- `tests/otlp.test.ts`
+- `tests/test-doubles.ts`: `response` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b661ceefcb96. Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.
 
 A timeout or 5xx after the collector accepted a batch sends it again; spans dedupe by id, records do
 not, and OTLP has no idempotency key. Principle: Idempotent data writing.
 
+Whether the item dedupes records or records why duplicates stand is not predictable; the list assumes a new decision, whose heading is not predictable.
+Touches:
+
+- `docs/decisions.md`
+- `README.md`: `## Queue exports` (small)
+
 ### 01a256c9-99f1-7242-b5d9-b662a90f03ff. Propagate `tracestate`.
 
 It is invisible when unused, and the W3C rules it must hold to — 512-char limit, list-member
 ordering, the `ot` vendor key — are where the cost sits.
+
+Touches:
+
+- `tracing/traceparent.ts`
+- `tracing/spans.ts`: `SpanOrigin` (small), `openSpan`
+- `tracing/fetch.ts`: `FetchTrace` (small), `outgoing`, `tracedFetch` (small)
+- `log/types.ts`: `LogConf` (small), `LogInt` (small)
+- `log/conf.ts`: `INHERITED_BY` (small)
+- `log/log.ts`: `Log.constructor` (small), `Log.fetchTrace` (small)
+- `opentelemetry-adapter/tracer-provider.ts`: `runWithLog` (small)
+- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan.spanContext` (small)
+- `index.ts`: lines 5-5 (small)
+- `README.md`: `## Trace outgoing HTTP` (small), `## Join an incoming trace`, `## Options` (small), `## Exports` (small)
+- `tests/trace-context.test.ts`
+- `tests/fetch.test.ts`
+- `tests/otel-adapter.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b66365fbeb98. Make `log.span` and `ended` read-only, and an open span carry no end time.
 
