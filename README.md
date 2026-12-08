@@ -270,7 +270,7 @@ const reqLog = appLog.clone({ spanName: "request", traceparent, tracestate });
 myClient.send({ headers: { ...myHeaders, ...reqLog.traceHeaders() } });
 ```
 
-That is `{ traceparent }`, with `tracestate` too where the trace has one. `log.traceparent()`
+The method returns `{ traceparent }`, with `tracestate` too where the trace has one. `log.traceparent()`
 returns the `traceparent` value alone.
 
 The instance, its children and `log.fetch` hand each `tracestate` member on as it came, in the
