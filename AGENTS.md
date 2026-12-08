@@ -85,6 +85,8 @@ In [docs/decisions.md](docs/decisions.md):
   `tests/otel-adapter.test.ts`, which only `npm run test-node` runs. A test that reads a built
   file's text, such as its source map, goes in `tests/bundle.test.ts`, which likewise only
   `npm run test-node` runs. The suite injects `stdout`, `stderr` and `fetch`, so the same tests cover console + OTLP in both runtimes.
+  `tests/cross-origin.test.ts` alone sends through the runtime's own `fetch`, to the server
+  `e2e-tests/cross-origin-server.mjs`, which `npm run test-node` and the browser run start.
 - `npm test` runs everything CI does: lint, the Node suite on Node 18 to 26, the browser suite and
   the collector tests. `npm run lint` runs eslint alone on the host, after `npm ci`
   on Node 20+. [README](README.md) → Development has the mutation test command.
