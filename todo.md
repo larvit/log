@@ -10,7 +10,7 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 01a256c9-99f1-7242-b5d9-b649833bc1ca | 2.7.0 |  | owner | **Reach the comprehension floor: score the project against 7.0, and while any score is under it, file items lifting the lowest dimension, with this item's successor.** | 1 | 1 | 1 | 1 | 2 | code health by 3 | 6.2 |
+| 01a25711-fdf6-7795-9c3d-d5af76606cf3 | 2.7.0 |  | defect | **Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.** | 1 | 1 | 2 | 2 | 2 | 6 by 3 | 4.7 |
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b64ba0bf4619 | 2.7.0 |  |  | **Export resource attributes beyond `service.name`.** | 2 | 1 | 2 | 3 | 3 | 2 by 7 | 1.7 |
@@ -40,6 +40,9 @@
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
 | 01a256c9-99f1-7242-b5d9-b664ab31e07b | 3.0.0 |  | principle | **Take `cloneOf` off `Log`'s published constructor and `warn` off `Queue`'s.** | 2 | 1 | 2 | 3 | 3 | code health by 3 | 3.1 |
+| 01a256c9-99f1-7242-b5d9-b67a67d15e53 | 3.0.0 |  | decision | **Keep every OTLP option, type and encoding inside the OTLP transport, so no other code knows OTLP.** | 4 | 2 | 3 | 7 | 8 | 2 by 5, 4 by 6 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b67bedb1366e | 3.0.0 |  | decision | **Remove `entryFormatter`, the option and the `conf` alias of `format` beside it.** | 2 | 1 | 2 | 3 | 3 | 1 by 4 | 1.0 |
+| 01a25712-7a4d-7418-986a-ee9c710cc0cc | 3.0.0 | 01a256c9-99f1-7242-b5d9-b67a67d15e53, 01a256c9-99f1-7242-b5d9-b67bedb1366e | owner | **Reach the comprehension floor: restructure option resolution, cross-module state and credential redaction so each reads whole in one place, and every scoring mean reaches 7.0.** | 4 | 2 | 4 | 8 | 8 | code health by 8 | 3.1 |
 | 01a256c9-99f1-7242-b5d9-b665ae7043ca | 3.0.0 |  | decision | **Remove the level-string shorthand from `Log` and `clone`.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
 | 01a256c9-99f1-7242-b5d9-b66635f66d9f | 3.0.0 |  |  | **Reject a `format` string other than `"text"` or `"json"` in the constructor.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
 | 01a256c9-99f1-7242-b5d9-b66709109791 | 3.0.0 |  |  | **Let per-call metadata win over `context` on a key collision.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
@@ -61,8 +64,6 @@
 | 01a256c9-99f1-7242-b5d9-b677a2a78bfd | 3.0.0 |  |  | **Make nothing throw after `end()`.** | 2 | 1 | 2 | 3 | 4 | 1 by 6 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b678c51d00fe | 3.0.0 |  |  | **Give the redaction sentinel its own name — `REDACTED by @larvit/log` or similar.** | 1 | 1 | 2 | 2 | 2 | 1 by 3 | 1.1 |
 | 01a256c9-99f1-7242-b5d9-b679291d3298 | 3.0.0 |  |  | **Merge a child's `context` per key with the parent's, as `clone()` does.** | 2 | 1 | 2 | 3 | 3 | 4 by 5 | 1.1 |
-| 01a256c9-99f1-7242-b5d9-b67a67d15e53 | 3.0.0 |  | decision | **Keep every OTLP option, type and encoding inside the OTLP transport, so no other code knows OTLP.** | 4 | 2 | 3 | 7 | 8 | 2 by 5, 4 by 6 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b67bedb1366e | 3.0.0 |  | decision | **Remove `entryFormatter`, the option and the `conf` alias of `format` beside it.** | 2 | 1 | 2 | 3 | 3 | 1 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b67ceb99c89c | 3.0.0 |  | decision | **Export OTLP metrics from instruments that aggregate for the caller.** | 3 | 2 | 2 | 5 | 8 | 2 by 7 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 |  | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67e679e30d7 | 3.0.0 |  |  | **Send `traceparent` cross-origin only to urls the caller lists, or record why not.** | 2 | 2 | 3 | 5 | 3 | 3 by 4 | 0.7 |
@@ -70,24 +71,23 @@
 
 ## Details
 
-### 01a256c9-99f1-7242-b5d9-b649833bc1ca. Reach the comprehension floor: score the project against 7.0, and while any score is under it, file items lifting the lowest dimension, with this item's successor.
+### 01a25711-fdf6-7795-9c3d-d5af76606cf3. Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.
 
-The latest run, at 4f96af8 on 2026-11-15 (PR #391), scored Navigation 7.38, Locality 5.88, Shape
-6.63, Self-sufficiency 6.63, overall 6.50. Locality is the lowest.
+README → "Export what OpenTelemetry instrumentation records" promises an adapter span's left-out
+events, links and list attributes "counted in the span's `droppedEventsCount`, `droppedLinksCount`
+and `droppedAttributesCount`". `opentelemetry-adapter/recorded-span.ts` sets those counts on the
+`OtlpSpan`, and the `http/json` body is `JSON.stringify(payload)` (`otlp/send/batch.ts`), so it carries
+them. `encodeOtlpSpanPayload` in `otlp/protobuf.ts` writes Span fields 1, 2, 4, 5, 6, 7, 8, 9 and
+15 only, never `dropped_attributes_count` (10), `dropped_events_count` (12) or
+`dropped_links_count` (14), so over `http/protobuf` every count reaches the collector as 0. Goals #6,
+Correct OTLP: the same span differs by wire format. `tests/otel-adapter.test.ts` checks the counts
+only on the span a transport is handed, never on a protobuf body.
 
-The chunk that renamed `credentials/` places (item 161, shipped) should lift Shape and Navigation. Places the seats named that no item takes:
-`log/otlp-transport.ts:14` `inTransportNames` and `log/log.ts:187` `deprecatedEntry`, which 3.0.0
-deletes (item 01a256c9-99f1-7242-b5d9-b67a67d15e53), and `credentials/path.ts:36` `redactedPath`.
-
-This item's tagline names the floor, so its chunk runs the four-seat scoring run. Where a dimension
-or the overall stays under 7.0, file items for the places the seats name, lowest dimension first,
-and a copy of this item blocked by them. Where every score reaches 7.0, it doesn't file anything,
-and the run replaces the comprehension baseline.
-
-Beyond the plan and the records, what this item changes is not predictable: the scoring run files items rather than changing code, and replaces the baseline decision only if every score reaches 7.0.
 Touches:
 
-- `docs/decisions.md`: `## The comprehension baseline` (small)
+- `otlp/protobuf.ts`: `encodeOtlpSpanPayload` (small)
+- `tests/protobuf-decode.ts`: `pbDecodeSpans` (small)
+- `tests/otel-adapter.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b680b714e2aa. Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.
 
@@ -132,6 +132,7 @@ those keep a compiled run while README → Runtimes supports them. Today the tes
 `index.js` and `otel.js`; a run straight from source tests the modules instead, and the item settles
 which of the two each run covers.
 
+Which lines of each `.ts` file with a relative import change is not predictable; its folder stands for those files.
 Touches:
 
 - `tsconfig.build.json`: lines 1-16 (small)
@@ -553,6 +554,108 @@ function that writes its warnings. A consumer can still pass either, and `cloneO
 technical principles "Make invalid states unrepresentable" and "Explicit over implicit". Found by
 the principles pass of 2.6.0's release review.
 
+### 01a256c9-99f1-7242-b5d9-b67a67d15e53. Keep every OTLP option, type and encoding inside the OTLP transport, so no other code knows OTLP.
+
+The 3.0.0 half of `transports`, removing what 2.7.0 deprecates: no part of the source outside the OTLP
+transport knows or depends on anything OTLP. This takes over item 74's aim, one OTLP representation
+in `conf`: today `log.conf.otlpHttpBaseURI` stays readable beside the `Queue` built from it, and
+`isQueueFor` exists to match the two. Items naming `otlpQueue` or the `OtlpQueue` type, such as 17,
+21, 56 and 77, still say so and are reworded to the transport shape when each is planned.
+
+### 01a256c9-99f1-7242-b5d9-b67bedb1366e. Remove `entryFormatter`, the option and the `conf` alias of `format` beside it.
+
+`format` is `"text" | "json" | ((entry) => string)`. This closes the one unsoundness 2.4.0 could
+not: the alias is non-enumerable, so `ResolvedLogConf` declares a member a spread of a conf does not
+carry.
+
+### 01a25712-7a4d-7418-986a-ee9c710cc0cc. Reach the comprehension floor: restructure option resolution, cross-module state and credential redaction so each reads whole in one place, and every scoring mean reaches 7.0.
+
+The scoring run at 460e10d on 2026-12-08 scored Navigation 7.38, Locality 6.00, Shape 6.75,
+Self-sufficiency 6.13, overall 6.63. The run before, at 4f96af8 on 2026-11-15 (PR #391), scored
+Navigation 7.38, Locality 5.88, Shape 6.63, Self-sufficiency 6.63, overall 6.50. Locality is the
+lowest and needs 1.00 more, Self-sufficiency fell by 0.50 and needs 0.87, and Shape needs 0.25. This
+item is one refactor sized to bring every mean to 7.0, not touch-ups place by place; it is the
+successor the previous floor item filed, at PR #422.
+
+The problem: three questions a reader asks each need several modules open at once, and the answer
+turns on object identity or on state set somewhere else. The places the seats named, each to be made
+easier to read:
+
+1. **What does a Log's conf hold, and where does an entry go?** All four seats named this; it is the
+   main Locality cost.
+   - `log/conf.ts:198` `resolveConf`, with `inherited`, `keptOut`, `keptOutByEndpoint` and
+     `handedDown`: `INHERITED_BY`, three keep-out rules, `handedDown`'s formatter case, and a clone
+     that inherits twice. Its step order is stated only in another file's comment: the
+     warning-before-queue order sits in `log/deprecated-options/default-changes-in-3.ts`.
+   - `log/deprecated-options/formatter-alias.ts:16` `ENTRY_FORMATTER_ALIAS`: the formatter sits in
+     a module WeakMap behind a getter, the getter's identity marks provenance, and `conf.ts`'s
+     `ownConf` reaches into the WeakMap.
+   - `log/deprecated-options/default-queue.ts:18` `isDefaultQueueFor`: a marker subclass plus header
+     identity, its rule split with `log/conf.ts:83` `keptOutByEndpoint`.
+   - `log/log.ts:189` `Log.transports` and `log/transport.ts:35` `transportsOf`: the default list is
+     rebuilt per entry from a writable `conf`, so a write to `conf.otlpQueue` reroutes the next entry.
+2. **Will this line print, and is this batch kept?** The answer depends on state outside the
+   function read.
+   - `log/otlp-transport.ts:14` `inTransportNames` regex-rewrites the Queue's message text, so a
+     rewording in `otlp/send/endpoint.ts` silently breaks the rename. Three seats named it, as did
+     the run before.
+   - `primitives/once-per-sink.ts:1` `warned`: whether a warning prints depends on every other `Log`
+     sharing the sink.
+   - `otlp/queue/queue.ts:146` `round` and `:244` `trim`: `retrying` and `batchBeingSent` are set in
+     `round` and read by `trim` and by `StoredQueue` through a closure.
+3. **Is this captured value redacted?** Much of the difficulty is the problem's own, but the seats
+   named these for Locality and Self-sufficiency.
+   - `credentials/query.ts:63` `NestedQueryReader.pair`: up to 11 conditions over two spellings, in
+     a memoised four-function cycle (`search`, `pair`, `part`, `readPart`), not checkable without
+     README → "Credentials in a captured value" open beside it.
+   - `credentials/query-userinfo-runs.ts:16` `pairsInUserinfoRuns`: two closures move `start` and
+     `lastAtSign`, and the whole runs three times.
+   - `credentials/span-values.ts:89` `redactedRecordedValue` and `:101` `redactedRecordedAttribute`:
+     a second `url.full` path beside `credentials/url-full.ts:20` `buildUrlFull`, with different
+     rules.
+
+Done when each question reads whole in one module, or one folder: its steps in the order they run,
+stated where they run; no rule told by an object's identity or by rewriting another module's text;
+and each credentials rule checkable from its code and comments, with the README only confirming it.
+The behaviour a consumer sees doesn't change, and the existing suite passes unchanged. Its tagline
+names the floor, so its chunk ends with the four-seat scoring run; where a mean stays under 7.0, it
+files items for the places the seats name and a successor of this item, as
+the previous floor item did.
+
+Blocked by 01a256c9-99f1-7242-b5d9-b67a67d15e53, which deletes `inTransportNames`, `deprecatedEntry`,
+the default queue and the OTLP keys `keptOutByEndpoint` weighs, and by
+01a256c9-99f1-7242-b5d9-b67bedb1366e, which deletes the `entryFormatter` alias and its WeakMap.
+Restructuring resolution before them would rework code the same release deletes, and both change
+`log/conf.ts`. What stays after them is this item's: `INHERITED_BY` and the keep-out rules left,
+the clone that inherits twice, the per-entry default list where it survives, the once-per-sink
+state, the queue's shared state, and the credentials rules. Item
+01a256c9-99f1-7242-b5d9-b664ab31e07b takes `cloneOf` off `Log`'s constructor but leaves the double
+inheritance.
+
+`AGENTS.md` → "Working here" keeps what a child or clone inherits in `log/conf.ts`. This item keeps
+it there. Where the restructure finds that rule itself in the way of Locality, the rule needs a
+decision in `docs/decisions.md` first; this item doesn't break it.
+
+Which parts of most files change is not predictable before the two blocking items land, so most
+bullets name the whole file.
+
+Touches:
+
+- `log/conf.ts`
+- `log/log.ts`: `Log.transports`, `Log.spanHost` (small)
+- `log/transport.ts`: `transportsOf`
+- `log/deprecated-options/default-changes-in-3.ts`
+- `log/otlp-transport.ts`
+- `log/stderr-lines.ts`: `warnOnceToStderr` (small)
+- `primitives/once-per-sink.ts`
+- `otlp/queue/queue.ts`
+- `otlp/queue/queue-storage.ts`: `StoredQueue`
+- `credentials/query.ts`
+- `credentials/query-userinfo-runs.ts`
+- `credentials/span-values.ts`
+- `credentials/url-full.ts`: `buildUrlFull`
+- `AGENTS.md`: `## Working here` (small)
+
 ### 01a256c9-99f1-7242-b5d9-b66709109791. Let per-call metadata win over `context` on a key collision.
 
 The more specific value wins; today `context` wins.
@@ -644,20 +747,6 @@ it waits for the major.
 Today a child's `context` replaces the parent's wholesale. Settle first which parent value merges: a
 clone takes the live `log.context`, a child today reads `conf.context`, so they differ once
 `log.context` is written to.
-
-### 01a256c9-99f1-7242-b5d9-b67a67d15e53. Keep every OTLP option, type and encoding inside the OTLP transport, so no other code knows OTLP.
-
-The 3.0.0 half of `transports`, removing what 2.7.0 deprecates: no part of the source outside the OTLP
-transport knows or depends on anything OTLP. This takes over item 74's aim, one OTLP representation
-in `conf`: today `log.conf.otlpHttpBaseURI` stays readable beside the `Queue` built from it, and
-`isQueueFor` exists to match the two. Items naming `otlpQueue` or the `OtlpQueue` type, such as 17,
-21, 56 and 77, still say so and are reworded to the transport shape when each is planned.
-
-### 01a256c9-99f1-7242-b5d9-b67bedb1366e. Remove `entryFormatter`, the option and the `conf` alias of `format` beside it.
-
-`format` is `"text" | "json" | ((entry) => string)`. This closes the one unsoundness 2.4.0 could
-not: the alias is non-enumerable, so `ResolvedLogConf` declares a member a spread of a conf does not
-carry.
 
 ### 01a256c9-99f1-7242-b5d9-b67ceb99c89c. Export OTLP metrics from instruments that aggregate for the caller.
 

@@ -661,3 +661,56 @@ Inherited architect, would restructure first:
 - Shape, Navigation: `credentials/text.ts:16` `isListedQueryKey`: the query-key rule sits in a file named for free text
 - Navigation: `credentials/span-values.ts:25` `parseHttpUrl`: the fetch filter lives in the credentials folder
 - Locality: `log/otlp-transport.ts:14` `inTransportNames`: rewrites queue messages whose wording lives in `otlp/send/endpoint.ts`
+
+## 2026-12-08T19:09:11Z, item-01a256c9-99f1-7242-b5d9-b649833bc1ca at 460e10d
+
+| Seat | Navigation | Locality | Shape | Self-sufficiency | Overall |
+|---|---|---|---|---|---|
+| Junior A | 7.5 | 6 | 7 | 5.5 | 6.5 |
+| Mid A | 7 | 5.5 | 6.5 | 6 | 6.5 |
+| Maintainability senior | 8 | 6.5 | 7 | 6.5 | 7 |
+| Inherited architect | 7 | 6 | 6.5 | 6.5 | 6.5 |
+| Mean | 7.38 | 6.00 | 6.75 | 6.13 | 6.63 |
+
+Junior A, hardest first:
+
+- Overall, Self-sufficiency: `credentials/query.ts:63` `NestedQueryReader.pair`: seven key and four value conditions over two spellings, in a memoised four-function cycle; why a key is also read joined to its value is taken on trust
+- Overall, Locality: `credentials/query-userinfo-runs.ts:16` `pairsInUserinfoRuns`: two closures move `start` and `lastAtSign`, the key read into the run before the check that may open one, all run three times
+- Overall, Locality: `log/conf.ts:198` `resolveConf`: `INHERITED_BY`, three keep-out rules, `handedDown`'s formatter case and a clone inheriting twice, in an order only another file's comment states
+- Locality: `log/deprecated-options/formatter-alias.ts:16` `ENTRY_FORMATTER_ALIAS`: the formatter in a module WeakMap behind a getter whose identity marks provenance, reached from `conf.ts` too
+- Shape: `credentials/span-values.ts:89` `redactedRecordedValue`: a made-up base prepended and sliced off, the rules in an order whose reason isn't stated
+- Locality: `otlp/queue/queue.ts:146` `round`: `retrying` and `batchBeingSent` set here and read by `trim` and `StoredQueue` through a closure, across three files
+- Locality: `log/otlp-transport.ts:14` `inTransportNames`: rewrites the Queue's message text, so rewording it in `otlp/send/endpoint.ts` silently breaks the rename
+
+Mid A, hardest first:
+
+- Overall, Locality, Self-sufficiency: `credentials/query.ts:63` `NestedQueryReader.pair`: recursion through `part`, `readPart` and `search`, a per-level memo and two spellings held at once
+- Overall, Locality: `credentials/query-userinfo-runs.ts:16` `pairsInUserinfoRuns`: closure state moved from two helpers, run three times with three rules for an `@`; stayed half-opaque
+- Locality: `log/conf.ts:198` `resolveConf`: five inheritance steps in an unstated order; the warning-before-queue order is explained only in `default-changes-in-3.ts`
+- Locality: `log/deprecated-options/formatter-alias.ts:16` `ENTRY_FORMATTER_ALIAS`: what `conf.entryFormatter` returns depends on state outside the conf
+- Overall: `otlp/queue/export-scheduler.ts:191` `dispatch`: re-enters itself, reads `joined` before the effects, and `backoff()` recomputes a delay `sendFailed` stored
+- Shape: `credentials/span-values.ts:26` `redactedText`: a fixed rule order with no word on what a swap breaks, and a fake base added and stripped
+- Shape: `credentials/path.ts:17` `firstCutSegment`: three exit conditions interact with `redactedPath`'s userinfo fallback
+- Shape, Locality: `log/otlp-transport.ts:14` `inTransportNames`: rewrites another module's wording, and only the first `on the Queue`
+
+Maintainability senior, hardest first:
+
+- Overall, Locality: `log/conf.ts:198` `resolveConf`: `INHERITED_BY`, three keep-out rules, double inheritance and `handedDown`'s formatter read, with the checks ordered around inheritance
+- Overall, Locality: `log/deprecated-options/formatter-alias.ts:16` `ENTRY_FORMATTER_ALIAS`: a WeakMap keyed on each conf, getter identity as a mark, its invariants spread over three files
+- Self-sufficiency: `credentials/query.ts:63` `NestedQueryReader.pair`: can't be checked without README → Credentials in a captured value open
+- Overall: `otlp/queue/export-scheduler.ts:191` `ExportScheduler.dispatch`: re-entry, `joined` read before effects, `backoff()` agreeing with `sendFailed`
+- Locality: `log/log.ts:189` `Log.transports`: the default list rebuilt per call from a writable `conf`, so writing `conf.otlpQueue` reroutes the next entry
+- Locality: `log/deprecated-options/default-queue.ts:18` `isDefaultQueueFor`: a marker subclass and header identity, its rule split with `conf.ts:83` `keptOutByEndpoint`
+- Shape: `credentials/span-values.ts:89` `redactedRecordedValue`: three functions and two prefix tricks to trace one value
+- Locality: `otlp/queue/queue.ts:244` `Queue.trim`: sparing the retried batch rests on `retrying` set in `round`
+
+Inherited architect, would restructure first:
+
+- Overall, Locality: `log/conf.ts:198` `resolveConf`: four ordered steps with two `reject*` checks between them; the deprecated options' inheritance lives here, not in `deprecated-options/`
+- Overall, Self-sufficiency: `credentials/query.ts:63` `NestedQueryReader.pair`: nine conditions across three readings
+- Navigation: `credentials/span-values.ts:101` `redactedRecordedAttribute`: a second `url.full` path beside `credentials/url-full.ts:20` `buildUrlFull`, with different rules
+- Navigation, Shape: `credentials/url-full.ts:7` `parseHttpUrl`: the gate on whether `log.fetch` traces sits in a file named for `url.full` assembly
+- Locality, Shape: `log/otlp-transport.ts:14` `inTransportNames`: regex-rewrites the Queue's messages, so a reworded one silently stops being renamed
+- Locality: `primitives/once-per-sink.ts:1` `warned`: whether a warning prints depends on every other `Log` sharing the sink
+- Shape: `log/stderr-lines.ts:8` `writeStderr`: one of five `log/` files about writing a console line
+- Navigation: `release-tooling/test-node.mjs:1`: test runners in a folder named for releases, apart from `e2e-tests/test-otlp.mjs`
