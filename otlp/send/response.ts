@@ -1,7 +1,7 @@
 import { stringField } from "../../primitives/field-reads.ts";
 
-// Why a batch was not delivered: whether to retry it, and what to report.
-export type SendFailure = { message: string, reportAs?: string, retry: boolean, status?: number };
+// Why a batch was not delivered: whether to retry it, after how long the collector asked for, and what to report.
+export type SendFailure = { message: string, reportAs?: string, retry: boolean, retryAfterMs?: number, status?: number };
 
 // What a response status means for its batch: undefined when delivered, else whether to retry and what to report.
 export function statusFailure(status: number): SendFailure | undefined {
@@ -15,6 +15,23 @@ export function statusFailure(status: number): SendFailure | undefined {
 		retry: status === 408 || status === 429 || status >= 500,
 		status,
 	};
+}
+
+// OTLP/HTTP asks a client to wait as long as a 429's or 503's Retry-After says, so no other status's is read.
+//
+// Retry-After holds delay-seconds or an HTTP-date. Of the dates, only the IMF-fixdate is read: it is what
+// toUTCString() writes, so every runtime parses it alike, where the two obsolete forms parse differently or
+// not at all. A value read neither way leaves the queue's own backoff.
+export function retryAfter(res: { headers: Headers, status: number }, nowMs: number): { retryAfterMs?: number } {
+	const value = res.status === 429 || res.status === 503 ? res.headers.get("Retry-After") : null;
+
+	if (value === null) return {};
+	if (/^\d+$/.test(value)) return { retryAfterMs: Number(value) * 1000 };
+
+	const dueMs = Date.parse(value);
+
+	// The round trip also refuses a date that doesn't exist, such as 31 Feb, which some runtimes roll over.
+	return new Date(dueMs).toUTCString() === value ? { retryAfterMs: Math.max(dueMs - nowMs, 0) } : {};
 }
 
 // OTLP partialSuccess: proto3 JSON writes the int64 count as a string, some collectors as a number.

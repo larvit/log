@@ -3,6 +3,9 @@ import { systemClock, type TimerHandle } from "../../primitives/clock.ts";
 
 const RETRY_DELAY_MAX_MS = 30000;
 
+// The longest delay setTimeout keeps: past it, Node waits 1 ms and browsers wrap the 32-bit delay.
+const TIMER_DELAY_MAX_MS = (2 ** 31) - 1;
+
 const isUnrefTimer = (value: unknown): value is (id: number) => void => typeof value === "function";
 
 // Deno's unref for a numeric timer id, or undefined elsewhere.
@@ -50,7 +53,8 @@ type SchedulerEvent =
 	| { type: "loaded" }
 	| { type: "roundDone" }
 	| { type: "schedule" }
-	| { type: "sendFailed" }
+	// `retryAfterMs`: how long the collector asked the retry to wait, where it asked.
+	| { retryAfterMs?: number, type: "sendFailed" }
 	| { type: "sendSucceeded" }
 	| { type: "timerFired" };
 
@@ -69,7 +73,13 @@ type SchedulerEffect =
 
 type Transition = { effects: SchedulerEffect[], state: SchedulerState };
 
-const retryDelay = (failures: number, delays: SchedulerDelays) => Math.min(delays.retryDelayMs * (2 ** (failures - 1)), RETRY_DELAY_MAX_MS);
+// The backoff doubles to its cap, and a collector's longer Retry-After outlasts that cap, as the OpenTelemetry
+// Collector's own exporters take the longer of the two.
+function retryDelay(failures: number, delays: SchedulerDelays, retryAfterMs = 0): number {
+	const backoff = Math.min(delays.retryDelayMs * (2 ** (failures - 1)), RETRY_DELAY_MAX_MS);
+
+	return Math.min(Math.max(backoff, retryAfterMs), TIMER_DELAY_MAX_MS);
+}
 
 const stay = (state: SchedulerState): Transition => ({ effects: [], state });
 
@@ -133,7 +143,7 @@ export function transition(state: SchedulerState, event: SchedulerEvent, delays:
 			const failures = state.failures + 1;
 
 			// The retry timer starts once the round whose send failed ends.
-			return stay(state.name === "running" ? { ...state, failures, retryInMs: retryDelay(failures, delays) } : { ...state, failures });
+			return stay(state.name === "running" ? { ...state, failures, retryInMs: retryDelay(failures, delays, event.retryAfterMs) } : { ...state, failures });
 		}
 		case "sendSucceeded":
 			return stay({ ...state, failures: 0 });
@@ -171,11 +181,12 @@ export class ExportScheduler {
 	}
 
 	// Called by the round whose send failed. Returns the delay of the retry that follows that round:
-	// the one sendFailed stored for the retry timer, since both apply retryDelay to the new failure count.
-	backoff(): number {
-		void this.dispatch({ type: "sendFailed" });
+	// the one sendFailed stored for the retry timer, since both apply retryDelay to the new failure count
+	// and the same Retry-After.
+	backoff(retryAfterMs?: number): number {
+		void this.dispatch({ retryAfterMs, type: "sendFailed" });
 
-		return retryDelay(this.state.failures, this.conf);
+		return retryDelay(this.state.failures, this.conf, retryAfterMs);
 	}
 
 	// Runs one event through `transition`, then carries out its effects in order. Returns what a
