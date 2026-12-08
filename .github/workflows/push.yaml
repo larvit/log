@@ -12,7 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   # The one job a push takes: the org's 20 job slots are shared, and a job per runtime installed the
-  # same packages eight times.
+  # same packages eight times. `main`'s branch protection requires this job by its name, `Gate`, and
+  # no other check: a rename changes that setting as it merges, which lilleman lets the loop do.
   Gate:
     runs-on: ubuntu-26.04
     steps:
