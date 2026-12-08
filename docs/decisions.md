@@ -627,7 +627,7 @@ the budget: README → Footprint budgets `index.js` at 13 KB gzipped, 13312 byte
 10 KB. Measured in the repo's container image with `gzip -9`, `index.js` was 14212 bytes before
 this change. uglify-js now also compresses, and shortens every top-level name but the exports',
 which brought it to 12619 bytes, its `sourceMappingURL` comment included. Getting under 10240
-bytes would take 2379 more off, a fifth of the file, and this change found no way to do that
+bytes would take 2379 more off, about a fifth of the file, and this change found no way to do that
 short of removing code the goals ask for. The maintainer accepted the `transports` option taking
 `index.js` over the 10 KB budget on 2026-11-15. Serves README → Goals #2, which outranks #5; 13 KB
 keeps a budget that a new feature has to argue its bytes against. Valid until 3.0.0 deletes the
