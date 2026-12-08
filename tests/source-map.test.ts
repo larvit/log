@@ -7,5 +7,8 @@ test("Node maps a stack frame in index.js to its source module, with no path to 
 	const script = `const { Log } = await import(${JSON.stringify(indexJs)}); new Log({ format: () => new Error().stack }).info("x");`;
 	const stack = execFileSync(process.execPath, ["--enable-source-maps", "--input-type=module", "--eval", script], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
-	t.ok(/log\/[\w-]+\.ts:\d+:\d+/.test(stack), `a frame names a module under log/:\n${stack}`);
+	const mapped = /log\/[\w-]+\.ts:\d+:\d+/.test(stack);
+
+	t.ok(mapped, "a frame names a module under log/");
+	if (!mapped) t.comment(stack);
 });
