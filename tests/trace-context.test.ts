@@ -90,6 +90,9 @@ test("parseTraceparent follows W3C Trace Context on case and versions", t => {
 	t.deepEqual(parseTraceparent(`cc-${traceId}-${spanId}-00`), { flags: "00", sampled: false, spanId, traceId }, "a higher version with four fields is read");
 	t.strictEqual(parseTraceparent(`01-${traceId}-${spanId}-01extra`), null, "a higher version whose flags run on without a dash is ignored");
 	t.strictEqual(parseTraceparent(`01-${traceId}-${spanId}-0`), null, "a higher version shorter than 55 characters is ignored");
+	t.strictEqual(parseTraceparent(`x00-${traceId}-${spanId}-01`), null, "text before the version is ignored");
+	t.deepEqual(parseTraceparent(` 00-${traceId}-${spanId}-01\t`), { flags: "01", sampled: true, spanId, traceId }, "whitespace around the header, which HTTP strips, is dropped");
+	t.deepEqual(parseTraceparent(`00-${traceId.slice(0, -1)}0-${spanId.slice(0, -1)}0-01`), { flags: "01", sampled: true, spanId: `${spanId.slice(0, -1)}0`, traceId: `${traceId.slice(0, -1)}0` }, "ids that only end in zeros are valid");
 	t.end();
 });
 
