@@ -123,7 +123,7 @@ export class Log implements LogInt {
 		return formatTraceparent(this.span.traceId, this.span.spanId, this.sampled);
 	}
 
-	// The W3C headers that continue this trace downstream. An empty `tracestate` is left out, since W3C asks senders to avoid one.
+	// An empty `tracestate` is left out, since W3C asks senders to avoid one.
 	public traceHeaders(): { traceparent: string, tracestate?: string } {
 		return { traceparent: this.traceparent(), ...this.tracestate ? { tracestate: this.tracestate } : {} };
 	}

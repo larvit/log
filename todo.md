@@ -39,7 +39,7 @@
 | 01a256c9-99f1-7242-b5d9-b66d5055a712 | 3.0.0 |  |  | **Allow `parentLog` with `traceparent`.** | 2 | 1 | 2 | 3 | 3 | 4 by 8 | 1.8 |
 | 01a256c9-99f1-7242-b5d9-b673ad4b3da1 | 3.0.0 |  | decision | **Default `colors` to `process.stdout.isTTY` when neither `NO_COLOR` nor `FORCE_COLOR` is set.** | 2 | 1 | 2 | 3 | 2 | 1 by 5 | 1.5 |
 | 01a2571e-dc59-77b4-8c3d-c645a338d135 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b665ae7043ca, 01a256c9-99f1-7242-b5d9-b669aa11983d, 01a256c9-99f1-7242-b5d9-b673ad4b3da1, 01a256c9-99f1-7242-b5d9-b67a67d15e53, 01a256c9-99f1-7242-b5d9-b67bedb1366e | decision | **Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 13 KB gzipped".** | 1 | 2 | 1 | 2 | 1 | 5 by 4 | 1.7 |
-| 01a256c9-99f1-7242-b5d9-b66e1b1a6303 | 3.0.0 |  |  | **Make `LogInt` `Logger` plus its own members, `enabled`, `flush` and `sampled` required.** | 1 | 1 | 2 | 2 | 2 | 4 by 5 | 1.7 |
+| 01a256c9-99f1-7242-b5d9-b66e1b1a6303 | 3.0.0 |  |  | **Make `LogInt` `Logger` plus its own members, `enabled`, `flush`, `sampled` and `traceHeaders` required.** | 1 | 1 | 2 | 2 | 2 | 4 by 5 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b66ff1bb7021 | 3.0.0 |  |  | **Attach a child's log records to its own span instead of the parent's.** | 2 | 1 | 2 | 3 | 2 | 4 by 6 | 1.6 |
 | 01a256c9-99f1-7242-b5d9-b67004779439 | 3.0.0 |  |  | **Keep the auth scheme when an allow-listed `authorization` records `REDACTED`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6717756ed9a | 3.0.0 |  | principle | **Require `msTimestamp` in `EntryFormatterConf`, and have the built-in formatters return a value for an unknown level.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |

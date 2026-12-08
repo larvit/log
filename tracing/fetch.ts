@@ -70,9 +70,9 @@ export function fetchFailure(err: unknown, url: URL): SpanFailure {
 }
 
 // What goes to the platform's fetch, carrying `traceparent` unless the caller set one, and beside
-// it the trace's `tracestate`, unless the caller set one of those.
+// it the trace's `tracestate`, unless the caller set either header.
 // A spread drops a Request's method, body, signal and other settings, which are prototype getters.
-// So the platform builds the request from it, as fetch(url, init) would, and traceparent goes on that.
+// So the platform builds the request from it, as fetch(url, init) would, and both headers go on that.
 function outgoing(url: URL, init: RequestInit | undefined, traceparent: string, tracestate: string): { headers: Headers, request?: Request } {
 	const request = typeof Request === "function" && init instanceof Request ? new Request(url, init) : undefined;
 	const headers = request?.headers ?? new Headers(init?.headers);
