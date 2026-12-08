@@ -1,7 +1,7 @@
-import { colorsDefaultWarning } from "../entry-format.js";
-import { leavesColorsToDefault } from "../console-transport.js";
-import type { LogConf } from "../types.js";
-import { parseTraceparent } from "../../tracing/traceparent.js";
+import { colorsDefaultWarning } from "../entry-format.ts";
+import { leavesColorsToDefault } from "../console-transport.ts";
+import type { LogConf } from "../types.ts";
+import { parseTraceparent } from "../../tracing/traceparent.ts";
 
 // The warnings for what 3.0.0 changes about a Log these options make. `conf` is the options after inheritance,
 // before any default.

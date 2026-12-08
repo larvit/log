@@ -1,7 +1,7 @@
-import { byKind, type OtlpLogPayload, type OtlpPayload, type OtlpScope, type OtlpSpanPayload } from "../payloads.js";
-import { encodeOtlpProtobuf } from "../protobuf.js";
-import type { SendFailure } from "./response.js";
-import { stringField } from "../../primitives/field-reads.js";
+import { byKind, type OtlpLogPayload, type OtlpPayload, type OtlpScope, type OtlpSpanPayload } from "../payloads.ts";
+import { encodeOtlpProtobuf } from "../protobuf.ts";
+import type { SendFailure } from "./response.ts";
+import { stringField } from "../../primitives/field-reads.ts";
 
 // Browsers reject a keepalive request whose body is over 64 KiB.
 export const KEEPALIVE_MAX_BYTES = 65536;

@@ -1,1 +1,1 @@
-export { logTracerProvider, runWithLog } from "./opentelemetry-adapter/tracer-provider.js";
+export { logTracerProvider, runWithLog } from "./opentelemetry-adapter/tracer-provider.ts";

@@ -1,15 +1,15 @@
-import { DEFAULT_LOG_LEVEL, type LogLevel, LogLevels, SEVERITY_NUMBERS } from "../primitives/levels.js";
-import { deprecatedConsole } from "./deprecated-options/deprecated-console.js";
-import { endErrorType, exportSpan, openSpan, spanEnd, type SpanHost } from "../tracing/spans.js";
-import { type FetchTrace, traceFetch } from "../tracing/fetch.js";
-import { formatTraceparent } from "../tracing/traceparent.js";
-import type { LogInt, LogOptions, ResolvedLogConf } from "./types.js";
-import { type Metadata, type MetadataInput, withoutUndefined } from "../primitives/metadata.js";
-import type { OtlpSpan } from "../otlp/payloads.js";
-import { resolveConf } from "./conf.js";
-import { type Transport, transportsOf } from "./transport.js";
-import { warnOnceToStderr, writeStderr } from "./stderr-lines.js";
-import { writeOnce } from "../primitives/once-per-sink.js";
+import { DEFAULT_LOG_LEVEL, type LogLevel, LogLevels, SEVERITY_NUMBERS } from "../primitives/levels.ts";
+import { deprecatedConsole } from "./deprecated-options/deprecated-console.ts";
+import { endErrorType, exportSpan, openSpan, spanEnd, type SpanHost } from "../tracing/spans.ts";
+import { type FetchTrace, traceFetch } from "../tracing/fetch.ts";
+import { formatTraceparent } from "../tracing/traceparent.ts";
+import type { LogInt, LogOptions, ResolvedLogConf } from "./types.ts";
+import { type Metadata, type MetadataInput, withoutUndefined } from "../primitives/metadata.ts";
+import type { OtlpSpan } from "../otlp/payloads.ts";
+import { resolveConf } from "./conf.ts";
+import { type Transport, transportsOf } from "./transport.ts";
+import { warnOnceToStderr, writeStderr } from "./stderr-lines.ts";
+import { writeOnce } from "../primitives/once-per-sink.ts";
 
 // A configured logLevel that is not a level, as the warning about it prints it.
 function describeLogLevel(value: unknown): string {

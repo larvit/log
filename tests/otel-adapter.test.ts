@@ -1,9 +1,9 @@
 import { type Context, context, type ContextManager, ROOT_CONTEXT, SpanKind, SpanStatusCode, type TimeInput, trace } from "@opentelemetry/api";
-import { fakeClock, fetchRecorder, nanos, thrown, withGlobals } from "./test-doubles.js";
-import { Log, type LogOptions, type OtlpPayload, otlpTransport, type TransportSpan } from "../index.js";
-import { logTracerProvider, runWithLog } from "../otel.js";
-import { pbDecodeSpans } from "./protobuf-decode.js";
-import test from "./tap.js";
+import { fakeClock, fetchRecorder, nanos, thrown, withGlobals } from "./test-doubles.ts";
+import { Log, type LogOptions, type OtlpPayload, otlpTransport, type TransportSpan } from "../index.ts";
+import { logTracerProvider, runWithLog } from "../otel.ts";
+import { pbDecodeSpans } from "./protobuf-decode.ts";
+import test from "./tap.ts";
 
 // The contract of OpenTelemetry's context manager with no async hooks: `with` keeps the context it
 // is handed active until its callback returns.

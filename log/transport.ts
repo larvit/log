@@ -1,8 +1,8 @@
-import type { LogLevel } from "../primitives/levels.js";
-import type { Metadata } from "../primitives/metadata.js";
-import { queueTransport } from "./queue-transport.js";
-import type { ResolvedLogConf } from "./types.js";
-import type { TransportSpan } from "../tracing/spans.js";
+import type { LogLevel } from "../primitives/levels.ts";
+import type { Metadata } from "../primitives/metadata.ts";
+import { queueTransport } from "./queue-transport.ts";
+import type { ResolvedLogConf } from "./types.ts";
+import type { TransportSpan } from "../tracing/spans.ts";
 
 export type { TransportSpan };
 

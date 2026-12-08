@@ -1,8 +1,8 @@
-import { breakableClock, capture, clientSpan, fakeClock, fetchRecorder, thrown } from "./test-doubles.js";
-import { colorsDefaultWarning, colorsFromEnv } from "../log/entry-format.js";
-import { type EntryFormatter, type EntryFormatterConf, generateSpanId, generateTraceId, Log, type LogConf, type LogEntry, type Logger, type LogInt, type LogLevel, LogLevels, type LogOptions, type Metadata, msgJsonFormatter, msgTextFormatter, Queue, type ResolvedLogConf, resolveFormatter } from "../index.js";
-import { stdoutIsTTY } from "../primitives/process-env.js";
-import test from "./tap.js";
+import { breakableClock, capture, clientSpan, fakeClock, fetchRecorder, thrown } from "./test-doubles.ts";
+import { colorsDefaultWarning, colorsFromEnv } from "../log/entry-format.ts";
+import { type EntryFormatter, type EntryFormatterConf, generateSpanId, generateTraceId, Log, type LogConf, type LogEntry, type Logger, type LogInt, type LogLevel, LogLevels, type LogOptions, type Metadata, msgJsonFormatter, msgTextFormatter, Queue, type ResolvedLogConf, resolveFormatter } from "../index.ts";
+import { stdoutIsTTY } from "../primitives/process-env.ts";
+import test from "./tap.ts";
 
 for (const { level, stream, token } of [
 	{ level: "error", stream: "stderr", token: "\x1b[1;31merr\x1b[0m" },

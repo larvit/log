@@ -85,7 +85,7 @@ process.on("exit", () => {
 
 await stage("Install", "docker", ["build", "--build-arg", `BASE_IMAGE=${NEWEST_NODE_IMAGE}`, "--tag", NAME, "."]);
 // An empty volume mounted on /app starts as a copy of the image's /app, and keeps what the build writes there.
-await stage(`Lint, build, and the suite on ${NEWEST_NODE_IMAGE}`, "docker", ["run", "--name", NAME, ...LIMITS, "--volume", `${NAME}:/app`, NAME, "sh", "-c", "npm run lint && npm run ci"]);
+await stage(`Lint, build, and the suite from the source on ${NEWEST_NODE_IMAGE}`, "docker", ["run", "--name", NAME, ...LIMITS, "--volume", `${NAME}:/app`, NAME, "sh", "-c", "npm run lint && npm run ci"]);
 for (const image of OLDER_NODE_IMAGES) {
 	await stage(`The suite on ${image}`, "docker", ["run", "--rm", "--name", STAGE, ...LIMITS, ...BUILT_APP, image, "node", "release-tooling/test-node.mjs"]);
 }

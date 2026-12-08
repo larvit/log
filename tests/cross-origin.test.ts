@@ -1,5 +1,5 @@
-import { Log, otlpTransport, parseTraceparent } from "../index.js";
-import test from "./tap.js";
+import { Log, otlpTransport, parseTraceparent } from "../index.ts";
+import test from "./tap.ts";
 
 type Received = { body?: string, bytes: number, contentType?: string, method: string, path: string, traceparent?: string };
 

@@ -1,10 +1,10 @@
-import { isCredentialHeaderName } from "../credentials/header-names.js";
-import { isListedQueryKey } from "../credentials/query-key.js";
-import { parseHttpUrl } from "../credentials/url-full.js";
-import { percentDecoded } from "../credentials/decodings.js";
-import { redactedQuery, redactedWholeUrl } from "../credentials/query.js";
-import test from "./tap.js";
-import { withGlobals } from "./test-doubles.js";
+import { isCredentialHeaderName } from "../credentials/header-names.ts";
+import { isListedQueryKey } from "../credentials/query-key.ts";
+import { parseHttpUrl } from "../credentials/url-full.ts";
+import { percentDecoded } from "../credentials/decodings.ts";
+import { redactedQuery, redactedWholeUrl } from "../credentials/query.ts";
+import test from "./tap.ts";
+import { withGlobals } from "./test-doubles.ts";
 
 const query = (search: string) => redactedQuery(new URL(`https://h.test/?${search}`));
 

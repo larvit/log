@@ -1,7 +1,7 @@
-import { buildSpanPayload } from "../otlp/payloads.js";
-import { type FetchTrace, traceFetch } from "../tracing/fetch.js";
-import { Log, type LogOptions, type Metadata, type OtlpQueue, type QueueStorage, type TimerHandle } from "../index.js";
-import { openSpan } from "../tracing/spans.js";
+import { buildSpanPayload } from "../otlp/payloads.ts";
+import { type FetchTrace, traceFetch } from "../tracing/fetch.ts";
+import { Log, type LogOptions, type Metadata, type OtlpQueue, type QueueStorage, type TimerHandle } from "../index.ts";
+import { openSpan } from "../tracing/spans.ts";
 
 // Resolves after one macrotask, so every callback of an already settled promise runs first. It uses
 // no timer, so a test never waits on the wall clock.

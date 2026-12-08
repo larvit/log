@@ -933,3 +933,30 @@ Read most (opens and searches):
 - `e2e-tests/run-browser-tests.mjs` 1
 - `release-tooling/build.mjs` 1
 - `release-tooling/test-node.mjs` 1
+
+## Reading cost, chunk ea9b4e25bc64, finished 2026-12-08T22:09:28Z
+
+149227 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `docs/decisions.md` 5
+- `AGENTS.md` 3
+- `README.md` 3
+- `CHANGELOG.md` 2
+- `index.ts` 2
+- `release-tooling/bundle.mjs` 2
+- `release-tooling/test-node.mjs` 2
+- `todo.md` 2
+- `.dockerignore` 1
+- `.github/workflows/push.yaml` 1
+
+## Reading cost, chunk 95291916f190, finished 2026-12-08T22:12:03Z
+
+64895 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `tests/trace-context.test.ts` 2
+- `README.md` 1
+- `tracing/traceparent.ts` 1

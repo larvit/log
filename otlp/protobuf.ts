@@ -1,4 +1,4 @@
-import { byKind, type OtlpAttribute, type OtlpLogPayload, type OtlpPayload, type OtlpScope, type OtlpSpanPayload } from "./payloads.js";
+import { byKind, type OtlpAttribute, type OtlpLogPayload, type OtlpPayload, type OtlpScope, type OtlpSpanPayload } from "./payloads.ts";
 
 // Hand-rolled wire encoder for the small, frozen OTLP subset this library emits. Field numbers are
 // from the OTLP proto defs (v1).

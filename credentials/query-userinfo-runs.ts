@@ -1,5 +1,5 @@
-import { decodings, inAnyDecoding, percentDecoded } from "./decodings.js";
-import { opensUserinfoInAnyDecoding } from "./text.js";
+import { decodings, inAnyDecoding, percentDecoded } from "./decodings.ts";
+import { opensUserinfoInAnyDecoding } from "./text.ts";
 
 const URL_DELIMITER = /[/?# ]/;
 

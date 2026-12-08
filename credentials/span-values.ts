@@ -1,9 +1,9 @@
-import { holdsListedKeyInAnyDecoding, holdsUserinfoInAnyDecoding, redactTextQueryKeys, redactTextUserinfo } from "./text.js";
-import { isCredentialHeaderName } from "./header-names.js";
-import { parseHttpUrl } from "./url-full.js";
-import { redactedPath } from "./path.js";
-import { redactedWholeUrl } from "./query.js";
-import { stringField } from "../primitives/field-reads.js";
+import { holdsListedKeyInAnyDecoding, holdsUserinfoInAnyDecoding, redactTextQueryKeys, redactTextUserinfo } from "./text.ts";
+import { isCredentialHeaderName } from "./header-names.ts";
+import { parseHttpUrl } from "./url-full.ts";
+import { redactedPath } from "./path.ts";
+import { redactedWholeUrl } from "./query.ts";
+import { stringField } from "../primitives/field-reads.ts";
 
 // Where README → Credentials in a captured value is enforced, bullet by bullet:
 // 1. A credential header name: isCredentialHeaderName in header-names.ts, applied by redactHeaderCredential.

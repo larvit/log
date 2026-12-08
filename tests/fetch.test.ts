@@ -1,10 +1,10 @@
-import { buildUrlFull } from "../credentials/url-full.js";
-import { callHeader, capture, clientSpan, exportedRecords, exportedSpans, fetchRecorder, nextTurn, response, stubFetch, testFetchTrace, waitFor } from "./test-doubles.js";
-import { capturedHeaders, fetchFailure, isStringOrUrl, pageHref, requestAttributes, responseAttributes, spanStatusCode } from "../tracing/fetch.js";
-import { formatTraceparent, generateSpanId, generateTraceId, Log, parseTraceparent, Queue, type TimerHandle } from "../index.js";
-import { isCredentialHeaderName } from "../credentials/header-names.js";
-import { STATUS_CODE_ERROR, STATUS_CODE_UNSET } from "../otlp/payloads.js";
-import test from "./tap.js";
+import { buildUrlFull } from "../credentials/url-full.ts";
+import { callHeader, capture, clientSpan, exportedRecords, exportedSpans, fetchRecorder, nextTurn, response, stubFetch, testFetchTrace, waitFor } from "./test-doubles.ts";
+import { capturedHeaders, fetchFailure, isStringOrUrl, pageHref, requestAttributes, responseAttributes, spanStatusCode } from "../tracing/fetch.ts";
+import { formatTraceparent, generateSpanId, generateTraceId, Log, parseTraceparent, Queue, type TimerHandle } from "../index.ts";
+import { isCredentialHeaderName } from "../credentials/header-names.ts";
+import { STATUS_CODE_ERROR, STATUS_CODE_UNSET } from "../otlp/payloads.ts";
+import test from "./tap.ts";
 
 test("log.fetch traces a successful call and drops the query by default", async t => {
 	const { calls, logFetch, trace } = testFetchTrace({ context: { "service.name": "svc", tenant: "acme" } });

@@ -1,9 +1,9 @@
-import { attributesOf, getNsTimestamp, type OtlpSpan, SPAN_KIND_INTERNAL, STATUS_CODE_ERROR, STATUS_CODE_UNSET } from "../otlp/payloads.js";
-import type { Clock } from "../primitives/clock.js";
-import { failureMessage } from "../credentials/span-values.js";
-import type { Metadata } from "../primitives/metadata.js";
-import { numberFieldAsString, stringField } from "../primitives/field-reads.js";
-import { parseTraceparent, spanIdFrom, traceIdFrom } from "./traceparent.js";
+import { attributesOf, getNsTimestamp, type OtlpSpan, SPAN_KIND_INTERNAL, STATUS_CODE_ERROR, STATUS_CODE_UNSET } from "../otlp/payloads.ts";
+import type { Clock } from "../primitives/clock.ts";
+import { failureMessage } from "../credentials/span-values.ts";
+import type { Metadata } from "../primitives/metadata.ts";
+import { numberFieldAsString, stringField } from "../primitives/field-reads.ts";
+import { parseTraceparent, spanIdFrom, traceIdFrom } from "./traceparent.ts";
 
 // A span just opened: it starts and ends at `startedAt`, in nanoseconds, and doesn't carry any attributes, events or links yet.
 export function newSpan(fields: Pick<OtlpSpan, "kind" | "name" | "parentSpanId" | "spanId" | "traceId">, startedAt: string): OtlpSpan {

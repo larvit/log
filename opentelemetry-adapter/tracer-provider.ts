@@ -1,8 +1,8 @@
 import { type Context, context, INVALID_SPAN_CONTEXT, type Span, type SpanOptions, trace, type Tracer, type TracerProvider } from "@opentelemetry/api";
-import type { Log } from "../log/log.js";
-import type { Metadata } from "../primitives/metadata.js";
-import { RecordedSpan } from "./recorded-span.js";
-import { warnOnceToStderr } from "../log/stderr-lines.js";
+import type { Log } from "../log/log.ts";
+import type { Metadata } from "../primitives/metadata.ts";
+import { RecordedSpan } from "./recorded-span.ts";
+import { warnOnceToStderr } from "../log/stderr-lines.ts";
 
 // A symbol of this module's own, where createContextKey would share one with every copy of this
 // package, so only this module's runWithLog writes under it.
