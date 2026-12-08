@@ -259,7 +259,7 @@ Touches:
 Under `http/protobuf` a partially rejected batch counts as delivered.
 
 Decoding a protobuf response likely needs bytes saved elsewhere, or an argued change to the
-budget: `index.js` measures 13193 of its 13312 bytes after the `Retry-After` change (`npm run
+budget: `index.js` measures 13248 of its 13312 bytes after the `Retry-After` change (`npm run
 build`, then `gzip -9 -c index.js | wc -c`, in the repo's container image; docs/decisions.md →
 "`index.js` is budgeted at 13 KB gzipped").
 
