@@ -31,6 +31,7 @@
 | 01a256c9-99f1-7242-b5d9-b661ceefcb96 | 2.7.0 |  | principle | **Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.** | 2 | 2 | 2 | 4 | 4 | 2 by 4 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.7.0 |  |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
+| 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
 | 01a256c9-99f1-7242-b5d9-b664ab31e07b | 3.0.0 |  | principle | **Take `cloneOf` off `Log`'s published constructor and `warn` off `Queue`'s.** | 2 | 1 | 2 | 3 | 3 | code health by 3 | 3.1 |
 | 01a256c9-99f1-7242-b5d9-b67a67d15e53 | 3.0.0 |  | decision | **Keep every OTLP option, type and encoding inside the OTLP transport, so no other code knows OTLP.** | 4 | 2 | 3 | 7 | 8 | 2 by 5, 4 by 6 | 1.0 |
@@ -454,6 +455,44 @@ dev-factory's 0.23.0.
 Touches:
 
 - `docs/decisions.md`: `` ## A `Log` and a `Queue` default their clock, and a `Log` its randomness ``
+
+### 01a25735-feca-70a8-9942-ea26a923477b. Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.
+
+A `Queue` with `storage` saves itself after each change. `StoredQueue` in
+`otlp/queue/queue-storage.ts` starts a write whenever it is idle (`saveTransition`, `write`), and
+each write runs `JSON.stringify` over every queued payload, then `storage.setItem`. With
+`localStorage` both run synchronously on the main thread. Saves coalesce only while a write runs,
+and a `localStorage` write ends in the same task, so each entry logged in a task of its own pays a
+full save.
+
+Evidence, from measuring for README → Footprint on 2026-12-08: `npm run measure-queue-save`
+(`release-tooling/measure-queue-save.mjs`) timed one save of a full 1000-item queue
+(0.99 Mi characters) in Chromium. Median 6-8 ms at full speed; median 70-73 ms, max up to
+105 ms, at 10x CPU slowdown, which Lighthouse's throttling guide recommends for emulating a
+low-end phone. README → Footprint budgets one save at ≤100 ms (median), but doesn't budget how
+often a save runs.
+
+So an app offline with a full queue that logs, say, 10 entries a second, each in its own task,
+spends tens of percent of a low-end phone's main thread on saves, and each save is over the 50 ms
+long-task threshold. README → Audience names a mobile app on cellular with offline periods as a
+primary target.
+
+Working out how is part of this item. Whatever the change, it keeps what README → Queue exports
+promises about what survives a restart, or says there what it now loses; it doesn't hold a process
+open (Goals #9); and README → Footprint budgets the main-thread cost of a steady stream of entries
+into a full persisted queue, not only one save.
+
+Touches:
+
+- `otlp/queue/queue-storage.ts`: lines 24-158
+- `otlp/queue/queue.ts`: lines 120-170 (small)
+- `tests/otlp.test.ts`
+- `README.md`: `## Footprint` (small), `## Queue exports` (small)
+- `release-tooling/measure-queue-save.mjs`
+
+Which lines of `tests/otlp.test.ts` change isn't predictable: its storage tests sit in several
+places (around lines 556-1000, 1590 and 1990). Whether `queue.ts` and the measurement script
+change at all depends on the repair chosen.
 
 ### 01a256c9-99f1-7242-b5d9-b66365fbeb98. Make `log.span` and `ended` read-only, and an open span carry no end time.
 
