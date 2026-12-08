@@ -359,7 +359,7 @@ test("otlpTransport names its own options in what it throws and reports", async 
 	const plain: string[] = [];
 	const transport = otlpTransport({ baseUrl: "http://collector.example.com", fetch: () => Promise.resolve(new Response(null, { status: 200 })), headers: { Authorization: "Bearer t" }, report: line => { plain.push(line); } });
 
-	transport.entry?.({ logLevel: "info", metadata: {}, msTimestamp: 0, msg: "x", spanId: "", spanName: "", traceId: "" });
+	transport.entry?.({ logLevel: "info", metadata: {}, msTimestamp: 0, msg: "x", sampled: true, spanId: "", spanName: "", traceId: "" });
 	await transport.flush?.();
 	t.ok(plain.some(line => line.endsWith("set acceptPlainHttpCredentials: true on otlpTransport")), `the plain-http warning says where to accept it, got ${plain.join(" | ")}`);
 	t.end();
@@ -372,7 +372,7 @@ test("two otlpTransports sharing a report write the plain-http credential warnin
 	for (let i = 0; i < 2; i++) {
 		const transport = otlpTransport({ baseUrl: "http://shared-report.example.com", fetch: () => Promise.resolve(new Response(null, { status: 200 })), headers: { Authorization: "Bearer t" }, report });
 
-		transport.entry?.({ logLevel: "info", metadata: {}, msTimestamp: 0, msg: "x", spanId: "", spanName: "", traceId: "" });
+		transport.entry?.({ logLevel: "info", metadata: {}, msTimestamp: 0, msg: "x", sampled: true, spanId: "", spanName: "", traceId: "" });
 		await transport.flush?.();
 	}
 
