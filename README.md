@@ -500,19 +500,23 @@ sent and retried at once, now wait 1000 ms. The warning goes to `report`, or to 
 | `otlpAdditionalHeaders` | `Record<string, string>` | none | Extra headers on every request, e.g. `{ Authorization: "Bearer …" }`, read afresh each send so a rotated token takes effect. The queue sets `Content-Type`, and `Authorization` when the endpoint carries `user:pass@`; a name here replaces it, matched case-insensitively. A name or value the runtime rejects drops that batch with one report line naming the header, or its position, counting from 1, where the name isn't a valid header name, since that may be a whole pasted header line. `queue.conf` and `log.conf` keep the headers as you gave them, so don't log either. From 3.0.0 neither hands back a credential header, so keep your own copy of a token you read there. |
 | `otlpHttpBaseURI` | `string` | required | OTLP/HTTP endpoint, e.g. `http://127.0.0.1:4318`. Logs go to `/v1/logs`, spans to `/v1/traces` under it; a base path is kept. `user:pass@` in it becomes an `Authorization: Basic` header, percent-decoded, and never rides in the request url — percent-encode any `/ ? #` in the password, and a literal `%` as `%25`. `queue.conf` and `log.conf` keep the URI as you gave it, so don't log either. From 3.0.0 neither hands back its `user:pass@`, so keep your own copy of one you read there. A malformed URI, or one that is not `http:`/`https:`, throws in the constructor. |
 | `otlpProtocol` | `"http/json" \| "http/protobuf"` | `"http/json"` | Wire format. Both use the same endpoint; use protobuf for collectors that reject JSON. |
-| `report` | `(msg, metadata) => void` | `console.error` | Sink for one line per failed attempt, dropped batch, drop round, partially rejected batch, storage failure or failed restore of the saved payloads, once per host, header and credential source for a credential header over plain `http:`, and once for a number option not above zero. The `Log`-built queue writes through the instance's `stderr` and formatter, that last line at `warn` and the rest at `error`. |
+| `report` | `(msg, metadata) => void` | `console.error` | Sink for one line per failed attempt, dropped batch, drop round, partially rejected batch, storage failure or failed restore of the saved payloads, once per host, header and credential source for a credential header over plain `http:`, and once for a number option not above zero. The `Log`-built queue writes through the instance's `stderr` and formatter, that last line at `warn` and the rest at `error`. From 3.0.0 the default is `console.warn`, since a failed export leaves the app working. |
 | `retryDelayMs` | `number` | `1000` | Delay before the first retry; doubles per consecutive failure, capped at 30 s. |
 | `storage` | `QueueStorage` | none | Persists the queue, see above. |
 
 A send has a 3 s timeout. Any 2xx is success; a JSON response whose `partialSuccess` has a rejected
 count is reported with the count and the collector's message, and the batch is not resent. A network
 error, timeout, 408, 429 or 5xx keeps the batch for retry; any other non-2xx drops it, a 401 or 403
-reported as `OTLP export unauthorized, batch dropped`. The collector may have stored a batch before
-the send timed out or it answered 5xx, so a retry can deliver the batch twice: OTLP accepts that over losing
-data. A span comes again with the same span id, which a trace store can deduplicate on, but a log
-record has no id, so a log store may show it twice. In a
-short-lived script, `await end()` before exit: it sends what is queued at once. A pending batch or
-retry never keeps a Node, Bun or Deno process alive, so a script that awaits neither `end()` nor
+reported as `OTLP export unauthorized, batch dropped`.
+
+A batch can reach the collector twice. After a network error, a timeout or a 5xx, the collector may
+have stored the batch already, and the retry sends it again. With `storage`, so does the next start
+after one that ended between the collector's 2xx and the queue saving that answer. OTLP prefers a
+duplicate to a lost batch. A span arrives again with the same span id, which a trace store can
+deduplicate on, but a log record has no id, so a log store may show it twice.
+
+In a short-lived script, `await end()` before exit: it sends what is queued at once. A pending batch
+or retry never keeps a Node, Bun or Deno process alive, so a script that awaits neither `end()` nor
 `flush()` exits without exporting what it queued, and one whose first attempt fails loses the batch
 at exit, `await end()` or not; give the queue a `storage` to carry it into the next run.
 
