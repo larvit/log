@@ -21,6 +21,10 @@ it lacks. Only `### Action needed` asks for a change in your code, now or before
   takes only this library's warnings, and expect export failure reports on `otlpTransport`'s
   `report`, `console.error` by default, where the `otlp*` options sent them to the `Log`'s `stderr`.
   README → Transports → Deprecated options lists each option.
+- **Read an OTLP credential from your own copy, not from `log.conf` or `queue.conf`, before 3.0.0
+  stops handing one back.** Today both hand back the endpoint's `user:pass@` and each
+  `otlpAdditionalHeaders` header as you passed them. In 3.0.0 neither reads back a credential, so
+  read it from where you set it, such as an environment variable. See README → Queue exports.
 - **Import `LogEntry`, and stop using `EntryFormatterConf`, which 3.0.0 removes.** Both name the same
   type, so switching now changes nothing at runtime and leaves nothing to do in 3.0.0.
 - **Match both values of `log.fetch`'s `error.type` until every sender runs 3.0.0.** 3.0.0 records

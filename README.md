@@ -474,6 +474,11 @@ to `otlpTransport` or to the `Queue`. Its lines go to that queue's `report`, `co
 you pass one. A `Log` using the deprecated `otlpHttpBaseURI` moves its `otlp*` options to
 `otlpTransport({ acceptPlainHttpCredentials: true, baseUrl })`.
 
+`queue.conf` hands back both credentials as you passed them, and so does `log.conf` on a `Log` given
+`otlpHttpBaseURI` or `otlpAdditionalHeaders`. 3.0.0 stops that: neither reads back the endpoint's
+`user:pass@` or a credential header. If your code reads a credential out of either, read it from
+your own copy instead, such as the environment variable you set it from.
+
 `batchDelayMs`, `maxBatchBytes`, `maxItems` and `retryDelayMs` must be above zero. One given as zero,
 negative or `NaN` warns once and takes its default, so `batchDelayMs: 0` and `retryDelayMs: 0`, which
 sent and retried at once, now wait 1000 ms. The warning goes to `report`, or to `stderr` for a queue a
