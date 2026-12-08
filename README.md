@@ -512,7 +512,9 @@ the next queue created with the same `storage` and `key`. `AsyncStorage` and `lo
 `storage` as they are; anything with `getItem`, `setItem` and `removeItem`, sync or async, does.
 Create one queue per `key` per process, two would overwrite each other. If `getItem` throws, the
 stored queue is left as it is and nothing is written to it until the next start. Without `storage`
-the queue is in memory only.
+the queue is in memory only. A payload loaded from `storage` or handed to `enqueue` that doesn't have
+the shape this library builds is dropped alone, with one `report` line, so the rest of its batch still
+sends.
 
 The options below are the queue's own names, which `new Queue(options)` takes;
 `otlpTransport` takes the same ones, with `baseUrl`, `headers` and `protocol` for the three `otlp*`
@@ -554,7 +556,7 @@ strict-mode code, such as a module. Build a new `Queue` to change one.
 | `otlpAdditionalHeaders` | `Record<string, string>` | none | Extra headers on every request, e.g. `{ Authorization: "Bearer …" }`, read afresh each send so a rotated token takes effect. The queue sets `Content-Type`, and `Authorization` when the endpoint carries `user:pass@`; a name here replaces it, matched case-insensitively. A name or value the runtime rejects drops that batch with one report line naming the header, or its position, counting from 1, where the name isn't a valid header name, since that may be a whole pasted header line. `queue.conf` and `log.conf` keep the headers as you gave them, so don't log either. From 3.0.0 neither hands back a credential header, so keep your own copy of a token you read there. |
 | `otlpHttpBaseURI` | `string` | required | OTLP/HTTP endpoint, e.g. `http://127.0.0.1:4318`. Logs go to `/v1/logs`, spans to `/v1/traces` under it; a base path is kept. `user:pass@` in it becomes an `Authorization: Basic` header, percent-decoded, and never rides in the request url — percent-encode any `/ ? #` in the password, and a literal `%` as `%25`. `queue.conf` and `log.conf` keep the URI as you gave it, so don't log either. From 3.0.0 neither hands back its `user:pass@`, so keep your own copy of one you read there. A malformed URI, or one that is not `http:`/`https:`, throws in the constructor. |
 | `otlpProtocol` | `"http/json" \| "http/protobuf"` | `"http/json"` | Wire format. Both use the same endpoint; use protobuf for collectors that reject JSON. |
-| `report` | `(msg, metadata) => void` | `console.error` | Sink for one line per failed attempt, dropped batch, drop round, partially rejected batch, storage failure, clock that throws, once per host, header and credential source for a credential header over plain `http:`, and once for a number option not above zero. The `Log`-built queue writes through the instance's `stderr` and formatter, that last line at `warn` and the rest at `error`. From 3.0.0 the default is `console.warn`, since a failed export leaves the app working. |
+| `report` | `(msg, metadata) => void` | `console.error` | Sink for one line per failed attempt, dropped batch, drop round, partially rejected batch, storage failure, malformed payload, clock that throws, once per host, header and credential source for a credential header over plain `http:`, and once for a number option not above zero. The `Log`-built queue writes through the instance's `stderr` and formatter, that last line at `warn` and the rest at `error`. From 3.0.0 the default is `console.warn`, since a failed export leaves the app working. |
 | `retryDelayMs` | `number` | `1000` | Delay before the first retry; doubles per consecutive failure, capped at 30 s. After a 429 or 503, the queue waits a longer `Retry-After` instead, up to the same 30 s; see below. |
 | `storage` | `QueueStorage` | none | Persists the queue, see above. |
 
