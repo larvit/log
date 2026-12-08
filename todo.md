@@ -18,7 +18,7 @@
 | 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 |  | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 |  |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64fd4bfbd51 | 2.7.0 |  |  | **Set a log record's `flags` to the W3C trace flags.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
@@ -265,6 +265,8 @@ Touches:
 ### 01a256c9-99f1-7242-b5d9-b64dea94bf2d. Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.
 
 Bundle size is the easy half; the per-operation figures need a stable enough harness to not flake.
+
+Built in PR #427, which waits for item 01a256c9-99f1-7242-b5d9-b64c0098646f: its `Footprint` job fails on the 14.26 KB gzipped `index.js` until that item brings the build within budget, and merging it first would put a red check on `main` and on every other pull request. Once that item merges, `chunk-pr merge` on PR #427 brings in `main` and finishes this item.
 
 The new footprint check's file name is not predictable; `release-tooling/footprint.mjs` stands in for it.
 Touches:
