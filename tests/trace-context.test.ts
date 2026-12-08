@@ -324,5 +324,15 @@ test("a traceSampleRatio outside 0 to 1 throws", t => {
 
 	t.throws(() => new Log({ parentLog: new Log(), traceSampleRatio: 2 }), "and on a child, whose parent decides");
 
+	let message = "";
+
+	try {
+		new Log({ traceSampleRatio: 2 });
+	} catch (err) {
+		message = (err as Error).message;
+	}
+
+	t.strictEqual(message, 'Invalid conf.traceSampleRatio: "2", which takes a number from 0 to 1', "the error names the option, the value and the range");
+
 	t.end();
 });
