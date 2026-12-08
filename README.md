@@ -211,7 +211,7 @@ async function myRequestHandler(req, res) {
 }
 ```
 
-A child inherits every option it does not set itself, `spanName` included; `traceparent` never, and
+A child inherits every option it does not set itself, `spanName` included; `traceparent` and `tracestate` never, and
 the OTLP options as [Options](#options) says. Setting `context` on a child replaces the
 parent's rather than merging, hence the spread above. The `service.name` context key becomes the
 OTLP resource's service name (default `"unnamed-service"`) rather than a per-entry attribute. The
@@ -235,9 +235,9 @@ instance is single-use: logging and `fetch()` on an ended instance throw, `end()
 `log.flush()` delivers what is queued without ending.
 
 `log.clone(options?)` makes an independent instance with the same settings. `context` merges per
-key; `parentLog`, `spanName` and `traceparent` are not copied, so a clone starts a new trace unless
+key; `parentLog`, `spanName`, `traceparent` and `tracestate` are not copied, so a clone starts a new trace unless
 you pass `parentLog` or `traceparent`; any other option you pass wins. Copy settings with `clone()`, never a spread
-of `log.conf`, which carries `parentLog` and `traceparent` and whose shape a minor may change
+of `log.conf`, which carries `parentLog`, `traceparent` and `tracestate` and whose shape a minor may change
 ([Audience](#audience)).
 
 ## Trace outgoing HTTP
@@ -259,14 +259,24 @@ still injects `traceparent`. Attributes, privacy defaults and edge cases:
 
 ## Join an incoming trace
 
-Pass the incoming `traceparent` header to nest under the caller's span. `log.traceparent()` returns
-the current context for a client that is not `fetch`:
+Pass the incoming `traceparent` header to nest under the caller's span, and `tracestate` beside it
+to hand on what the services upstream wrote there. `log.traceHeaders()` returns the headers that
+continue the trace, for a client that is not `fetch`:
 
 ```javascript
-const reqLog = appLog.clone({ spanName: "request", traceparent: req.headers.traceparent });
+const { traceparent, tracestate } = req.headers;
+const reqLog = appLog.clone({ spanName: "request", traceparent, tracestate });
 
-myClient.send({ headers: { traceparent: reqLog.traceparent() } });
+myClient.send({ headers: { ...myHeaders, ...reqLog.traceHeaders() } });
 ```
+
+`log.traceHeaders()` returns `{ traceparent }`, and `tracestate` too where the trace has one.
+`log.traceparent()` returns the one header value.
+
+`tracestate` is handed on unchanged, by the instance, its children and `log.fetch`; this library
+doesn't add a member of its own. It is read only beside a `traceparent` the instance joins, as W3C
+Trace Context asks. A member that breaks W3C's rules for a key or a value is left out. So is each
+member past the 32nd, and each that would take the header past 512 characters.
 
 `clone()` rather than `parentLog`: when `parentLog` is set, `traceparent` is ignored and the
 instance nests under the parent instead. Passing a well-formed `traceparent` beside `parentLog` is
@@ -349,7 +359,7 @@ that call is the only way a span finds its `Log`.
   `droppedEventsCount`, `droppedLinksCount` and `droppedAttributesCount`. An exception recorded on a
   span is an event, so set the span's status to keep its message. Every other attribute value is
   exported as a string, as every attribute this library sends is.
-- **An instrumentation package sends `traceparent` downstream only through a propagator,** as
+- **An instrumentation package sends `traceparent` and `tracestate` downstream only through a propagator,** as
   OpenTelemetry's HTTP client instrumentation does. Set one with `propagation.setGlobalPropagator()`,
   such as `W3CTraceContextPropagator` from `@opentelemetry/core`. `log.fetch` needs none.
 - **`@opentelemetry/api` 1.3.0 or later, below 2,** is an optional peer dependency. An app that
@@ -642,6 +652,7 @@ instead.
 | `stdout` | `(msg: string) => void` | `console.log` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ stdout })`. Sink for the other levels. If it throws, the line is lost, and the call that logged, such as `log.info`, doesn't throw. |
 | `traceparent` | `string` | none | Incoming W3C `traceparent` to nest under; an unsampled one (`00`) drops spans, not log entries. Ignored when malformed or when `parentLog` is set. A well-formed one beside `parentLog` is deprecated and warns, since from 3.0.0 the instance nests under the `traceparent` there; see [Join an incoming trace](#join-an-incoming-trace). |
 | `traceSampleRatio` | `number` | none | The share of new traces to sample, from `0` to `1`, and any other value throws; unset, every one. Inherited by children and clones; see [Join an incoming trace](#join-an-incoming-trace). |
+| `tracestate` | `string` | none | Incoming W3C `tracestate`, handed on unchanged to children, `log.traceHeaders()` and `log.fetch`. Read only where `traceparent` is joined; see [Join an incoming trace](#join-an-incoming-trace). |
 | `transports` | `Transport[]` | the console | Every destination entries and spans go to, see [Transports](#transports). Inherited by children and clones. |
 
 ## Output formats
@@ -676,8 +687,9 @@ keeps it native. Levels map to OTLP severity through the exported `LogLevels` ta
 `URL` and an `init`. On an instance not yet ended, given an `init`, the response, the
 rejection and the promise you see are exactly what the runtime produced. What it adds is outbound trace context and a span,
 and never a success the platform would have refused. The request differs from yours only by
-`traceparent`, which is not CORS-safelisted, so a cross-origin call is preflighted and needs the
-server to list it in `Access-Control-Allow-Headers`.
+`traceparent`, and by `tracestate` where the trace has one and you set neither header. Neither is
+CORS-safelisted, so a cross-origin call is preflighted and needs the server to list each one sent
+in `Access-Control-Allow-Headers`.
 
 Only a URL that resolves to `http:` or `https:` is traced — a relative one resolves against the
 page, so it is untraced where there is no page, as on a server, and where the page is not
@@ -821,7 +833,7 @@ budget takes the top of the range. `npm run measure-queue-save` measures both.
 | `formatTraceparent(traceId, spanId, sampled?)` | Builds a W3C `traceparent` header value. |
 | `generateTraceId()`, `generateSpanId()` | Random 32- and 16-hex-char ids. |
 | `Logger` | The six level methods, taking `MetadataInput`, and `enabled(level)`. Accept this in library code. |
-| `LogInt` | Six `LogShorthand` level methods plus `fetch`, `traceparent`, `end({ error }?)`, `conf`, `span`, and optional `enabled`, `flush`, `sampled`; 3.0.0 makes it `Logger` plus the rest, those three required. What `parentLog` takes. |
+| `LogInt` | Six `LogShorthand` level methods plus `fetch`, `traceparent`, `end({ error }?)`, `conf`, `span`, and optional `enabled`, `flush`, `sampled`, `traceHeaders`; 3.0.0 makes it `Logger` plus the rest, those four required. What `parentLog` takes. |
 | `LogOptions`, `LogConf`, `ResolvedLogConf` | What `new Log()` and `clone()` take; `LogInt.conf`; `log.conf`, defaults applied. |
 | `LogLevel`, `LogShorthand` | Level name union; the signature of one `LogInt` level method. |
 | `Metadata`, `MetadataValue` | `Record<string, string \| number \| boolean>` and its value type: what a formatter and `log.context` see. |

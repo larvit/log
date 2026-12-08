@@ -244,6 +244,7 @@ export function testFetchTrace(over: Partial<FetchTrace> = {}, responder?: Respo
 		randomBytes,
 		sampled,
 		span,
+		tracestate: "",
 		transports: [{ span: ended => { otlpQueue.enqueue(buildSpanPayload(ended)); } }],
 		warn: msg => { warnings.push(msg); },
 		...over,

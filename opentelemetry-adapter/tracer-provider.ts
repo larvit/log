@@ -1,4 +1,4 @@
-import { type Context, context, INVALID_SPAN_CONTEXT, type Span, type SpanOptions, trace, type Tracer, type TracerProvider } from "@opentelemetry/api";
+import { type Context, context, createTraceState, INVALID_SPAN_CONTEXT, type Span, type SpanOptions, trace, type Tracer, type TracerProvider } from "@opentelemetry/api";
 import type { Log } from "../log/log.ts";
 import type { Metadata } from "../primitives/metadata.ts";
 import { RecordedSpan } from "./recorded-span.ts";
@@ -16,7 +16,13 @@ const LOG_KEY = Symbol("@larvit/log: the Log spans are exported through");
  */
 export function runWithLog<T>(log: Log, callback: () => T): T {
 	const { spanId, traceId } = log.span;
-	const bound = trace.setSpanContext(context.active().setValue(LOG_KEY, log), { spanId, traceFlags: log.sampled ? 1 : 0, traceId });
+	const { tracestate } = log.traceHeaders();
+	const bound = trace.setSpanContext(context.active().setValue(LOG_KEY, log), {
+		spanId,
+		traceFlags: log.sampled ? 1 : 0,
+		traceId,
+		...tracestate ? { traceState: createTraceState(tracestate) } : {},
+	});
 
 	return context.with(bound, () => {
 		// OpenTelemetry's stand-in for a missing context manager runs the callback and keeps no context.

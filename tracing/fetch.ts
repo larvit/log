@@ -13,6 +13,8 @@ export type FetchTrace = SpanHost & {
 	context: Metadata,
 	// The platform's fetch, which every request goes through, traced or not.
 	fetch: (input: Request | URL | string, init?: RequestInit) => Promise<Response>,
+	// The trace's W3C `tracestate`, "" where it has none.
+	tracestate: string,
 	warn: (msg: string) => void,
 };
 
@@ -67,15 +69,20 @@ export function fetchFailure(err: unknown, url: URL): SpanFailure {
 	return { error: err, errorType: fetchErrorType(err), url };
 }
 
-// What goes to the platform's fetch, carrying `traceparent` unless the caller set one.
+// What goes to the platform's fetch, carrying `traceparent` unless the caller set one, and beside
+// it the trace's `tracestate`, unless the caller set one of those.
 // A spread drops a Request's method, body, signal and other settings, which are prototype getters.
 // So the platform builds the request from it, as fetch(url, init) would, and traceparent goes on that.
-function outgoing(url: URL, init: RequestInit | undefined, traceparent: string): { headers: Headers, request?: Request } {
+function outgoing(url: URL, init: RequestInit | undefined, traceparent: string, tracestate: string): { headers: Headers, request?: Request } {
 	const request = typeof Request === "function" && init instanceof Request ? new Request(url, init) : undefined;
 	const headers = request?.headers ?? new Headers(init?.headers);
 
 	if (!headers.has("traceparent")) {
 		headers.set("traceparent", traceparent);
+
+		if (tracestate && !headers.has("tracestate")) {
+			headers.set("tracestate", tracestate);
+		}
 	}
 
 	return { headers, request };
@@ -100,7 +107,7 @@ async function sendTraced(trace: FetchTrace, url: URL, init: RequestInit | undef
 
 		known = { ...known, attributes: { ...known.attributes, "http.request.method": method }, name: method || UNKNOWN_METHOD_SPAN_NAME };
 
-		const { headers, request } = outgoing(url, init, formatTraceparent(started.traceId, started.spanId, trace.sampled));
+		const { headers, request } = outgoing(url, init, formatTraceparent(started.traceId, started.spanId, trace.sampled), trace.tracestate);
 
 		known = { ...known, attributes: { ...known.attributes, ...capturedHeaders(trace, "captureRequestHeaders", headers) } };
 

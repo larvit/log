@@ -68,6 +68,9 @@ export type LogConf = {
 	// The share of new traces to sample, from 0 to 1. Unset, every one.
 	traceSampleRatio?: number;
 
+	// Incoming W3C `tracestate`, handed on unchanged where `traceparent` is joined.
+	tracestate?: string;
+
 	// Every destination entries and spans go to. Unset, the default list: the console, and OTLP where an otlp* option is set.
 	transports?: readonly Transport[];
 };
@@ -80,7 +83,7 @@ export type Logger = { [level in LogLevel]: (msg: string, metadata?: MetadataInp
 	enabled: (logLevel: LogLevel) => boolean;
 };
 
-// An older LogInt, which lacks enabled, flush or sampled, stays assignable until 3.0.0.
+// An older LogInt, which lacks enabled, flush, sampled or traceHeaders, stays assignable until 3.0.0.
 export type LogInt = { [level in LogLevel]: LogShorthand } & {
 	conf: LogConf;
 	enabled?: Logger["enabled"];
@@ -89,6 +92,7 @@ export type LogInt = { [level in LogLevel]: LogShorthand } & {
 	flush?: () => Promise<void>;
 	sampled?: boolean;
 	span: OtlpSpan;
+	traceHeaders?: () => { traceparent: string, tracestate?: string };
 	traceparent: () => string;
 };
 

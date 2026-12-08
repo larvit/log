@@ -38,10 +38,13 @@ export class RecordedSpan implements Span {
 	private ended = false;
 	private readonly log: Log;
 	private readonly span: OtlpSpan;
+	// The parent's, so a propagator hands on the trace's `tracestate` from this span too.
+	private readonly traceState: SpanContext["traceState"];
 
 	constructor(log: Log, scope: Metadata, name: string, options: SpanOptions, parent: SpanContext | undefined) {
 		this.log = log;
 		this.attributes = { ...scope };
+		this.traceState = parent?.traceState;
 		this.span = newSpan({
 			kind: OTLP_KINDS[options.kind ?? 0] ?? 1,
 			name,
@@ -129,7 +132,7 @@ export class RecordedSpan implements Span {
 	}
 
 	spanContext(): SpanContext {
-		return { spanId: this.span.spanId, traceFlags: 1, traceId: this.span.traceId };
+		return { spanId: this.span.spanId, traceFlags: 1, traceId: this.span.traceId, ...this.traceState ? { traceState: this.traceState } : {} };
 	}
 
 	updateName(name: string): this {

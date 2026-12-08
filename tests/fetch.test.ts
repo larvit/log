@@ -539,6 +539,26 @@ test("log.fetch marks error spans for 4xx and for network failures, propagating 
 	t.end();
 });
 
+test("log.fetch sends the Log's tracestate beside the traceparent it sets", async t => {
+	const { calls, fetch } = fetchRecorder();
+	const incoming = formatTraceparent(generateTraceId(), generateSpanId());
+	const joined = new Log({ fetch, stderr: () => {}, stdout: () => {}, traceparent: incoming, tracestate: "congo=t61rcWkgMzE" });
+	const header = (path: string, name: string) => callHeader(calls.find(call => call.path === path)!, name);
+
+	await joined.fetch("https://api.test/joined");
+	await new Log({ parentLog: joined }).fetch("https://api.test/child");
+	await joined.fetch("https://api.test/own-state", { headers: { tracestate: "rojo=1" } });
+	await joined.fetch("https://api.test/own-parent", { headers: { traceparent: incoming } });
+	await new Log({ fetch, stderr: () => {}, stdout: () => {} }).fetch("https://api.test/fresh");
+
+	t.strictEqual(header("/joined", "tracestate"), "congo=t61rcWkgMzE", "the Log's tracestate is sent");
+	t.strictEqual(header("/child", "tracestate"), "congo=t61rcWkgMzE", "a child sends its parent's");
+	t.strictEqual(header("/own-state", "tracestate"), "rojo=1", "the caller's tracestate is not overwritten");
+	t.strictEqual(header("/own-parent", "tracestate"), null, "beside the caller's own traceparent none is sent");
+	t.strictEqual(header("/fresh", "tracestate"), null, "a Log without one sends no header");
+	t.end();
+});
+
 test("log.fetch keeps a caller-supplied traceparent", async t => {
 	const { calls, logFetch } = testFetchTrace();
 	const supplied = formatTraceparent(generateTraceId(), generateSpanId());
