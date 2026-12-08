@@ -4,10 +4,10 @@
 // a Samsung Galaxy J2, from a high-end desktop:
 // https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md
 // Runs inside the Playwright image; `npm run measure-queue-save` starts it there.
+import { cpus } from "node:os";
+import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { cpus } from "node:os";
 
 import { chromium } from "playwright";
 
@@ -72,12 +72,12 @@ const full = await page.evaluate(async () => {
 const cdp = await page.context().newCDPSession(page);
 
 console.log(`CPU: ${cpus()[0].model}`);
-console.log(`Full queue: ${full.items} items, ${(full.chars / 2 ** 20).toFixed(2)} Mi characters`);
+console.log(`Full queue: ${full.items} items, ${(full.chars / (2 ** 20)).toFixed(2)} Mi characters`);
 
 for (const rate of RATES) {
 	await cdp.send("Emulation.setCPUThrottlingRate", { rate });
 
-	const ms = await page.evaluate(saves => {
+	const sorted = await page.evaluate(saves => {
 		const durations = [];
 
 		for (let i = 0; i < saves; i++) {
@@ -88,10 +88,10 @@ for (const rate of RATES) {
 			durations.push(performance.now() - start);
 		}
 
-		return durations.sort((a, b) => a - b);
+		return durations.sort((left, right) => left - right);
 	}, SAVES_PER_RATE);
 
-	console.log(`${rate}x slowdown: median ${ms[ms.length >> 1].toFixed(1)} ms, max ${ms[ms.length - 1].toFixed(1)} ms over ${SAVES_PER_RATE} saves`);
+	console.log(`${rate}x slowdown: median ${sorted[sorted.length >> 1].toFixed(1)} ms, max ${sorted[sorted.length - 1].toFixed(1)} ms over ${SAVES_PER_RATE} saves`);
 }
 
 await browser.close();
