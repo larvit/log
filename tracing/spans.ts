@@ -52,7 +52,7 @@ function sampledAtRatio(traceId: string, ratio: number | undefined): boolean {
 }
 
 // The ratio is read for every Log, though it decides only a new trace, so an invalid one throws
-// wherever it is set. The check sits here, beside the one rule that reads the value.
+// wherever it is set. The check sits in sampledAtRatio, beside the one rule that reads the value.
 export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan } {
 	const incoming = !conf.parentLog && conf.traceparent ? parseTraceparent(conf.traceparent) : null;
 	// Read once: Stryker's instrumenting of a longer chain, `parentLog?.span.traceId`, throws without a parent.
