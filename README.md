@@ -739,6 +739,13 @@ Budgets for [Goals #5](#goals), measured on this repo's container image: ≤13 K
 `index.js`, ≤50 ns for a call below `logLevel`, ≤2 µs for a console call, ≤10 µs with OTLP
 configured, ≤1 KB per instance, ≤1.5 KB per queued record, ≤1.5 MiB for a full 1000-item queue.
 
+A save to `localStorage` blocks the main thread. Saving a full queue, 1 MiB of JSON, takes ≤200 ms,
+the median of 21 saves, in Chromium on an AMD Ryzen 9 5950X slowed 20x. That emulates a low-end
+phone: [Lighthouse's throttling guide](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md)
+slows a high-end desktop 5x to 20x, taking more for one that scores high in the bracket's 1500–2000
+on its benchmark index. This one scores 2,100 to 2,900 across runs, above the bracket, so the
+budget takes the top of the range. `npm run measure-queue-save` measures both.
+
 ## Exports
 
 | Export | |
@@ -775,13 +782,14 @@ Instance fields: `log.conf`, `log.context`, `log.span`, `log.sampled`, `log.ende
 ## Development
 
 Everything runs in Docker with dependencies installed in the container, so no local `npm install`.
-The exceptions: `npm test` needs Node 18+ on the host, and `npm run lint` needs Node 20+ and
-`npm ci` there.
+The exceptions: `npm test` and `npm run measure-queue-save` need Node 18+ on the host, and
+`npm run lint` needs Node 20+ and `npm ci` there.
 
 | Command | |
 |---|---|
 | `npm test` | Everything CI runs, in its one job. It installs once, in an image on Node 26, and there runs eslint, builds, and runs the Node suite. It then runs that build's suite on Node 18 to 24 and in Chromium, Firefox and WebKit, less the OpenTelemetry adapter's tests in a browser, and exports from that build to a real OpenTelemetry Collector, JSON and protobuf. For the collector, `OTLP_DEBUG=1` prints what it received. `OTLP_CONTAINER`, `OTLP_IMAGE` and `OTLP_PORT` set its container name, its image and the host port; left unset, each run takes a container name and a free port of its own. |
 | `npm run test-mutation` | Stryker mutation tests of the library, against the Node suite. `npm run test-mutation -- --mutate credentials/path.ts:30-50` mutates only those lines. |
+| `npm run measure-queue-save` | The median and slowest of 21 saves of a full queue to `localStorage` in Chromium, at full speed and slowed 20x, the speed [Footprint](#footprint) budgets, and the host's Lighthouse benchmark index. |
 | `npm run lint` | eslint alone, on the host. |
 | `npm run lint-fix` | eslint, fixing what it can, such as import order. |
 
