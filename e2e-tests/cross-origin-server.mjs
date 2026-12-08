@@ -7,6 +7,8 @@ const ALLOWED_HEADERS = { "/echo": "traceparent", "/v1/logs": "content-type", "/
 
 export async function startCrossOriginServer() {
 	let received = [];
+	// What /hold left unanswered, until a GET /release answers it.
+	let held = [];
 
 	const server = createServer(async (req, res) => {
 		const path = (req.url ?? "/").split("?")[0];
@@ -34,6 +36,25 @@ export async function startCrossOriginServer() {
 			return;
 		}
 
+		if (req.method === "GET" && path === "/release") {
+			for (const heldRes of held) {
+				heldRes.writeHead(200);
+				heldRes.end();
+			}
+
+			held = [];
+			res.writeHead(204);
+			res.end();
+
+			return;
+		}
+
+		if (path === "/hold") {
+			held.push(res);
+
+			return;
+		}
+
 		received.push({
 			body: req.headers["content-type"] === "application/json" ? body.toString("utf8") : undefined,
 			bytes: body.length,
@@ -42,15 +63,6 @@ export async function startCrossOriginServer() {
 			path,
 			traceparent: req.headers.traceparent,
 		});
-
-		if (path === "/hold") {
-			setTimeout(() => {
-				res.writeHead(200);
-				res.end();
-			}, 1000);
-
-			return;
-		}
 
 		if (path === "/v1/logs" || path === "/v1/traces") {
 			res.writeHead(200, { "content-type": "application/json" });
