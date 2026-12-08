@@ -31,7 +31,7 @@ it lacks. Only `### Action needed` asks for a change in your code, now or before
   `enqueue` receives, gains a third payload holding `resourceMetrics`. A queue that forwards
   payloads can pass it on unchanged; one that branches on the payload needs a `default` branch. See
   README → Queue exports.
-- **Choose your text colour before 3.0.0 turns it off.** A `Log` warns once per `stderr` sink when it writes text with `colors` unset, its own or that of a `consoleTransport` in its `transports`, where neither `NO_COLOR` nor `FORCE_COLOR` is set and stdout is no TTY or there is none, as in a browser. To decide now, pass `consoleTransport({ colors })` in `transports`, or set `NO_COLOR` or `FORCE_COLOR`.
+- **Choose your text colour before 3.0.0 turns it off.** A `Log` warns once per `stderr` sink where it, or a `consoleTransport` in its `transports`, leaves `colors` unset with a format other than `"json"`. It warns only where neither `NO_COLOR` nor `FORCE_COLOR` is set and stdout is no TTY or there is none, as in a browser. To decide now, pass `consoleTransport({ colors })` in `transports`, or set `NO_COLOR` or `FORCE_COLOR`.
 
 ### Everything else
 

@@ -367,7 +367,7 @@ a list, and a child that passes a list of its own takes none of it.
 
 | Option | Type | Default | |
 |---|---|---|---|
-| `colors` | `boolean` | `true` | ANSI colour codes in text output. Unset in code, the env decides: `NO_COLOR` (non-empty) turns it off; otherwise `FORCE_COLOR` turns it on, except `0` or `false` which turn it off. Where none of these decides, colour is on until 3.0.0 turns it on only for a TTY. So where the process's stdout is no TTY or there is none, as in a browser, a `Log` whose `transports` hold a `consoleTransport` with `colors` unset and a `format` other than `"json"` warns on its `stderr` that 3.0.0 turns this colour off, once per sink. To decide now, pass `colors`, or set `NO_COLOR` or `FORCE_COLOR`. |
+| `colors` | `boolean` | `true` | ANSI colour codes in text output. Unset in code, the env decides: `NO_COLOR` (non-empty) turns it off; otherwise `FORCE_COLOR` turns it on, except `0` or `false` which turn it off. Where none of these decides, colour is on until 3.0.0 turns it on only for a TTY. So where the process's stdout is no TTY or there is none, as in a browser, a `Log` whose `transports` hold a `consoleTransport` with `colors` unset and a `format` other than `"json"` warns on the `Log`'s `stderr` that 3.0.0 turns this colour off, once per sink. To decide now, pass `colors`, or set `NO_COLOR` or `FORCE_COLOR`. |
 | `format` | `"json" \| "text" \| EntryFormatter` | `"text"` | See [Output formats](#output-formats). |
 | `printTraceInfo` | `boolean` | `false` | Append `spanId`, `traceId` and `spanName` to each line: those of the span the entry is exported under, which for a child is its parent's. |
 | `stderr` | `(msg: string) => void` | `console.error` | Sink for `error` and `warn`. |
