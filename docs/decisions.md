@@ -10,7 +10,7 @@ README → Goals #8 and #4.
 ## No level-string shorthand from 3.0.0
 
 2026-09-16, the maintainer: no level-string shorthand; `{ logLevel }` is the one spelling from
-3.0.0 (`todo.md` item 61). Serves README → Goals #1.
+3.0.0 (`todo.md` item 01a256c9-99f1-7242-b5d9-b665ae7043ca). Serves README → Goals #1.
 
 ## The OTLP endpoint belongs to the OTLP transport
 
@@ -39,7 +39,7 @@ benched:
 - A replaced option beside a list throws, whether the list is the `Log`'s own or inherited.
 - The library's own warnings stay on `stderr`, since no transport can be trusted to carry them.
 - `otlpTransport` names its endpoint options `baseUrl`, `headers` and `protocol`. The README so
-  holds two sets of names, against README → Goals #2, until `todo.md` item 97 removes the old set in
+  holds two sets of names, against README → Goals #2, until `todo.md` item 01a256c9-99f1-7242-b5d9-b67a67d15e53 removes the old set in
   3.0.0. The maintainer approved that cost.
 
 The implementing agent, same day, on what that leaves open:
@@ -60,7 +60,7 @@ The implementing agent, same day, on what that leaves open:
   that rejects, rejects `log.flush()` and `log.end()` once every transport has flushed, as a failed
   `Queue` flush does in 2.x.
 - `otlpTransport` rewrites the option names in what its `Queue` throws and reports to `baseUrl` and
-  `headers`, the names its caller wrote. The rewrite goes when item 97 leaves one set of names.
+  `headers`, the names its caller wrote. The rewrite goes when item 01a256c9-99f1-7242-b5d9-b67a67d15e53 leaves one set of names.
 - The `Transport` types sit in `tracing/`, the lowest folder that hands a record over, and both
   shipped transports in `log/`, so every import follows AGENTS → "Working here".
 
@@ -72,7 +72,7 @@ options and what they keep alive, the formatter alias and the default queue.
 2026-09-17, the maintainer: `colors` precedence is code, then `NO_COLOR`, then `FORCE_COLOR`, then
 the default. The default stays on through 2.x: a terminal is a new user's first sight of the
 library, and a minor never changes output for a consumer whose env says nothing. Following the TTY
-is a 3.0.0 change (`todo.md` item 65); Rails' always-on `colorize_logging` is the precedent for what
+is a 3.0.0 change (`todo.md` item 01a256c9-99f1-7242-b5d9-b673ad4b3da1); Rails' always-on `colorize_logging` is the precedent for what
 unconditional colour costs log pipelines. Serves README → Goals #1 and #8. Valid while text is the
 default format.
 
@@ -131,7 +131,7 @@ breaks the once-only rule. Every such line opens with `@larvit/log: `, part of t
 app developer can tell which dependency emitted one about code they may not own. A `Queue`'s failure
 lines through `report` carry no prefix, since they report that developer's own setup; its
 plain-`http:` `Authorization` warning is a warning, and keeps it. Serves README → Goals #1. Writing
-to `stderr` works against `~/.claude/principles/logging.md` → Infrastructure until `todo.md` item 50 settles
+to `stderr` works against `~/.claude/principles/logging.md` → Infrastructure until `todo.md` item 01a256c9-99f1-7242-b5d9-b65cf9bc06cc settles
 where this library's own lines go. Valid while this library writes its own warnings to a `stderr`
 sink.
 
@@ -242,7 +242,7 @@ while rejecting the documented one would break a minor. The alias stays because 
 `conf.entryFormatter` on every instance, whichever spelling set the formatter; it is one
 module-level descriptor, because a closure pair per `Log` measured 1347 bytes against README →
 Footprint's 1 KB, on `node:22-bookworm-slim` over 50 000 retained instances. Serves README → Goals
-#1 for the one name, README → Goals #8 for the alias. Valid until `todo.md` item 62 removes
+#1 for the one name, README → Goals #8 for the alias. Valid until `todo.md` item 01a256c9-99f1-7242-b5d9-b67bedb1366e removes
 `entryFormatter` in 3.0.0.
 
 2026-09-28, the maintainer, superseding the alias above on `log.conf`: `conf.format` keeps v2.3.0's
@@ -266,7 +266,7 @@ library handed a consumer's `Log`, so the warning would reach an app developer w
 that library's code. Each of this library's own reads would also need a way to skip the warning,
 which adds to the formatter code, already the hardest part to hold in one's head (code
 health). The `@deprecated` tag now points reads at `resolveFormatter(log.conf)`. The tag and the
-CHANGELOG announce the break, and so will `MIGRATION.md` once `todo.md` item 78 writes it, as README
+CHANGELOG announce the break, and so will `MIGRATION.md` once `todo.md` item 01a256c9-99f1-7242-b5d9-b66aa610728f writes it, as README
 → Goals #8 asks.
 
 ## `ResolvedLogConf` keeps `entryFormatter` required
@@ -274,7 +274,7 @@ CHANGELOG announce the break, and so will `MIGRATION.md` once `todo.md` item 78 
 2026-09-21, the implementing agent: `ResolvedLogConf` keeps `entryFormatter` in its required half
 while the property is non-enumerable, so a spread's type promises a formatter the spread does not
 carry. Accepted rather than fixed: v2.3.0 shipped the member required and a minor may not narrow it,
-per the required-half entry above, and no type can say "non-enumerable". `todo.md` item 62
+per the required-half entry above, and no type can say "non-enumerable". `todo.md` item 01a256c9-99f1-7242-b5d9-b67bedb1366e
 closes it. Serves README → Goals #8. Valid until 3.0.0 removes `entryFormatter`.
 
 ## A query key is redacted by Datadog's suffix rule
@@ -318,7 +318,7 @@ default and warns.
 2026-09-27, the implementing agent: the default `Queue` a `Log` builds from the `otlp*` shorthand
 lives in `conf.otlpQueue`, beside the shorthand it was built from. A `parentLog` is any `LogInt`,
 whose `conf` holds every setting a child reads from it, so only there does the queue share through a
-wrapper; and 3.0.0's plan (`todo.md` item 97) moves every OTLP setting into the OTLP transport, so
+wrapper; and 3.0.0's plan (`todo.md` item 01a256c9-99f1-7242-b5d9-b67a67d15e53) moves every OTLP setting into the OTLP transport, so
 moving the queue off `conf` before then would move it twice. Only a queue this library built may sit beside the
 shorthand, and only beside exactly the endpoint its own conf holds; a queue the consumer built is
 rejected beside any shorthand, even an identical one. It leaves `JSON.stringify(log.conf)` circular.
@@ -332,7 +332,7 @@ default text when the parent has a function formatter, because v2.3.0 copies
 `Object.keys(parentLog.conf)` and `conf.entryFormatter` is non-enumerable from 2.4.0. Accepted:
 README → Audience lets enumerability change in a minor, and making the alias enumerable again
 hands it back to a spread of `log.conf` as an option the caller never wrote. Serves README → Goals
-#8, and works against #4 until `todo.md` item 62 removes `entryFormatter`.
+#8, and works against #4 until `todo.md` item 01a256c9-99f1-7242-b5d9-b67bedb1366e removes `entryFormatter`.
 
 ## The comprehension baseline
 
@@ -362,7 +362,7 @@ the origin's session tokens. That is data the app never handed this library as c
 credential in `conf` is one the app wrote there itself. Credentials in that `conf` stringify as
 written, as `log.conf`'s own `otlp*` keys beside a queue built from them already do: README →
 Credentials in a captured value stops at what this library emits, and redacting in a `toJSON` would
-be a second spelling of `todo.md` item 75, which keeps credentials off `conf` from 3.0.0. Serves
+be a second spelling of `todo.md` item 01a256c9-99f1-7242-b5d9-b67da23b655c, which keeps credentials off `conf` from 3.0.0. Serves
 README → Goals #7. Valid until 3.0.0 keeps credentials off `log.conf` and `queue.conf`.
 
 ## Every credential header over plain `http:` warns once, and `acceptPlainHttpCredentials` silences it
@@ -392,7 +392,7 @@ in-cluster `http:` collector, a deliberate and common setup. 2026-09-30, the mai
 given `acceptPlainHttpCredentials: true` (the name above) does not warn, the opt-out for a network
 the consumer trusts; it sits on the queue alone, which owns the endpoint. Serves README → Goals #7,
 "Credentials never leave", on the wire, without spending #8. Its `stderr` route stands until
-`todo.md` item 50 settles where this library's own lines go. No expiry otherwise: the setups it
+`todo.md` item 01a256c9-99f1-7242-b5d9-b65cf9bc06cc settles where this library's own lines go. No expiry otherwise: the setups it
 serves are not all known.
 
 ## `resolveFormatter` is exported
@@ -408,7 +408,7 @@ under #8.
 Authorization }` both stay: a vendor hands the endpoint over as one `https://id:token@host` string,
 the only shape one env var carries, and a bearer token has no userinfo spelling. The two can
 disagree, so setting both warns once per `report` sink, or per `stderr` for a queue a `Log` built,
-in 2.x, and throws when the queue is built from 3.0.0 (`todo.md` item 76): v2.4.0 documents the
+in 2.x, and throws when the queue is built from 3.0.0 (`todo.md` item 01a256c9-99f1-7242-b5d9-b6689f6bc9e7): v2.4.0 documents the
 header winning, so rejecting the combination sooner would spend README → Goals #8. A header added
 later is not rechecked. Serves README → Goals #1.
 
@@ -426,7 +426,7 @@ aggregates them. It keeps the running totals, a stable `startTimeUnixNano` and b
 that match across a series. A caller left to aggregate needs a second library, which README → Goals
 #1 counts against. An earlier choice, that the caller hands over points it aggregated itself to keep
 the API and the bundle small (Goals #1 and #5), is dropped. Which instruments ship, and how they are
-collected without holding a process open (Goals #9), is `todo.md` item 56's. Valid until item 56
+collected without holding a process open (Goals #9), is `todo.md` item 01a256c9-99f1-7242-b5d9-b67ceb99c89c's. Valid until item 01a256c9-99f1-7242-b5d9-b67ceb99c89c
 ships; then the README documents it.
 
 ## `ProtoWriter.string` uses `TextEncoder` with no fallback
@@ -497,7 +497,7 @@ carries.
 `cloneSettings`, a clone's settings already inherited, to 2.7.0's `cloneOf`, the `Log` it clones.
 `log/conf.ts` → `resolveConf` can then read the caller's options before it inherits anything, so
 one function makes the whole conf. Serves code health; bounded by README → Goals #8. Valid until
-3.0.0, where `todo.md` item 142 takes both off the published constructors.
+3.0.0, where `todo.md` item 01a256c9-99f1-7242-b5d9-b664ab31e07b takes both off the published constructors.
 
 ## The package publishes one bundled file per entry point, built from a module per part
 
