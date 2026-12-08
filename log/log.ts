@@ -63,7 +63,7 @@ export class Log implements LogInt {
 			try {
 				warnOnceToStderr(conf, this.context, msg);
 			} catch {
-				// A stderr that throws must not stop a Log from being made over a warning.
+				// A formatter that throws must not stop a Log from being made over a warning.
 			}
 		}
 
@@ -169,13 +169,22 @@ export class Log implements LogInt {
 
 		if (!this.enabled(logLevel)) return;
 
+		let msTimestamp: number;
+
+		try {
+			msTimestamp = this.conf.clock.now();
+		} catch {
+			return; // docs/decisions.md: a clock or console sink that throws costs one record, never the call that logged.
+		}
+
 		// An entry belongs to the parent's span where there is one.
 		const span = this.conf.parentLog?.span.spanId ? this.conf.parentLog.span : this.span;
 		const entry = {
 			logLevel,
 			metadata: Object.assign(withoutUndefined(metadata), this.context),
-			msTimestamp: this.conf.clock.now(),
+			msTimestamp,
 			msg,
+			sampled: this.sampled,
 			spanId: span.spanId,
 			spanName: span.name,
 			traceId: span.traceId,

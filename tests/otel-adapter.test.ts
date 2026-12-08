@@ -1,7 +1,8 @@
 import { type Context, context, type ContextManager, ROOT_CONTEXT, SpanKind, SpanStatusCode, type TimeInput, trace } from "@opentelemetry/api";
-import { fakeClock, nanos, thrown, withGlobals } from "./test-doubles.js";
-import { Log, type LogOptions, type OtlpPayload, type TransportSpan } from "../index.js";
+import { fakeClock, fetchRecorder, nanos, thrown, withGlobals } from "./test-doubles.js";
+import { Log, type LogOptions, type OtlpPayload, otlpTransport, type TransportSpan } from "../index.js";
 import { logTracerProvider, runWithLog } from "../otel.js";
+import { pbDecodeSpans } from "./protobuf-decode.js";
 import test from "./tap.js";
 
 // The contract of OpenTelemetry's context manager with no async hooks: `with` keeps the context it
@@ -270,22 +271,26 @@ test("a number below the process's start is read as performance.now()", t => {
 test("a number equal to the process's start is an epoch", t => {
 	const { log, spans } = requestLog();
 	const epochMs = Math.ceil(performance.timeOrigin);
+	const original = performance;
 
 	withGlobals({ performance: { timeOrigin: epochMs } }, () => {
 		runWithLog(log, () => pgTracer.startSpan("at the start", { startTime: epochMs }).end(epochMs));
 	});
 
 	t.strictEqual(spans[0]?.span.startTimeUnixNano, `${epochMs}000000`);
+	t.strictEqual(performance, original, "the test puts the real performance back");
 });
 
 test("on a runtime with no performance global, every number is an epoch", t => {
 	const { log, spans } = requestLog();
+	const original = performance;
 
 	withGlobals({ performance: undefined }, () => {
 		runWithLog(log, () => pgTracer.startSpan("early", { startTime: 1500 }).end(1501));
 	});
 
 	t.deepEqual([spans[0]?.span.startTimeUnixNano, spans[0]?.span.endTimeUnixNano], ["1500000000", "1501000000"]);
+	t.strictEqual(performance, original, "the test puts the real performance back");
 });
 
 test("a time that is no time reads as now", t => {
@@ -310,21 +315,24 @@ test("a kind OpenTelemetry does not define is exported as internal", t => {
 	t.strictEqual(spans[0]?.span.kind, 1);
 });
 
+// Records a span whose export leaves out and counts 2 attributes, 3 events and 4 links.
+function recordSpanWithLeftOuts(): void {
+	const link = { context: { spanId: "b7ad6b7169203331", traceFlags: 1, traceId: "0af7651916cd43dd8448eb211c80319c" } };
+	const span = pgTracer.startSpan("batch", { attributes: { "db.ids": [1, 2], kept: "yes" }, links: [link] });
+
+	span.addEvent("retry").addEvent("retry", { attempt: 2 });
+	span.recordException(new Error("boom"));
+	span.addLink(link).addLinks([link, link]);
+	span.setAttributes({ alsoKept: 1, list: ["a"], missing: undefined });
+	// OpenTelemetry's API ignores a null, which its types leave out.
+	span.setAttribute("absent", null as unknown as string);
+	span.end();
+}
+
 test("events, links and attribute values OTLP's stringValue cannot hold are left out and counted", t => {
 	const { log, spans } = requestLog();
-	const link = { context: { spanId: "b7ad6b7169203331", traceFlags: 1, traceId: "0af7651916cd43dd8448eb211c80319c" } };
 
-	runWithLog(log, () => {
-		const span = pgTracer.startSpan("batch", { attributes: { "db.ids": [1, 2], kept: "yes" }, links: [link] });
-
-		span.addEvent("retry").addEvent("retry", { attempt: 2 });
-		span.recordException(new Error("boom"));
-		span.addLink(link).addLinks([link, link]);
-		span.setAttributes({ alsoKept: 1, list: ["a"], missing: undefined });
-		// OpenTelemetry's API ignores a null, which its types leave out.
-		span.setAttribute("absent", null as unknown as string);
-		span.end();
-	});
+	runWithLog(log, recordSpanWithLeftOuts);
 
 	t.deepEqual(spans[0]?.attributes, { alsoKept: 1, kept: "yes", "otel.scope.name": "@opentelemetry/instrumentation-pg", "otel.scope.version": "0.61.0", "service.name": "shop" });
 	t.strictEqual(spans[0]?.span.droppedAttributesCount, 2);
@@ -332,6 +340,26 @@ test("events, links and attribute values OTLP's stringValue cannot hold are left
 	t.strictEqual(spans[0]?.span.droppedLinksCount, 4);
 	t.deepEqual(spans[0]?.span.events, []);
 	t.deepEqual(spans[0]?.span.links, []);
+});
+
+test("a span's dropped counts reach the collector the same over http/json and http/protobuf", async t => {
+	const exported = [];
+
+	for (const protocol of ["http/json", "http/protobuf"] as const) {
+		const { calls, fetch } = fetchRecorder();
+		const clock = fakeClock();
+		const transport = otlpTransport({ baseUrl: "http://127.0.0.1:4318", clock, fetch, protocol });
+
+		runWithLog(requestLog({ clock, transports: [transport] }).log, recordSpanWithLeftOuts);
+		await clock.advance(1000); // the Queue's default batchDelayMs
+
+		const traces = calls.find(call => call.path === "/v1/traces")!;
+		const span = protocol === "http/json" ? traces.body.resourceSpans[0].scopeSpans[0].spans[0] : pbDecodeSpans(traces.rawBody).span;
+
+		exported.push([protocol, span.droppedAttributesCount, span.droppedEventsCount, span.droppedLinksCount]);
+	}
+
+	t.deepEqual(exported, [["http/json", 2, 3, 4], ["http/protobuf", 2, 3, 4]]);
 });
 
 test("a span's own attribute wins over the Log's context, and the context is read when the span ends", t => {

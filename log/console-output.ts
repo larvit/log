@@ -9,10 +9,14 @@ export type ConsoleSink = { colors: boolean, stderr: (msg: string) => void, stdo
 export function writeConsoleLine(sink: ConsoleSink, format: EntryFormatter, entry: Omit<EntryFormatterConf, "colors">): void {
 	const line = format({ colors: sink.colors, ...entry });
 
-	if (entry.logLevel === "error" || entry.logLevel === "warn") {
-		sink.stderr(line);
-	} else {
-		sink.stdout(line);
+	try {
+		if (entry.logLevel === "error" || entry.logLevel === "warn") {
+			sink.stderr(line);
+		} else {
+			sink.stdout(line);
+		}
+	} catch {
+		// docs/decisions.md: a clock or console sink that throws costs one record, never the call that logged.
 	}
 }
 

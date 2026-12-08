@@ -46,8 +46,10 @@ export function thrown(construct: () => void): string {
 export function withGlobals(globals: Record<string, unknown>, body: () => void): void {
 	const originals = Object.keys(globals).map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const);
 
+	// Defined, not assigned: assigning to an accessor global, such as Node's `performance`, calls its setter,
+	// which overwrites the value its getter hands back, so putting the descriptor back would keep the stand-in.
 	for (const [name, value] of Object.entries(globals)) {
-		Reflect.set(globalThis, name, value);
+		Object.defineProperty(globalThis, name, { configurable: true, enumerable: true, value, writable: true });
 	}
 
 	try {
@@ -100,6 +102,22 @@ export function storedRecords(storage: { data: Map<string, string> }): string[] 
 
 // The OTLP nanosecond spelling of a millisecond instant; ns overflows Number, so build the string.
 export const nanos = (msTimestamp: number) => `${msTimestamp}000000`;
+
+// A clock that works while a Log stamps its span, and throws from now() once breakClock() is called.
+export function breakableClock() {
+	let broken = false;
+	const clock = {
+		clearTimeout: () => {},
+		now: () => {
+			if (broken) throw new Error("clock broke");
+
+			return 1758150000000;
+		},
+		setTimeout: () => 0,
+	};
+
+	return { breakClock: () => { broken = true; }, clock };
+}
 
 // A Clock the test drives: `now` moves only in advance(), which fires every timer that comes due.
 export function fakeClock(startMs = 1758150000000) {

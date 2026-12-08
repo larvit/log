@@ -22,6 +22,9 @@ export type OtlpLogPayload = {
 				body: {
 					stringValue: string,
 				},
+				// The W3C trace flags in the low 8 bits: 1 where the trace is sampled. Optional, so a payload
+				// persisted by an earlier version still sends.
+				flags?: number,
 				severityNumber: number,
 				severityText: string,
 				spanId?: string,
@@ -141,9 +144,10 @@ export function buildLogPayload(opts: {
 	logLevel: LogLevel,
 	msg: string,
 	msTimestamp: number,
+	sampled: boolean,
 	span: Pick<OtlpSpan, "spanId" | "traceId">,
 }): OtlpLogPayload {
-	const { attributes, logLevel, msTimestamp, msg, span } = opts;
+	const { attributes, logLevel, msTimestamp, msg, sampled, span } = opts;
 
 	const recordAttributes = attributesOf(attributes);
 
@@ -154,6 +158,7 @@ export function buildLogPayload(opts: {
 				logRecords: [{
 					...recordAttributes.length ? { attributes: recordAttributes } : {},
 					body: { stringValue: msg },
+					flags: sampled ? 1 : 0,
 					severityNumber: LogLevels[logLevel].severityNumber,
 					severityText: LogLevels[logLevel].severityText,
 					spanId: span.spanId,

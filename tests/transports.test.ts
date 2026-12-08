@@ -1,5 +1,5 @@
+import { breakableClock, fetchRecorder, thrown } from "./test-doubles.js";
 import { consoleTransport, Log, otlpTransport, Queue, type Transport, type TransportEntry, type TransportSpan } from "../index.js";
-import { fetchRecorder, thrown } from "./test-doubles.js";
 import test from "./tap.js";
 
 function spy() {
@@ -31,6 +31,7 @@ test("a transport is handed each entry as a plain object", t => {
 		metadata: { app: "a", user: 7 },
 		msTimestamp: 1758150000000,
 		msg: "hello",
+		sampled: true,
 		spanId: log.span.spanId,
 		spanName: "job",
 		traceId: log.span.traceId,
@@ -358,7 +359,7 @@ test("otlpTransport names its own options in what it throws and reports", async 
 	const plain: string[] = [];
 	const transport = otlpTransport({ baseUrl: "http://collector.example.com", fetch: () => Promise.resolve(new Response(null, { status: 200 })), headers: { Authorization: "Bearer t" }, report: line => { plain.push(line); } });
 
-	transport.entry?.({ logLevel: "info", metadata: {}, msTimestamp: 0, msg: "x", spanId: "", spanName: "", traceId: "" });
+	transport.entry?.({ logLevel: "info", metadata: {}, msTimestamp: 0, msg: "x", sampled: true, spanId: "", spanName: "", traceId: "" });
 	await transport.flush?.();
 	t.ok(plain.some(line => line.endsWith("set acceptPlainHttpCredentials: true on otlpTransport")), `the plain-http warning says where to accept it, got ${plain.join(" | ")}`);
 	t.end();
@@ -371,11 +372,24 @@ test("two otlpTransports sharing a report write the plain-http credential warnin
 	for (let i = 0; i < 2; i++) {
 		const transport = otlpTransport({ baseUrl: "http://shared-report.example.com", fetch: () => Promise.resolve(new Response(null, { status: 200 })), headers: { Authorization: "Bearer t" }, report });
 
-		transport.entry?.({ logLevel: "info", metadata: {}, msTimestamp: 0, msg: "x", spanId: "", spanName: "", traceId: "" });
+		transport.entry?.({ logLevel: "info", metadata: {}, msTimestamp: 0, msg: "x", sampled: true, spanId: "", spanName: "", traceId: "" });
 		await transport.flush?.();
 	}
 
 	t.strictEqual(reports.length, 1, `one line for both transports, got ${reports.join(" | ")}`);
 	t.ok(reports[0]?.endsWith("set acceptPlainHttpCredentials: true on otlpTransport"), "in the transport's names");
+	t.end();
+});
+
+test("a throwing stdout costs the console line, and a throwing clock the entry, never the call that logged", t => {
+	const { entries, transport } = spy();
+	const { breakClock, clock } = breakableClock();
+	const log = new Log({ clock, transports: [consoleTransport({ stdout: () => { throw new Error("stdout broke"); } }), transport] });
+
+	t.strictEqual(thrown(() => { log.info("written"); }), "", "a throwing stdout");
+	t.deepEqual(entries.map(entry => entry.msg), ["written"], "the transports after the console one still get the entry");
+	breakClock();
+	t.strictEqual(thrown(() => { log.info("unstamped"); }), "", "a throwing clock");
+	t.deepEqual(entries.map(entry => entry.msg), ["written"], "no transport gets an entry the clock could not stamp");
 	t.end();
 });

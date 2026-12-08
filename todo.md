@@ -10,19 +10,15 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 01a25711-fdf6-7795-9c3d-d5af76606cf3 | 2.7.0 |  | defect | **Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.** | 1 | 1 | 2 | 2 | 2 | 6 by 3 | 4.7 |
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 |  | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 |  |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64fd4bfbd51 | 2.7.0 |  |  | **Set a log record's `flags` to the W3C trace flags.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
-| 01a256c9-99f1-7242-b5d9-b65debe9bc67 | 2.7.0 |  |  | **Deprecate `parentLog` together with `traceparent`.** | 1 | 1 | 2 | 2 | 2 | 4 by 4 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.7.0 |  |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 |  |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
@@ -33,6 +29,7 @@
 | 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
+| 01a25733-1f3f-776a-bdf5-69111313bb89 | 2.7.0 |  | decision | **Keep a `clock` whose `setTimeout` or `clearTimeout` throws from escaping a level method.** | 2 | 2 | 2 | 4 | 3 | 1 by 4 | 0.9 |
 | 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b661ceefcb96 | 2.7.0 |  | principle | **Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.** | 2 | 2 | 2 | 4 | 4 | 2 by 4 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.7.0 |  |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
@@ -50,7 +47,7 @@
 | 01a256c9-99f1-7242-b5d9-b66aa610728f | 3.0.0 |  | decision | **Write `MIGRATION.md`: one entry per 3.0.0 item, with the 2.x spelling and the 3.0.0 spelling.** | 1 | 2 | 2 | 3 | 3 | 1 by 8 | 2.0 |
 | 01a256c9-99f1-7242-b5d9-b66b07a6e5fb | 3.0.0 |  |  | **Retry only what OTLP/HTTP calls retryable: 429, 502, 503 and 504.** | 1 | 1 | 2 | 2 | 2 | 2 by 5 | 1.8 |
 | 01a256c9-99f1-7242-b5d9-b66c67b3e0fe | 3.0.0 |  |  | **Stop a child inheriting `spanName`.** | 1 | 1 | 2 | 2 | 1 | 4 by 4 | 1.8 |
-| 01a256c9-99f1-7242-b5d9-b66d5055a712 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b65debe9bc67 |  | **Allow `parentLog` with `traceparent`.** | 2 | 1 | 2 | 3 | 3 | 4 by 8 | 1.8 |
+| 01a256c9-99f1-7242-b5d9-b66d5055a712 | 3.0.0 |  |  | **Allow `parentLog` with `traceparent`.** | 2 | 1 | 2 | 3 | 3 | 4 by 8 | 1.8 |
 | 01a256c9-99f1-7242-b5d9-b66e1b1a6303 | 3.0.0 |  |  | **Make `LogInt` `Logger` plus its own members, `enabled`, `flush` and `sampled` required.** | 1 | 1 | 2 | 2 | 2 | 4 by 5 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b66ff1bb7021 | 3.0.0 |  |  | **Attach a child's log records to its own span instead of the parent's.** | 2 | 1 | 2 | 3 | 2 | 4 by 6 | 1.6 |
 | 01a256c9-99f1-7242-b5d9-b67004779439 | 3.0.0 |  |  | **Keep the auth scheme when an allow-listed `authorization` records `REDACTED`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
@@ -69,24 +66,6 @@
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
 ## Details
-
-### 01a25711-fdf6-7795-9c3d-d5af76606cf3. Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.
-
-README → "Export what OpenTelemetry instrumentation records" promises an adapter span's left-out
-events, links and list attributes "counted in the span's `droppedEventsCount`, `droppedLinksCount`
-and `droppedAttributesCount`". `opentelemetry-adapter/recorded-span.ts` sets those counts on the
-`OtlpSpan`, and the `http/json` body is `JSON.stringify(payload)` (`otlp/send/batch.ts`), so it carries
-them. `encodeOtlpSpanPayload` in `otlp/protobuf.ts` writes Span fields 1, 2, 4, 5, 6, 7, 8, 9 and
-15 only, never `dropped_attributes_count` (10), `dropped_events_count` (12) or
-`dropped_links_count` (14), so over `http/protobuf` every count reaches the collector as 0. Goals #6,
-Correct OTLP: the same span differs by wire format. `tests/otel-adapter.test.ts` checks the counts
-only on the span a transport is handed, never on a protobuf body.
-
-Touches:
-
-- `otlp/protobuf.ts`: `encodeOtlpSpanPayload` (small)
-- `tests/protobuf-decode.ts`: `pbDecodeSpans` (small)
-- `tests/otel-adapter.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b680b714e2aa. Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.
 
@@ -234,19 +213,6 @@ Touches:
 
 - `release-tooling/bundle.mjs`: lines 15-15 (small)
 
-### 01a256c9-99f1-7242-b5d9-b65b1da8eb8d. Keep an injected `clock` or `stdout` that throws from escaping a level method.
-
-`log.fetch` guards the same failure; `log.info` lets it through to the app. Principle: Handle errors
-explicitly, as values.
-
-Touches:
-
-- `log/log.ts`: `Log.log`
-- `log/console-output.ts`: `writeConsoleLine` (small)
-- `README.md`: `## Options` (small), `### Write your own` (small)
-- `tests/console.test.ts`
-- `tests/transports.test.ts`
-
 ### 01a256c9-99f1-7242-b5d9-b65cf9bc06cc. Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.
 
 It names five levels where this has six, `verbose` exports in `debug`'s severity band, the queue's
@@ -289,24 +255,6 @@ Touches:
 - `tracing/traceparent.ts`: `parseTraceparent`
 - `tests/trace-context.test.ts`
 
-### 01a256c9-99f1-7242-b5d9-b64fd4bfbd51. Set a log record's `flags` to the W3C trace flags.
-
-An unsampled request's records export without their span, and nothing on them tells the backend that
-span will never arrive.
-
-Touches:
-
-- `otlp/payloads.ts`: `OtlpLogPayload` (small), `buildLogPayload`
-- `otlp/protobuf.ts`: `ProtoWriter` (small), `encodeOtlpLogPayload` (small)
-- `log/transport.ts`: `TransportEntry` (small)
-- `log/log.ts`: `Log.log` (small)
-- `log/queue-transport.ts`: `queueTransport` (small)
-- `README.md`: `### Write your own` (small)
-- `tests/otlp.test.ts`
-- `tests/protobuf-decode.ts`: `pbDecode` (small), `pbDecodeLogs` (small)
-- `tests/trace-context.test.ts`
-- `tests/transports.test.ts`
-
 ### 01a256c9-99f1-7242-b5d9-b6500c91a39f. Run the suite on Deno and Bun in CI.
 
 README → Runtimes says Deno and Bun meet the rule and are not in CI; CI proving more runtimes is Goals #3's signal. Found by the goals principles audit on 2026-10-26.
@@ -317,16 +265,6 @@ Touches:
 - `package.json`: lines 10-23 (small)
 - `release-tooling/test-node.mjs`
 - `README.md`: `## Audience` (small), `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b65debe9bc67. Deprecate `parentLog` together with `traceparent`.
-
-Today `traceparent` is silently ignored.
-
-Touches:
-
-- `log/deprecated-options/default-changes-in-3.ts`: `defaultChangeWarnings` (small)
-- `README.md`: `## Join an incoming trace` (small), `## Options` (small)
-- `tests/trace-context.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b65e251d21b2. Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.
 
@@ -476,6 +414,29 @@ Touches:
 - `otlp/queue/queue.ts`: `Queue.enqueue` (small)
 - `README.md`: `## Queue exports` (small)
 - `tests/otlp.test.ts`
+
+### 01a25733-1f3f-776a-bdf5-69111313bb89. Keep a `clock` whose `setTimeout` or `clearTimeout` throws from escaping a level method.
+
+A `Log` with `otlpHttpBaseURI` hands its clock to its default `Queue`. `log.info` runs
+`queueTransport.entry` (`log/queue-transport.ts`) → `Queue.enqueue` → the export scheduler's
+`startTimer`, which calls `clock.setTimeout`; a full buffer starts a round, whose `startRound` calls
+`clock.clearTimeout`. `dispatch` rethrows what an effect throws, so a throwing timer reaches the app
+through `log.info`. Item 01a256c9-99f1-7242-b5d9-b65b1da8eb8d already keeps a throwing `clock.now()`,
+`stdout` or `stderr` from escaping a level method. Of README's two `clock` rows, only the `Log` row
+says what a throwing `now()` costs, and neither says what a throwing `setTimeout` or `clearTimeout`
+costs. The decision "A `Log` sends through a list of transports" bears on where the throw may stop.
+Decision "A clock or console sink that throws costs one record, never the call that logged" cites
+this item. Principle: Handle errors explicitly, as values. Found by the stability review of item
+01a256c9-99f1-7242-b5d9-b65b1da8eb8d.
+
+Touches:
+
+- `otlp/queue/export-scheduler.ts`: `ExportScheduler.dispatch`, `ExportScheduler.startRound`, `ExportScheduler.startTimer`
+- `otlp/queue/queue.ts`: `Queue.enqueue` (small)
+- `log/log.ts`: `Log.log` (small)
+- `README.md`: `## Queue exports` (small), `## Options` (small)
+- `tests/otlp.test.ts`
+- `tests/transports.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b658c15ae5ef. Report a protobuf export's `partialSuccess` as the JSON transport does.
 

@@ -6,6 +6,7 @@ import { byKind, type OtlpAttribute, type OtlpLogPayload, type OtlpPayload, type
 const WIRE_VARINT = 0;
 const WIRE_FIXED64 = 1;
 const WIRE_LEN = 2;
+const WIRE_FIXED32 = 5;
 
 class ProtoWriter {
 	private readonly buf: number[] = [];
@@ -56,6 +57,14 @@ class ProtoWriter {
 			this.buf.push(Number(rest & mask));
 			rest = rest >> eight;
 		}
+
+		return this;
+	}
+
+	// A log record's flags keep their 24 high bits reserved as zero; the low byte holds the W3C trace flags.
+	traceFlags(fieldNo: number, value: number): this {
+		this.pushTag(fieldNo, WIRE_FIXED32);
+		this.buf.push(value & 0xff, 0, 0, 0);
 
 		return this;
 	}
@@ -131,6 +140,7 @@ function encodeOtlpLogPayload(payload: OtlpLogPayload): Uint8Array<ArrayBuffer> 
 							logRec.string(3, record.severityText); // severity_text = 3
 							logRec.message(5, body => body.string(1, record.body.stringValue)); // body = 5 (AnyValue.string_value)
 							writeAttributes(logRec, 6, record.attributes ?? []); // attributes = 6
+							if (record.flags) logRec.traceFlags(8, record.flags); // flags = 8
 							if (record.traceId) logRec.bytes(9, hexToBytes(record.traceId)); // trace_id = 9
 							if (record.spanId) logRec.bytes(10, hexToBytes(record.spanId)); // span_id = 10
 						});
@@ -162,6 +172,10 @@ function encodeOtlpSpanPayload(payload: OtlpSpanPayload): Uint8Array<ArrayBuffer
 							spanMsg.fixed64(7, span.startTimeUnixNano); // start_time_unix_nano = 7
 							spanMsg.fixed64(8, span.endTimeUnixNano); // end_time_unix_nano = 8
 							writeAttributes(spanMsg, 9, span.attributes); // attributes = 9
+							// proto3 encodes a 0 count as an absent field.
+							if (span.droppedAttributesCount) spanMsg.uint(10, span.droppedAttributesCount); // dropped_attributes_count = 10
+							if (span.droppedEventsCount) spanMsg.uint(12, span.droppedEventsCount); // dropped_events_count = 12
+							if (span.droppedLinksCount) spanMsg.uint(14, span.droppedLinksCount); // dropped_links_count = 14
 							if (span.status.code) {
 								spanMsg.message(15, status => { // status = 15
 									if (span.status.message !== undefined) status.string(2, span.status.message); // Status.message = 2

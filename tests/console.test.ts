@@ -1,4 +1,4 @@
-import { capture, clientSpan, fakeClock, fetchRecorder, thrown } from "./test-doubles.js";
+import { breakableClock, capture, clientSpan, fakeClock, fetchRecorder, thrown } from "./test-doubles.js";
 import { colorsDefaultWarning, colorsFromEnv } from "../log/entry-format.js";
 import { type EntryFormatter, type EntryFormatterConf, generateSpanId, generateTraceId, Log, type LogConf, type LogEntry, type Logger, type LogInt, type LogLevel, LogLevels, type LogOptions, type Metadata, msgJsonFormatter, msgTextFormatter, Queue, type ResolvedLogConf, resolveFormatter } from "../index.js";
 import { stdoutIsTTY } from "../primitives/process-env.js";
@@ -811,5 +811,21 @@ test("a level method on an ended log throws", async t => {
 
 	await log.end();
 	t.strictEqual(thrown(() => { log.info("x"); }), "Error: Logging instance is already ended", "logging after end() throws, naming why");
+	t.end();
+});
+
+test("a stdout or stderr that throws costs the line, and a clock that throws the entry, never the call that logged", t => {
+	const broken = () => { throw new Error("sink broke"); };
+	const log = new Log({ colors: false, logLevel: "trace" as LogLevel, stderr: broken, stdout: broken });
+
+	t.strictEqual(thrown(() => { log.info("x"); }), "", "a throwing stdout, and a throwing stderr for the unknown logLevel's warning");
+	t.strictEqual(thrown(() => { log.error("x"); }), "", "a throwing stderr");
+
+	const { breakClock, clock } = breakableClock();
+	const unstamped = capture({ clock, logLevel: "trace" as LogLevel });
+
+	breakClock();
+	t.strictEqual(thrown(() => { unstamped.log.info("x"); }), "", "a throwing clock");
+	t.deepEqual([unstamped.stderr, unstamped.stdout], [[], []], "costs the unknown logLevel's warning and the entry");
 	t.end();
 });
