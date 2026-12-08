@@ -1584,9 +1584,9 @@ test("the scheduler's transition holds a backoff against a joined flush(), and e
 	t.deepEqual(transition(running, { type: "flush" }, delays, false), { effects: [{ type: "joinNextRound" }], state: running }, "a flush() mid-round joins the next round");
 	t.deepEqual(transition(running, { type: "roundDone" }, delays, true), { effects: [{ type: "startRound" }], state: { failures: 0, name: "loading" } }, "and the round's end starts the next round, with no batch timer");
 
-	const failed = transition(transition(running, { type: "sendFailed" }, delays, true).state, { type: "sendFailed" }, delays, true);
+	const failed = transition(transition(running, { retryInMs: 20, type: "sendFailed" }, delays, true).state, { retryInMs: 40, type: "sendFailed" }, delays, true);
 
-	t.deepEqual(failed.state, { batchDue: true, failures: 2, name: "running", retryInMs: 40 }, "each failed send doubles the retry delay, counted in the state");
+	t.deepEqual(failed.state, { batchDue: true, failures: 2, name: "running", retryInMs: 40 }, "each failed send counts in the state, which keeps the latest retry delay");
 	t.deepEqual(transition(failed.state, { type: "roundDone" }, delays, true), { effects: [{ type: "releaseJoiners" }, { delayMs: 40, type: "armTimer" }], state: { failures: 2, name: "backingOff" } }, "a failed send ends the round in a backoff, which releases the joined flush() without a round");
 	t.deepEqual(transition({ failures: 2, name: "backingOff" }, { type: "flush" }, delays, false), { effects: [], state: { failures: 2, name: "backingOff" } }, "a flush() doesn't start a round during a backoff");
 	t.end();
@@ -1613,7 +1613,7 @@ for (const [state, event, expected, name] of [
 	[{ failures: 0, name: "loading" }, { type: "schedule" }, { effects: [], state: { failures: 0, name: "loading" } }, "a schedule while a round loads doesn't change anything, since the round sends the payload"],
 	[{ failures: 0, name: "idle" }, { type: "timerFired" }, { effects: [], state: { failures: 0, name: "idle" } }, "a timer firing while idle starts no round"],
 	[{ failures: 0, name: "idle" }, { type: "loaded" }, { effects: [], state: { failures: 0, name: "idle" } }, "a round that loads after an effect failed leaves the scheduler idle"],
-	[{ failures: 0, name: "idle" }, { type: "sendFailed" }, { effects: [], state: { failures: 1, name: "idle" } }, "a send that fails after an effect failed counts the failure and books no retry"],
+	[{ failures: 0, name: "idle" }, { retryInMs: 20, type: "sendFailed" }, { effects: [], state: { failures: 1, name: "idle" } }, "a send that fails after an effect failed counts the failure and books no retry"],
 ] as const) {
 	test(`the scheduler's transition: ${name}`, t => {
 		t.deepEqual(transition(state, event, { batchDelayMs: 1000, retryDelayMs: 20 }, false), expected, `${state.name} + ${event.type}`);
@@ -1621,14 +1621,12 @@ for (const [state, event, expected, name] of [
 	});
 }
 
-test("the scheduler's transition waits as long as a Retry-After asks, where that is longer than its backoff", t => {
-	const delays = { batchDelayMs: 1000, retryDelayMs: 20 };
-	const running = { batchDue: false, failures: 0, name: "running" } as const;
-	const retryIn = (retryAfterMs: number) => transition(running, { retryAfterMs, type: "sendFailed" }, delays, false).state;
+test("backoff waits as long as a Retry-After asks, up to 30 s, where that is longer than its own delay", t => {
+	const retryIn = (retryAfterMs: number) => new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 20 }, Promise.resolve(), async () => {}).backoff(retryAfterMs);
 
-	t.deepEqual(retryIn(5000), { batchDue: false, failures: 1, name: "running", retryInMs: 5000 }, "a longer Retry-After sets the retry delay");
-	t.deepEqual(retryIn(5), { batchDue: false, failures: 1, name: "running", retryInMs: 20 }, "a shorter one keeps the backoff");
-	t.deepEqual(retryIn(2 ** 40), { batchDue: false, failures: 1, name: "running", retryInMs: 2147483647 }, "one past the longest delay a timer keeps waits that longest delay");
+	t.deepEqual(retryIn(10000), 10000, "a longer Retry-After sets the retry delay");
+	t.deepEqual(retryIn(5), 20, "a shorter one keeps the backoff");
+	t.deepEqual(retryIn(120000), 30000, "one past 30 s waits 30 s");
 	t.end();
 });
 
@@ -1813,13 +1811,13 @@ for (const status of [401, 403]) {
 	});
 }
 
-test("retryAfter waits as long as a 429's or 503's Retry-After asks", t => {
+test("retryAfter reads how long a 429's or 503's Retry-After asks the retry to wait", t => {
 	const nowMs = Date.UTC(2026, 11, 8, 12, 0, 0);
 	const waitFor = (status: number, value: string) => retryAfter({ headers: new Headers({ "Retry-After": value }), status }, nowMs);
 
 	t.deepEqual(waitFor(429, "120"), { retryAfterMs: 120000 }, "delay-seconds, in milliseconds");
 	t.deepEqual(waitFor(503, "Tue, 08 Dec 2026 12:01:30 GMT"), { retryAfterMs: 90000 }, "an HTTP-date, counted from now");
-	t.deepEqual(waitFor(503, "Tue, 08 Dec 2026 11:59:00 GMT"), { retryAfterMs: 0 }, "a date already past asks for no wait");
+	t.deepEqual(waitFor(503, "Tue, 08 Dec 2026 11:59:00 GMT"), { retryAfterMs: 0 }, "a date already past lets the retry come as soon as the backoff allows");
 	t.end();
 });
 
@@ -1837,7 +1835,7 @@ for (const [status, value, name] of [
 	});
 }
 
-test("retryAfter asks for no wait from a 429 without Retry-After", t => {
+test("retryAfter leaves a 429 without Retry-After to the queue's own backoff", t => {
 	t.deepEqual(retryAfter({ headers: new Headers(), status: 429 }, 0), {}, "the queue's own backoff applies");
 	t.end();
 });
