@@ -12,7 +12,6 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 01a256c9-99f1-7242-b5d9-b649833bc1ca | 2.7.0 |  | owner | **Reach the comprehension floor: score the project against 7.0, and while any score is under it, file items lifting the lowest dimension, with this item's successor.** | 1 | 1 | 1 | 1 | 2 | code health by 3 | 6.2 |
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
-| 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.7.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b64ba0bf4619 | 2.7.0 |  |  | **Export resource attributes beyond `service.name`.** | 2 | 1 | 2 | 3 | 3 | 2 by 7 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
@@ -38,6 +37,7 @@
 | 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b661ceefcb96 | 2.7.0 |  | principle | **Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.** | 2 | 2 | 2 | 4 | 4 | 2 by 4 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.7.0 |  |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
+| 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
 | 01a256c9-99f1-7242-b5d9-b664ab31e07b | 3.0.0 |  | principle | **Take `cloneOf` off `Log`'s published constructor and `warn` off `Queue`'s.** | 2 | 1 | 2 | 3 | 3 | code health by 3 | 3.1 |
 | 01a256c9-99f1-7242-b5d9-b665ae7043ca | 3.0.0 |  | decision | **Remove the level-string shorthand from `Log` and `clone`.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
@@ -108,29 +108,16 @@ its first binding. The item is done when `npm run lint` runs oxlint from the new
 its plugins leave `package.json`, the same files lint clean, and PR #194's Lint job passes.
 
 The new package's repo and this repo's oxlint config file name are not predictable; `.oxlintrc.json` stands in for the latter.
+The change deletes `eslint.config.js`.
 Touches:
 
 - `.oxlintrc.json`
-- `eslint.config.js` (deleted)
-- `package.json`: lines 10-23 (small), devDependencies (small)
+- `eslint.config.js`
+- `package.json`: lines 10-23 (small), lines 24-36 (small)
 - `package-lock.json`
 - `.github/workflows/push.yaml`: `Lint` (small)
 - `README.md`: `## Development` (small)
 - `AGENTS.md`: `## Working here` (small)
-
-### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
-
-`docs/decisions.md` → "A `Log` and a `Queue` default their clock, and a `Log` its randomness"
-departs from the technical principle "Sane defaults", which still has a library ask for its clock
-and randomness. Item 01a254b3-c88a-7190-a61e-9afb80b778bb of dev-factory's plan, planned for
-dev-factory's release 0.23.0, gives the principle an exception for such a library. When it lands,
-reword the decision to cite the principle as applied, and finish this item. Until then the code
-stays: README → Goals #1 and #2 need the defaults. Found by the principles pass of 2.6.0's release
-review.
-
-Touches:
-
-- `docs/decisions.md`: `` ## A `Log` and a `Queue` default their clock, and a `Log` its randomness ``
 
 ### 01a256c9-99f1-7242-b5d9-b68027850480. Make the source run under Node's type stripping, and keep it so.
 
@@ -147,12 +134,54 @@ which of the two each run covers.
 
 Touches:
 
-- `tsconfig.build.json` (small)
-- `tsconfig.test.json` (small)
-- `otlp/queue/queue.ts`: `Queue` constructor (small)
-- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan` constructor (small)
-- every `.ts` file with a relative import, in `index.ts`, `otel.ts`, `credentials/`, `log/`,
-  `opentelemetry-adapter/`, `otlp/`, `primitives/`, `tracing/` and `tests/` (small each)
+- `tsconfig.build.json`: lines 1-16 (small)
+- `tsconfig.test.json`: lines 1-11 (small)
+- `credentials/path.ts`: lines 1-4 (small)
+- `credentials/query-userinfo-runs.ts`: lines 1-2 (small)
+- `credentials/query.ts`: lines 1-4 (small)
+- `credentials/span-values.ts`: lines 1-6 (small)
+- `credentials/text.ts`: lines 1-2 (small)
+- `credentials/url-full.ts`: lines 1-2 (small)
+- `index.ts`: lines 2-15 (small)
+- `log/conf.ts`: lines 1-11 (small)
+- `log/console-output.ts`: lines 1-2 (small)
+- `log/console-transport.ts`: lines 1-4 (small)
+- `log/deprecated-options/default-changes-in-3.ts`: lines 1-2 (small)
+- `log/deprecated-options/default-queue.ts`: lines 1-5 (small)
+- `log/deprecated-options/deprecated-console.ts`: lines 1-4 (small)
+- `log/deprecated-options/formatter-alias.ts`: lines 1-2 (small)
+- `log/deprecated-options/replaced-by-transports.ts`: lines 1-1 (small)
+- `log/entry-format.ts`: lines 1-3 (small)
+- `log/log.ts`: lines 1-12 (small)
+- `log/otlp-transport.ts`: lines 1-4 (small)
+- `log/queue-transport.ts`: lines 1-3 (small)
+- `log/stderr-lines.ts`: lines 1-5 (small)
+- `log/transport.ts`: lines 1-5 (small)
+- `log/types.ts`: lines 1-6 (small)
+- `opentelemetry-adapter/recorded-span.ts`: lines 2-8 (small), `RecordedSpan.constructor` (small)
+- `opentelemetry-adapter/tracer-provider.ts`: lines 2-5 (small)
+- `otel.ts`: lines 1-1 (small)
+- `otlp/payloads.ts`: lines 1-2 (small)
+- `otlp/protobuf.ts`: lines 1-1 (small)
+- `otlp/queue/export-scheduler.ts`: lines 1-2 (small)
+- `otlp/queue/queue-storage.ts`: lines 1-5 (small)
+- `otlp/queue/queue-types.ts`: lines 1-3 (small)
+- `otlp/queue/queue.ts`: lines 1-9 (small), `Queue.constructor` (small)
+- `otlp/send/batch.ts`: lines 1-4 (small)
+- `otlp/send/endpoint.ts`: lines 1-2 (small)
+- `otlp/send/response.ts`: lines 1-1 (small)
+- `otlp/send/sender.ts`: lines 1-6 (small)
+- `tests/console.test.ts`: lines 1-5 (small)
+- `tests/credentials.test.ts`: lines 1-7 (small)
+- `tests/fetch.test.ts`: lines 1-7 (small)
+- `tests/otel-adapter.test.ts`: lines 2-5 (small)
+- `tests/otlp.test.ts`: lines 1-10 (small)
+- `tests/test-doubles.ts`: lines 1-4 (small)
+- `tests/test.ts`: lines 1-6 (small)
+- `tests/trace-context.test.ts`: lines 1-4 (small)
+- `tests/transports.test.ts`: lines 1-3 (small)
+- `tracing/fetch.ts`: lines 1-6 (small)
+- `tracing/spans.ts`: lines 1-6 (small)
 - `release-tooling/build-tests.mjs`
 - `release-tooling/test-node.mjs`
 - `package.json`: lines 10-23 (small)
@@ -494,6 +523,21 @@ Touches:
 - `tests/trace-context.test.ts`
 - `tests/fetch.test.ts`
 - `tests/otel-adapter.test.ts`
+
+### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
+
+`docs/decisions.md` → "A `Log` and a `Queue` default their clock, and a `Log` its randomness"
+departs from the technical principle "Sane defaults", which still has a library ask for its clock
+and randomness. Item 01a254b3-c88a-7190-a61e-9afb80b778bb of dev-factory's plan, planned for
+dev-factory's release 0.23.0, gives the principle an exception for such a library. When it lands,
+reword the decision to cite the principle as applied, and finish this item. Until then the code
+stays: README → Goals #1 and #2 need the defaults. Found by the principles pass of 2.6.0's release
+review. The maintainer moved it out of 2.7.0 on 2026-12-08, so 2.7.0 doesn't wait for
+dev-factory's 0.23.0.
+
+Touches:
+
+- `docs/decisions.md`: `` ## A `Log` and a `Queue` default their clock, and a `Log` its randomness ``
 
 ### 01a256c9-99f1-7242-b5d9-b66365fbeb98. Make `log.span` and `ended` read-only, and an open span carry no end time.
 
