@@ -13,7 +13,6 @@
 | 01a25711-fdf6-7795-9c3d-d5af76606cf3 | 2.7.0 |  | defect | **Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.** | 1 | 1 | 2 | 2 | 2 | 6 by 3 | 4.7 |
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
-| 01a256c9-99f1-7242-b5d9-b64ba0bf4619 | 2.7.0 |  |  | **Export resource attributes beyond `service.name`.** | 2 | 1 | 2 | 3 | 3 | 2 by 7 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 |  | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
@@ -188,17 +187,6 @@ Touches:
 - `package.json`: lines 10-23 (small)
 - `README.md`: `## Development` (small)
 - `AGENTS.md`: `## Working here` (small)
-
-### 01a256c9-99f1-7242-b5d9-b64ba0bf4619. Export resource attributes beyond `service.name`.
-
-`service.version` and `deployment.environment` are what the telemetry reader groups on in Grafana,
-and the shape is a map on the resource we already build.
-
-Touches:
-
-- `otlp/payloads.ts`: `buildResourceAttributes`, `attributesOf` (small)
-- `README.md`: `## Group logs into a trace` (small)
-- `tests/otlp.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b64c0098646f. Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.
 
