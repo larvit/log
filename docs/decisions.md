@@ -528,6 +528,10 @@ the few core modules it imports, 2652 bytes gzipped in all, so it never loads `i
 that doesn't import it doesn't load anything new. One consequence: the once-per-sink record of written
 warnings exists once per bundle.
 
+2026-12-08, the implementing agent: uglify-js also compresses the bundle, and shortens every
+top-level name except the exports', as `release-tooling/bundle.mjs` says; see "`index.js` is
+budgeted at 13 KB gzipped".
+
 ## The OpenTelemetry adapter exports a span through the `Log` handed to `runWithLog`, redacted as a `log.fetch` span is
 
 2026-11-15, the implementing agent, on what the maintainer settled on
@@ -616,3 +620,16 @@ that throws still throws, as "A `Log` sends through a list of transports" says.
 Until `todo.md` item 01a25733-1f3f-776a-bdf5-69111313bb89 lands, a clock whose `setTimeout` or
 `clearTimeout` throws still throws out of a level method through the default `Queue`. Valid while
 the clock and the console sinks are injectable.
+
+## `index.js` is budgeted at 13 KB gzipped
+
+2026-12-08, the implementing agent, under the plan item that let it shrink the build or restate
+the budget: README → Footprint budgets `index.js` at 13 KB gzipped, where it said 10 KB. Measured
+in the repo's container image, the build was 14212 bytes. uglify-js now also compresses, and
+shortens every top-level name except the exports', which brought it to 12619 bytes, its
+`sourceMappingURL` comment included. Getting under 10 KB would cut 2.4 KB more, about a fifth of
+the bundle, which means dropping features the goals ask for. The maintainer accepted the transports
+over budget on 2026-11-15. Serves README → Goals #2, which outranks #5; 13 KB keeps a budget that a
+new feature has to argue its bytes against. Valid until 3.0.0 deletes the deprecated options, whose
+code makes up about a tenth of the minified bundle: that release's review measures `index.js` again
+and tightens the budget to what it measures.

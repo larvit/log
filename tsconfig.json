@@ -3,5 +3,5 @@
 	"compilerOptions": {
 		"noEmit": true
 	},
-	"files": ["index.ts", "otel.ts", "tests/otel-adapter.test.ts", "tests/tap.ts", "tests/test.ts"]
+	"files": ["index.ts", "otel.ts", "tests/bundle.test.ts", "tests/otel-adapter.test.ts", "tests/tap.ts", "tests/test.ts"]
 }

@@ -735,9 +735,9 @@ Spans are queued when the response arrives and are registered with `flush()` at 
 
 ## Footprint
 
-Budgets for [Goals #5](#goals), measured on this repo's container image: ≤10 KB gzipped, ≤50 ns for
-a call below `logLevel`, ≤2 µs for a console call, ≤10 µs with OTLP configured, ≤1 KB per instance,
-≤1.5 KB per queued record, ≤1.5 MiB for a full 1000-item queue.
+Budgets for [Goals #5](#goals), measured on this repo's container image: ≤13 KB gzipped for
+`index.js`, ≤50 ns for a call below `logLevel`, ≤2 µs for a console call, ≤10 µs with OTLP
+configured, ≤1 KB per instance, ≤1.5 KB per queued record, ≤1.5 MiB for a full 1000-item queue.
 
 ## Exports
 
