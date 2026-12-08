@@ -10,108 +10,65 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 01a2574d-4316-7656-b594-9f84536583d8 | 2.7.0 |  | owner | **Make the CI gate take far fewer job slots and far less wall-clock per push, without catching less.** | 4 | 2 | 2 | 6 | 6 |  | 0.0 |
-| 01a25711-fdf6-7795-9c3d-d5af76606cf3 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | defect | **Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.** | 1 | 1 | 2 | 2 | 2 | 6 by 3 | 4.7 |
-| 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
+| 01a25711-fdf6-7795-9c3d-d5af76606cf3 | 2.7.0 |  | defect | **Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.** | 1 | 1 | 2 | 2 | 2 | 6 by 3 | 4.7 |
+| 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
-| 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
-| 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f, 01a2574d-4316-7656-b594-9f84536583d8 |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64fd4bfbd51 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Set a log record's `flags` to the W3C trace flags.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
-| 01a256c9-99f1-7242-b5d9-b65debe9bc67 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Deprecate `parentLog` together with `traceparent`.** | 1 | 1 | 2 | 2 | 2 | 4 by 4 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b6542c9e9f04 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Test export and `log.fetch` against a real server in a browser.** | 2 | 1 | 1 | 2 | 5 | 3.1 by 6 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b6557a231bb9 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Honour a collector's `Retry-After` before retrying a batch.** | 2 | 1 | 2 | 3 | 2 | 2 by 4 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b64838e8ff78 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Hand a custom transport's `span` method a span in a consumer's shape, and each transport its own copy of an entry and a span.** | 3 | 2 | 3 | 6 | 5 | 1 by 4, 4 by 4 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
-| 01a256c9-99f1-7242-b5d9-b661ceefcb96 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.** | 2 | 2 | 2 | 4 | 4 | 2 by 4 | 0.7 |
-| 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
-| 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
-| 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
-| 01a256c9-99f1-7242-b5d9-b664ab31e07b | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Take `cloneOf` off `Log`'s published constructor and `warn` off `Queue`'s.** | 2 | 1 | 2 | 3 | 3 | code health by 3 | 3.1 |
-| 01a256c9-99f1-7242-b5d9-b67a67d15e53 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | decision | **Keep every OTLP option, type and encoding inside the OTLP transport, so no other code knows OTLP.** | 4 | 2 | 3 | 7 | 8 | 2 by 5, 4 by 6 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b67bedb1366e | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | decision | **Remove `entryFormatter`, the option and the `conf` alias of `format` beside it.** | 2 | 1 | 2 | 3 | 3 | 1 by 4 | 1.0 |
-| 01a25712-7a4d-7418-986a-ee9c710cc0cc | 3.0.0 | 01a256c9-99f1-7242-b5d9-b67a67d15e53, 01a256c9-99f1-7242-b5d9-b67bedb1366e, 01a2574d-4316-7656-b594-9f84536583d8 | owner | **Reach the comprehension floor: restructure option resolution, cross-module state and credential redaction so each reads whole in one place, and every scoring mean reaches 7.0.** | 4 | 2 | 4 | 8 | 8 | code health by 8 | 3.1 |
-| 01a256c9-99f1-7242-b5d9-b665ae7043ca | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | decision | **Remove the level-string shorthand from `Log` and `clone`.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
-| 01a256c9-99f1-7242-b5d9-b66635f66d9f | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Reject a `format` string other than `"text"` or `"json"` in the constructor.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
-| 01a256c9-99f1-7242-b5d9-b66709109791 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Let per-call metadata win over `context` on a key collision.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
-| 01a256c9-99f1-7242-b5d9-b6689f6bc9e7 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | decision | **Reject `user:pass@` in `otlpHttpBaseURI` beside an `Authorization` in `otlpAdditionalHeaders`, in the constructor.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
-| 01a256c9-99f1-7242-b5d9-b669aa11983d | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Require `spanName` whenever `otlpQueue` is set or inherited.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
-| 01a256c9-99f1-7242-b5d9-b66aa610728f | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | decision | **Write `MIGRATION.md`: one entry per 3.0.0 item, with the 2.x spelling and the 3.0.0 spelling.** | 1 | 2 | 2 | 3 | 3 | 1 by 8 | 2.0 |
-| 01a256c9-99f1-7242-b5d9-b66b07a6e5fb | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Retry only what OTLP/HTTP calls retryable: 429, 502, 503 and 504.** | 1 | 1 | 2 | 2 | 2 | 2 by 5 | 1.8 |
-| 01a256c9-99f1-7242-b5d9-b66c67b3e0fe | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Stop a child inheriting `spanName`.** | 1 | 1 | 2 | 2 | 1 | 4 by 4 | 1.8 |
-| 01a256c9-99f1-7242-b5d9-b66d5055a712 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b65debe9bc67, 01a2574d-4316-7656-b594-9f84536583d8 |  | **Allow `parentLog` with `traceparent`.** | 2 | 1 | 2 | 3 | 3 | 4 by 8 | 1.8 |
-| 01a256c9-99f1-7242-b5d9-b66e1b1a6303 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Make `LogInt` `Logger` plus its own members, `enabled`, `flush` and `sampled` required.** | 1 | 1 | 2 | 2 | 2 | 4 by 5 | 1.7 |
-| 01a256c9-99f1-7242-b5d9-b66ff1bb7021 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Attach a child's log records to its own span instead of the parent's.** | 2 | 1 | 2 | 3 | 2 | 4 by 6 | 1.6 |
-| 01a256c9-99f1-7242-b5d9-b67004779439 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Keep the auth scheme when an allow-listed `authorization` records `REDACTED`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b6717756ed9a | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Require `msTimestamp` in `EntryFormatterConf`, and have the built-in formatters return a value for an unknown level.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b6721d900f85 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Rename `EntryFormatterConf` to `LogEntry`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b673ad4b3da1 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | decision | **Default `colors` to `process.stdout.isTTY` when neither `NO_COLOR` nor `FORCE_COLOR` is set.** | 2 | 1 | 2 | 3 | 2 | 1 by 5 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b674a97f3861 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Export metadata as typed OTLP attribute values instead of coercing every one to `stringValue`.** | 2 | 1 | 3 | 4 | 3 | 2 by 7 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b675dd77c60b | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Spell a redacted `url.full` the way OTel semconv asks: `https://REDACTED:REDACTED@host/x`.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b67656907f24 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Give a `log.fetch` span `end({ error })`'s `error.type`: a string `code`, else `name`, else `"_OTHER"`.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b677a2a78bfd | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Make nothing throw after `end()`.** | 2 | 1 | 2 | 3 | 4 | 1 by 6 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b678c51d00fe | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Give the redaction sentinel its own name — `REDACTED by @larvit/log` or similar.** | 1 | 1 | 2 | 2 | 2 | 1 by 3 | 1.1 |
-| 01a256c9-99f1-7242-b5d9-b679291d3298 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Merge a child's `context` per key with the parent's, as `clone()` does.** | 2 | 1 | 2 | 3 | 3 | 4 by 5 | 1.1 |
-| 01a256c9-99f1-7242-b5d9-b67ceb99c89c | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | decision | **Export OTLP metrics from instruments that aggregate for the caller.** | 3 | 2 | 2 | 5 | 8 | 2 by 7 | 0.8 |
-| 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
-| 01a256c9-99f1-7242-b5d9-b67e679e30d7 | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Send `traceparent` cross-origin only to urls the caller lists, or record why not.** | 2 | 2 | 3 | 5 | 3 | 3 by 4 | 0.7 |
-| 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
+| 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
+| 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 |  | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 |  |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64fd4bfbd51 | 2.7.0 |  |  | **Set a log record's `flags` to the W3C trace flags.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
+| 01a256c9-99f1-7242-b5d9-b65debe9bc67 | 2.7.0 |  |  | **Deprecate `parentLog` together with `traceparent`.** | 1 | 1 | 2 | 2 | 2 | 4 by 4 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.7.0 |  |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 |  |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
+| 01a256c9-99f1-7242-b5d9-b6542c9e9f04 | 2.7.0 |  | principle | **Test export and `log.fetch` against a real server in a browser.** | 2 | 1 | 1 | 2 | 5 | 3.1 by 6 | 1.2 |
+| 01a256c9-99f1-7242-b5d9-b6557a231bb9 | 2.7.0 |  |  | **Honour a collector's `Retry-After` before retrying a batch.** | 2 | 1 | 2 | 3 | 2 | 2 by 4 | 1.2 |
+| 01a256c9-99f1-7242-b5d9-b64838e8ff78 | 2.7.0 |  |  | **Hand a custom transport's `span` method a span in a consumer's shape, and each transport its own copy of an entry and a span.** | 3 | 2 | 3 | 6 | 5 | 1 by 4, 4 by 4 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
+| 01a256c9-99f1-7242-b5d9-b661ceefcb96 | 2.7.0 |  | principle | **Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.** | 2 | 2 | 2 | 4 | 4 | 2 by 4 | 0.7 |
+| 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.7.0 |  |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
+| 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
+| 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
+| 01a256c9-99f1-7242-b5d9-b664ab31e07b | 3.0.0 |  | principle | **Take `cloneOf` off `Log`'s published constructor and `warn` off `Queue`'s.** | 2 | 1 | 2 | 3 | 3 | code health by 3 | 3.1 |
+| 01a256c9-99f1-7242-b5d9-b67a67d15e53 | 3.0.0 |  | decision | **Keep every OTLP option, type and encoding inside the OTLP transport, so no other code knows OTLP.** | 4 | 2 | 3 | 7 | 8 | 2 by 5, 4 by 6 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b67bedb1366e | 3.0.0 |  | decision | **Remove `entryFormatter`, the option and the `conf` alias of `format` beside it.** | 2 | 1 | 2 | 3 | 3 | 1 by 4 | 1.0 |
+| 01a25712-7a4d-7418-986a-ee9c710cc0cc | 3.0.0 | 01a256c9-99f1-7242-b5d9-b67a67d15e53, 01a256c9-99f1-7242-b5d9-b67bedb1366e | owner | **Reach the comprehension floor: restructure option resolution, cross-module state and credential redaction so each reads whole in one place, and every scoring mean reaches 7.0.** | 4 | 2 | 4 | 8 | 8 | code health by 8 | 3.1 |
+| 01a256c9-99f1-7242-b5d9-b665ae7043ca | 3.0.0 |  | decision | **Remove the level-string shorthand from `Log` and `clone`.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
+| 01a256c9-99f1-7242-b5d9-b66635f66d9f | 3.0.0 |  |  | **Reject a `format` string other than `"text"` or `"json"` in the constructor.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
+| 01a256c9-99f1-7242-b5d9-b66709109791 | 3.0.0 |  |  | **Let per-call metadata win over `context` on a key collision.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
+| 01a256c9-99f1-7242-b5d9-b6689f6bc9e7 | 3.0.0 |  | decision | **Reject `user:pass@` in `otlpHttpBaseURI` beside an `Authorization` in `otlpAdditionalHeaders`, in the constructor.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
+| 01a256c9-99f1-7242-b5d9-b669aa11983d | 3.0.0 |  |  | **Require `spanName` whenever `otlpQueue` is set or inherited.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
+| 01a256c9-99f1-7242-b5d9-b66aa610728f | 3.0.0 |  | decision | **Write `MIGRATION.md`: one entry per 3.0.0 item, with the 2.x spelling and the 3.0.0 spelling.** | 1 | 2 | 2 | 3 | 3 | 1 by 8 | 2.0 |
+| 01a256c9-99f1-7242-b5d9-b66b07a6e5fb | 3.0.0 |  |  | **Retry only what OTLP/HTTP calls retryable: 429, 502, 503 and 504.** | 1 | 1 | 2 | 2 | 2 | 2 by 5 | 1.8 |
+| 01a256c9-99f1-7242-b5d9-b66c67b3e0fe | 3.0.0 |  |  | **Stop a child inheriting `spanName`.** | 1 | 1 | 2 | 2 | 1 | 4 by 4 | 1.8 |
+| 01a256c9-99f1-7242-b5d9-b66d5055a712 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b65debe9bc67 |  | **Allow `parentLog` with `traceparent`.** | 2 | 1 | 2 | 3 | 3 | 4 by 8 | 1.8 |
+| 01a256c9-99f1-7242-b5d9-b66e1b1a6303 | 3.0.0 |  |  | **Make `LogInt` `Logger` plus its own members, `enabled`, `flush` and `sampled` required.** | 1 | 1 | 2 | 2 | 2 | 4 by 5 | 1.7 |
+| 01a256c9-99f1-7242-b5d9-b66ff1bb7021 | 3.0.0 |  |  | **Attach a child's log records to its own span instead of the parent's.** | 2 | 1 | 2 | 3 | 2 | 4 by 6 | 1.6 |
+| 01a256c9-99f1-7242-b5d9-b67004779439 | 3.0.0 |  |  | **Keep the auth scheme when an allow-listed `authorization` records `REDACTED`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b6717756ed9a | 3.0.0 |  | principle | **Require `msTimestamp` in `EntryFormatterConf`, and have the built-in formatters return a value for an unknown level.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b6721d900f85 | 3.0.0 |  |  | **Rename `EntryFormatterConf` to `LogEntry`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b673ad4b3da1 | 3.0.0 |  | decision | **Default `colors` to `process.stdout.isTTY` when neither `NO_COLOR` nor `FORCE_COLOR` is set.** | 2 | 1 | 2 | 3 | 2 | 1 by 5 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b674a97f3861 | 3.0.0 |  |  | **Export metadata as typed OTLP attribute values instead of coercing every one to `stringValue`.** | 2 | 1 | 3 | 4 | 3 | 2 by 7 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b675dd77c60b | 3.0.0 |  |  | **Spell a redacted `url.full` the way OTel semconv asks: `https://REDACTED:REDACTED@host/x`.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b67656907f24 | 3.0.0 |  |  | **Give a `log.fetch` span `end({ error })`'s `error.type`: a string `code`, else `name`, else `"_OTHER"`.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b677a2a78bfd | 3.0.0 |  |  | **Make nothing throw after `end()`.** | 2 | 1 | 2 | 3 | 4 | 1 by 6 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b678c51d00fe | 3.0.0 |  |  | **Give the redaction sentinel its own name — `REDACTED by @larvit/log` or similar.** | 1 | 1 | 2 | 2 | 2 | 1 by 3 | 1.1 |
+| 01a256c9-99f1-7242-b5d9-b679291d3298 | 3.0.0 |  |  | **Merge a child's `context` per key with the parent's, as `clone()` does.** | 2 | 1 | 2 | 3 | 3 | 4 by 5 | 1.1 |
+| 01a256c9-99f1-7242-b5d9-b67ceb99c89c | 3.0.0 |  | decision | **Export OTLP metrics from instruments that aggregate for the caller.** | 3 | 2 | 2 | 5 | 8 | 2 by 7 | 0.8 |
+| 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 |  | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
+| 01a256c9-99f1-7242-b5d9-b67e679e30d7 | 3.0.0 |  |  | **Send `traceparent` cross-origin only to urls the caller lists, or record why not.** | 2 | 2 | 3 | 5 | 3 | 3 by 4 | 0.7 |
+| 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
 ## Details
-
-### 01a2574d-4316-7656-b594-9f84536583d8. Make the CI gate take far fewer job slots and far less wall-clock per push, without catching less.
-
-The CI gate is the plan's bottleneck. The `larvit` org's Free plan gives 20 concurrent hosted jobs, shared across the org, and each push to this repo takes 8 of them (`.github/workflows/push.yaml`: a five-version Node matrix, Browser-test, OTLP-test and Lint). With up to six chunks pushing branches at once, a run waits for slots: in run 48145573125 every job waited about 6.5 minutes, and the run took 9 m 47 s. Cancelling a branch's superseded run (PR #429) doesn't help, since the queue is different branches. Make a push take far fewer job slots and far less wall-clock, without the gate catching less. lilleman asked for it to go ahead of every item not already in progress.
-
-Measured on run 48144787264 on `main`, which didn't queue: 2 m 50 s wall-clock, 812 job-seconds over 8 jobs.
-
-| Step | Node job (×5) | Browser | OTLP | Lint |
-|---|---|---|---|---|
-| Runner setup and checkout | 5–9 s | 2 s | 5 s | 3 s |
-| Base image pull | 2 s | 17 s | 2 s | – |
-| `npm ci` | 37–42 s | 55 s | 56 s | 53 s |
-| Image export | 5 s | 8 s | 9 s | – |
-| `build-tests` (esbuild and tsc) | 5–6 s | 8 s | – | – |
-| Tests | 19 s | 70 s (about 23 s per engine) | 9 s | 3 s |
-| Job total | 91–105 s | 168 s | 93 s | 61 s |
-
-Evidence, from a proposal a subagent wrote on 2026-12-08; none of it is the prescribed repair:
-
-- `npm ci` installs the same 292 packages in all 8 jobs: about 6 of the 13.5 job-minutes per push.
-- The 1,133 other tests run in under 1 s together. About 18 s of each suite run goes to the 64 KiB body tests in `tests/otlp.test.ts` (about lines 406–408, 1819 and 1830), in all five Node jobs and all three browser engines: about 2.6 job-minutes per push. One `log.info("d".repeat(70000))` seems to take about 3 s, once before the console line and once on the OTLP path. If something in the library scales superlinearly with an entry's length, such as a credential redaction scan, that is a defect a consumer hits, not only test cost. Find the cause before changing the tests. `larv-review places` names `credentials/query.ts` `NestedQueryReader.pair` and `credentials/query-userinfo-runs.ts` `pairsInUserinfoRuns` as hard to read; where the fix touches either, make it easier to read.
-- One job that builds the image and installs once, then runs lint, `build-tests` and every runtime against that one build, was estimated at about 2 job-minutes and about 2 minutes wall-clock per push. Today Node 18 tests its own build, not the one `publish.yaml` publishes.
-- 78 of the last 200 commits on `main` changed only Markdown.
-- dev-factory's own guidance: `~/dev-factory/docs/decisions.md` → "tests: CI runs the suite through `ci.sh`…" (one script, one check, that runs locally as in CI), `skills/larv-review/SKILL.md` → "Test inventory" and "Markdown only", and README goal 1.5: a faster gate helps "only while it still catches every defect the slower one did".
-
-Constraints:
-
-- Keep proving Node 18 to 26, the three browser engines and a real collector, as README → Development says CI does.
-- `publish.yaml` publishes the `tested-build` artifact of a passing Push run for the release's exact commit, so every `main` commit still gets the whole gate and that upload. Never skip or cancel on `main`.
-- Branch protection requires the checks named "Build-and-test (18)" through "(26)", Browser-test, OTLP-test and Lint. A check that never reports blocks a merge, so a `paths-ignore` filter is out. Changing the required names needs lilleman in the repo's settings as the change merges: say so in the chunk's summary, with the exact new names.
-- The `concurrency` group PR #429 added stays.
-
-Touches:
-
-- `.github/workflows/push.yaml`
-- `.github/workflows/publish.yaml`
-- `release-tooling/test-in-docker.py`
-- `release-tooling/test-browser.mjs`
-- `Dockerfile`
-- `package.json`: `scripts` (small)
-- `tests/otlp.test.ts`: lines 395-410 (small), lines 1810-1835 (small)
-- `README.md`: `## Development` (small)
 
 ### 01a25711-fdf6-7795-9c3d-d5af76606cf3. Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.
 
