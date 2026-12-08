@@ -528,9 +528,8 @@ the few core modules it imports, 2652 bytes gzipped in all, so it never loads `i
 that doesn't import it doesn't load anything new. One consequence: the once-per-sink record of written
 warnings exists once per bundle.
 
-2026-12-08, the implementing agent: uglify-js also compresses the bundle, and shortens every
-top-level name except the exports', as `release-tooling/bundle.mjs` says; see "`index.js` is
-budgeted at 13 KB gzipped".
+2026-12-08, the implementing agent: uglify-js also compresses the bundle and shortens its
+top-level names, and the source maps carry the sources.
 
 ## The OpenTelemetry adapter exports a span through the `Log` handed to `runWithLog`, redacted as a `log.fetch` span is
 
@@ -624,12 +623,13 @@ the clock and the console sinks are injectable.
 ## `index.js` is budgeted at 13 KB gzipped
 
 2026-12-08, the implementing agent, under the plan item that let it shrink the build or restate
-the budget: README → Footprint budgets `index.js` at 13 KB gzipped, where it said 10 KB. Measured
-in the repo's container image, the build was 14212 bytes. uglify-js now also compresses, and
-shortens every top-level name except the exports', which brought it to 12619 bytes, its
-`sourceMappingURL` comment included. Getting under 10 KB would cut 2.4 KB more, about a fifth of
-the bundle, which means dropping features the goals ask for. The maintainer accepted the transports
-over budget on 2026-11-15. Serves README → Goals #2, which outranks #5; 13 KB keeps a budget that a
-new feature has to argue its bytes against. Valid until 3.0.0 deletes the deprecated options, whose
-code makes up about a tenth of the minified bundle: that release's review measures `index.js` again
-and tightens the budget to what it measures.
+the budget: README → Footprint budgets `index.js` at 13 KB gzipped, 13312 bytes, where it said
+10 KB. Measured in the repo's container image with `gzip -9`, `index.js` was 14212 bytes before
+this change. uglify-js now also compresses, and shortens every top-level name but the exports',
+which brought it to 12619 bytes, its `sourceMappingURL` comment included. Getting under 10240
+bytes would take 2379 more off, a fifth of the file, and this change found no way to do that
+short of removing code the goals ask for. The maintainer accepted the `transports` option taking
+`index.js` over the 10 KB budget on 2026-11-15. Serves README → Goals #2, which outranks #5; 13 KB
+keeps a budget that a new feature has to argue its bytes against. Valid until 3.0.0 deletes the
+deprecated options: `todo.md` item 01a2571e-dc59-77b4-8c3d-c645a338d135 then measures `index.js` again
+and tightens the budget.
