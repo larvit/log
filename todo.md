@@ -18,7 +18,6 @@
 | 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 |  |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b6542c9e9f04 | 2.7.0 |  | principle | **Test export and `log.fetch` against a real server in a browser.** | 2 | 1 | 1 | 2 | 5 | 3.1 by 6 | 1.2 |
 | 01a256c9-99f1-7242-b5d9-b6557a231bb9 | 2.7.0 |  |  | **Honour a collector's `Retry-After` before retrying a batch.** | 2 | 1 | 2 | 3 | 2 | 2 by 4 | 1.2 |
 | 01a256c9-99f1-7242-b5d9-b64838e8ff78 | 2.7.0 |  |  | **Hand a custom transport's `span` method a span in a consumer's shape, and each transport its own copy of an entry and a span.** | 3 | 2 | 3 | 6 | 5 | 1 by 4, 4 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
@@ -244,20 +243,6 @@ Touches:
 - `package-lock.json`
 - `release-tooling/test-hermes.mjs`
 - `e2e-tests/run-hermes-tests.mjs`
-- `README.md`: `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b6542c9e9f04. Test export and `log.fetch` against a real server in a browser.
-
-The browser run stubs `globalThis.fetch`, so the 64 KiB `keepalive` cap and the CORS preflight are
-never exercised. A `fetch` passed to `otlpTransport` lets a test skip the global swap, but does not close this gap. `~/.claude/principles/frontend.md` →
-testability.
-
-The browser test's own file is not predictable; `tests/browser-server.test.ts` stands in for it.
-Touches:
-
-- `e2e-tests/run-browser-tests.mjs`
-- `tests/browser-server.test.ts`
-- `release-tooling/gate.mjs`: lines 93-93 (small)
 - `README.md`: `## Development` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b6557a231bb9. Honour a collector's `Retry-After` before retrying a batch.
