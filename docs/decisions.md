@@ -717,22 +717,27 @@ author:
 Serves README → Goals #1 and #4. Valid while a `Log` keeps its own span as an `OtlpSpan`; `todo.md`
 item 01a256c9-99f1-7242-b5d9-b67a67d15e53 moves OTLP into the OTLP transport in 3.0.0.
 
-## A `tracestate` is handed on unchanged, read as OpenTelemetry JS reads one, through `log.traceHeaders()`
+## `log.traceHeaders()` hands on a `tracestate`, each member held to W3C's grammar and to OpenTelemetry JS's two limits
 
-2026-12-09, by the implementer of `todo.md` item 01a256c9-99f1-7242-b5d9-b662a90f03ff, the spelling by a panel of three
-readers seated from README → Audience.
+2026-12-09, by the implementing agent. A panel of three
+readers seated from README → Audience chose the method's name and shape.
 
-- **Unchanged.** This library has no vendor state of its own, so it doesn't add, move or drop a
-  valid member. W3C Trace Context orders members by who wrote last, and one that writes none keeps the
-  order.
+- **Each valid member as it came.** This library has no vendor state of its own, so it doesn't
+  add, move or rewrite a member; it drops only the whitespace around one. W3C Trace Context orders
+  members by who wrote last, and a service that writes none keeps the order. A repeated key is
+  handed on as it came too, though W3C allows a key once: dropping one costs bytes of `index.js`.
+  A propagator under `runWithLog` sends such a key once, since OpenTelemetry's `TraceState` keeps
+  one value per key.
 - **Read only beside a `traceparent` the `Log` joins,** as W3C Trace Context asks: with a
   `parentLog`, or a missing or malformed `traceparent`, the option is ignored.
-- **The limits are those of `TraceState` in `@opentelemetry/core`,** the reader most services
-  beside this one run: a member that breaks W3C's key or value grammar is skipped, as is each past
-  the 32nd and each that would take the header past 512 characters. W3C lets a reader drop an
-  invalid entry or the whole header; skipping one keeps the other vendors' state.
+- **The member grammar and the two numbers are those of `TraceState` in `@opentelemetry/core`,**
+  OpenTelemetry's own reader for JavaScript: a member that breaks W3C's key or value grammar is
+  skipped, as is each past the 32nd and each that would take the header past 512 characters. W3C
+  lets a reader drop an invalid entry or the whole header. `TraceState` in v1.30.1 drops a whole
+  header over 512 characters, and on `main`, read 2026-12-09, it skips the members that don't
+  fit, as this library does: skipping a member keeps the other vendors' state.
 - **`log.traceHeaders()` returns `{ traceparent }`, with `tracestate` only where there is one.**
-  All three readers chose it over a `log.tracestate()` method and a `log.tracestate` field, each
+  All three readers chose that method over a `log.tracestate()` method and a `log.tracestate` field, each
   returning `""`: W3C asks a sender to avoid an empty `tracestate`, and one call can't hand on one
   header without the other. `log.traceparent()` stays.
 - **No `parseTracestate` export.** Only `openSpan` reads the header, and README → Goals #2 counts
