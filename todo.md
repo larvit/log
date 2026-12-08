@@ -10,20 +10,20 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 01a25711-fdf6-7795-9c3d-d5af76606cf3 | 2.7.0 |  | defect | **Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.** | 1 | 1 | 2 | 2 | 2 | 6 by 3 | 4.7 |
-| 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a2574d-4316-7656-b594-9f84536583d8 | 2.7.0 |  | owner | **Make the CI gate take far fewer job slots and far less wall-clock per push, without catching less.** | 4 | 2 | 2 | 6 | 6 |  | 0.0 |
+| 01a25711-fdf6-7795-9c3d-d5af76606cf3 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | defect | **Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.** | 1 | 1 | 2 | 2 | 2 | 6 by 3 | 4.7 |
+| 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
-| 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 |  | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f, 01a2574d-4316-7656-b594-9f84536583d8 |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64fd4bfbd51 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Set a log record's `flags` to the W3C trace flags.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65debe9bc67 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Deprecate `parentLog` together with `traceparent`.** | 1 | 1 | 2 | 2 | 2 | 4 by 4 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.7.0 |  |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
@@ -69,6 +69,48 @@
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 | 01a2574d-4316-7656-b594-9f84536583d8 | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
 ## Details
+
+### 01a2574d-4316-7656-b594-9f84536583d8. Make the CI gate take far fewer job slots and far less wall-clock per push, without catching less.
+
+The CI gate is the plan's bottleneck. The `larvit` org's Free plan gives 20 concurrent hosted jobs, shared across the org, and each push to this repo takes 8 of them (`.github/workflows/push.yaml`: a five-version Node matrix, Browser-test, OTLP-test and Lint). With up to six chunks pushing branches at once, a run waits for slots: in run 48145573125 every job waited about 6.5 minutes, and the run took 9 m 47 s. Cancelling a branch's superseded run (PR #429) doesn't help, since the queue is different branches. Make a push take far fewer job slots and far less wall-clock, without the gate catching less. lilleman asked for it to go ahead of every item not already in progress.
+
+Measured on run 48144787264 on `main`, which didn't queue: 2 m 50 s wall-clock, 812 job-seconds over 8 jobs.
+
+| Step | Node job (×5) | Browser | OTLP | Lint |
+|---|---|---|---|---|
+| Runner setup and checkout | 5–9 s | 2 s | 5 s | 3 s |
+| Base image pull | 2 s | 17 s | 2 s | – |
+| `npm ci` | 37–42 s | 55 s | 56 s | 53 s |
+| Image export | 5 s | 8 s | 9 s | – |
+| `build-tests` (esbuild and tsc) | 5–6 s | 8 s | – | – |
+| Tests | 19 s | 70 s (about 23 s per engine) | 9 s | 3 s |
+| Job total | 91–105 s | 168 s | 93 s | 61 s |
+
+Evidence, from a proposal a subagent wrote on 2026-12-08; none of it is the prescribed repair:
+
+- `npm ci` installs the same 292 packages in all 8 jobs: about 6 of the 13.5 job-minutes per push.
+- The 1,133 other tests run in under 1 s together. About 18 s of each suite run goes to the 64 KiB body tests in `tests/otlp.test.ts` (about lines 406–408, 1819 and 1830), in all five Node jobs and all three browser engines: about 2.6 job-minutes per push. One `log.info("d".repeat(70000))` seems to take about 3 s, once before the console line and once on the OTLP path. If something in the library scales superlinearly with an entry's length, such as a credential redaction scan, that is a defect a consumer hits, not only test cost. Find the cause before changing the tests. `larv-review places` names `credentials/query.ts` `NestedQueryReader.pair` and `credentials/query-userinfo-runs.ts` `pairsInUserinfoRuns` as hard to read; where the fix touches either, make it easier to read.
+- One job that builds the image and installs once, then runs lint, `build-tests` and every runtime against that one build, was estimated at about 2 job-minutes and about 2 minutes wall-clock per push. Today Node 18 tests its own build, not the one `publish.yaml` publishes.
+- 78 of the last 200 commits on `main` changed only Markdown.
+- dev-factory's own guidance: `~/dev-factory/docs/decisions.md` → "tests: CI runs the suite through `ci.sh`…" (one script, one check, that runs locally as in CI), `skills/larv-review/SKILL.md` → "Test inventory" and "Markdown only", and README goal 1.5: a faster gate helps "only while it still catches every defect the slower one did".
+
+Constraints:
+
+- Keep proving Node 18 to 26, the three browser engines and a real collector, as README → Development says CI does.
+- `publish.yaml` publishes the `tested-build` artifact of a passing Push run for the release's exact commit, so every `main` commit still gets the whole gate and that upload. Never skip or cancel on `main`.
+- Branch protection requires the checks named "Build-and-test (18)" through "(26)", Browser-test, OTLP-test and Lint. A check that never reports blocks a merge, so a `paths-ignore` filter is out. Changing the required names needs lilleman in the repo's settings as the change merges: say so in the chunk's summary, with the exact new names.
+- The `concurrency` group PR #429 added stays.
+
+Touches:
+
+- `.github/workflows/push.yaml`
+- `.github/workflows/publish.yaml`
+- `release-tooling/test-in-docker.py`
+- `release-tooling/test-browser.mjs`
+- `Dockerfile`
+- `package.json`: `scripts` (small)
+- `tests/otlp.test.ts`: lines 395-410 (small), lines 1810-1835 (small)
+- `README.md`: `## Development` (small)
 
 ### 01a25711-fdf6-7795-9c3d-d5af76606cf3. Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.
 
@@ -117,48 +159,6 @@ Touches:
 - `.github/workflows/push.yaml`: `Lint` (small)
 - `README.md`: `## Development` (small)
 - `AGENTS.md`: `## Working here` (small)
-
-### 01a2574d-4316-7656-b594-9f84536583d8. Make the CI gate take far fewer job slots and far less wall-clock per push, without catching less.
-
-The CI gate is the plan's bottleneck. The `larvit` org's Free plan gives 20 concurrent hosted jobs, shared across the org, and each push to this repo takes 8 of them (`.github/workflows/push.yaml`: a five-version Node matrix, Browser-test, OTLP-test and Lint). With up to six chunks pushing branches at once, a run waits for slots: in run 48145573125 every job waited about 6.5 minutes, and the run took 9 m 47 s. Cancelling a branch's superseded run (PR #429) doesn't help, since the queue is different branches. Make a push take far fewer job slots and far less wall-clock, without the gate catching less. lilleman asked for it to go ahead of every item not already in progress.
-
-Measured on run 48144787264 on `main`, which didn't queue: 2 m 50 s wall-clock, 812 job-seconds over 8 jobs.
-
-| Step | Node job (×5) | Browser | OTLP | Lint |
-|---|---|---|---|---|
-| Runner setup and checkout | 5–9 s | 2 s | 5 s | 3 s |
-| Base image pull | 2 s | 17 s | 2 s | – |
-| `npm ci` | 37–42 s | 55 s | 56 s | 53 s |
-| Image export | 5 s | 8 s | 9 s | – |
-| `build-tests` (esbuild and tsc) | 5–6 s | 8 s | – | – |
-| Tests | 19 s | 70 s (about 23 s per engine) | 9 s | 3 s |
-| Job total | 91–105 s | 168 s | 93 s | 61 s |
-
-Evidence, from a proposal a subagent wrote on 2026-12-08; none of it is the prescribed repair:
-
-- `npm ci` installs the same 292 packages in all 8 jobs: about 6 of the 13.5 job-minutes per push.
-- The 1,133 other tests run in under 1 s together. About 18 s of each suite run goes to the 64 KiB body tests in `tests/otlp.test.ts` (about lines 406–408, 1819 and 1830), in all five Node jobs and all three browser engines: about 2.6 job-minutes per push. One `log.info("d".repeat(70000))` seems to take about 3 s, once before the console line and once on the OTLP path. If something in the library scales superlinearly with an entry's length, such as a credential redaction scan, that is a defect a consumer hits, not only test cost. Find the cause before changing the tests. `larv-review places` names `credentials/query.ts` `NestedQueryReader.pair` and `credentials/query-userinfo-runs.ts` `pairsInUserinfoRuns` as hard to read; where the fix touches either, make it easier to read.
-- One job that builds the image and installs once, then runs lint, `build-tests` and every runtime against that one build, was estimated at about 2 job-minutes and about 2 minutes wall-clock per push. Today Node 18 tests its own build, not the one `publish.yaml` publishes.
-- 78 of the last 200 commits on `main` changed only Markdown.
-- dev-factory's own guidance: `~/dev-factory/docs/decisions.md` → "tests: CI runs the suite through `ci.sh`…" (one script, one check, that runs locally as in CI), `skills/larv-review/SKILL.md` → "Test inventory" and "Markdown only", and README goal 1.5: a faster gate helps "only while it still catches every defect the slower one did".
-
-Constraints:
-
-- Keep proving Node 18 to 26, the three browser engines and a real collector, as README → Development says CI does.
-- `publish.yaml` publishes the `tested-build` artifact of a passing Push run for the release's exact commit, so every `main` commit still gets the whole gate and that upload. Never skip or cancel on `main`.
-- Branch protection requires the checks named "Build-and-test (18)" through "(26)", Browser-test, OTLP-test and Lint. A check that never reports blocks a merge, so a `paths-ignore` filter is out. Changing the required names needs lilleman in the repo's settings as the change merges: say so in the chunk's summary, with the exact new names.
-- The `concurrency` group PR #429 added stays.
-
-Touches:
-
-- `.github/workflows/push.yaml`
-- `.github/workflows/publish.yaml`
-- `release-tooling/test-in-docker.py`
-- `release-tooling/test-browser.mjs`
-- `Dockerfile`
-- `package.json`: `scripts` (small)
-- `tests/otlp.test.ts`: lines 395-410 (small), lines 1810-1835 (small)
-- `README.md`: `## Development` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b68027850480. Make the source run under Node's type stripping, and keep it so.
 
