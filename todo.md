@@ -592,9 +592,15 @@ CHANGELOG.md → Unreleased → Action needed. `MIGRATION.md` needs an entry for
 Open: the semconv registry for `http.request.method` says an instrumentation that may turn valid
 methods into `_OTHER` MUST offer a way to override the list of known methods. The override replaces
 the list rather than adding to it, and is named `OTEL_INSTRUMENTATION_HTTP_KNOWN_METHODS` where an
-environment variable sets it. Goal 10 (No hidden global context) rules out reading that variable,
-so an override would be an option. Whether to offer one weighs Goal 6 (Correct OTLP: leave out what
-cannot be done to the spec) against Goal 2's counter-signal, a growing number of documented options.
+environment variable sets it. Goal 6 is a Maintain goal, so 3.0.0 can't ship `_OTHER` without that
+override. Who needs it: an app developer whose API takes a method such as `PURGE` or `PROPFIND`, and
+whoever reads that app's telemetry, who would see each such call named `HTTP`. Both paths meet Goal 6:
+
+- Ship `_OTHER` with an override the caller passes as an option, since Goal 10 (No hidden global
+  context) rules out reading the variable. Goals 1 and 2 then decide the option's name and where it
+  lives, and the README's `http.request.method` row that 2.7.0 ships names the option.
+- Drop the `_OTHER` half: keep recording the method as sent, and say in README which semconv rule
+  that leaves unmet. The 2.7.0 announcement of `_OTHER` is then withdrawn.
 
 Sources: https://github.com/open-telemetry/semantic-conventions/blob/main/model/http/registry.yaml
 and docs/http/http-spans.md in the same repo.
