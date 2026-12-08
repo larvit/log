@@ -394,7 +394,7 @@ test("Queue batches by time and by size, with keepalive under the browser cap", 
 	t.strictEqual(calls[0].keepalive, true, "a batch under 64 KiB is sent with keepalive");
 
 	calls.length = 0;
-	// No console line: in Push run 48144787264 a GitHub runner took seconds over each such line, and each job's log ends at this one.
+	// No console line for the 70 KB entry below: in Push run 48144787264 the Node 26 job's log ends at that line, and the step ran 19 s longer.
 	const sized = new Log({ clock, otlpQueue: new Queue({ batchDelayMs: 10000, clock, fetch, maxBatchBytes: 3000, otlpHttpBaseURI: "http://127.0.0.1:4318" }), stderr: () => {}, stdout: () => {} });
 
 	sized.info("a".repeat(700));
@@ -414,7 +414,7 @@ test("Queue batches by time and by size, with keepalive under the browser cap", 
 // The payload a record of this text makes, as the queue is handed it, and the bytes it counts for.
 function recordPayload(text: string): { bytes: number, payload: OtlpPayload } {
 	let payload: OtlpPayload | undefined;
-	// No console line, as for `sized` above: a caller's text runs to 80 KB.
+	// No console line, for the reason at `sized` above: a caller's text runs to 80 KB.
 	const log = new Log({ clock: fakeClock(), otlpQueue: { enqueue: handed => { payload = handed; }, flush: async () => {} }, stderr: () => {}, stdout: () => {} });
 
 	log.info(text);
