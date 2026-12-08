@@ -3,8 +3,8 @@
 // telemetry. The collector is the OTLP reference implementation, so this validates the hand-rolled
 // protobuf encoder against the spec itself, a stronger oracle than the in-suite decoder.
 //
-// Needs Docker + Node. `npm test` runs this script, under a container name of its own, beside
-// the index.js the gate built. OTLP_CONTAINER, OTLP_IMAGE and OTLP_PORT set the container name, the collector
+// Needs Docker + Node. `npm test` runs this script, under a container name of its own, once the
+// gate has copied the index.js it built into the repo's root. OTLP_CONTAINER, OTLP_IMAGE and OTLP_PORT set the container name, the collector
 // image and the host port, which is otherwise a free one. The default image is pinned to an exact
 // version for reproducibility.
 

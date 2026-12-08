@@ -592,7 +592,7 @@ locally as `.github/workflows/push.yaml` does.
   esbuild and tsc run on Node 18 to 24: no consumer builds this package, and a contributor builds
   in the `Dockerfile`'s image.
 - **`gate.mjs` names all five Node images, and Renovate keeps each on its major.** The `Dockerfile`'s
-  default, which Renovate may move to a new major, picks the Node only of `npm run test-mutation`.
+  default, which Renovate may move to a new major, is the Node of `npm run test-mutation` alone.
 - **A branch that changes only Markdown skips the tests and reports green,** since no test, build
   or lint step reads a Markdown file, and 78 of 200 commits on `main` changed only Markdown. A
   `paths-ignore` filter would leave the required check unreported and block the merge. `main` never

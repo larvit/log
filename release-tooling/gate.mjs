@@ -5,7 +5,7 @@ import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 
-// Renovate bumps each image's patch version, never its major.
+// Renovate bumps each image within its major.
 const NEWEST_NODE_IMAGE = "node:26.14.0-bookworm-slim";
 const OLDER_NODE_IMAGES = ["node:18.20.8-bookworm-slim", "node:20.20.2-bookworm-slim", "node:22.23.5-bookworm-slim", "node:24.23.0-bookworm-slim"];
 const PACKAGE_FILES = ["index.js", "index.js.map", "otel.js", "otel.js.map", "types"];
@@ -50,7 +50,7 @@ function groupRuns(pid) {
 
 // A `docker run` killed while it makes its container leaves that container behind. So a stage that is
 // a `docker run` is not killed: removing its container ends it. A stage has ended once no process of
-// its group runs, since one that runs docker itself, as the collector tests do, may still be making one.
+// its group runs: the collector tests run docker themselves, and may still be making a container.
 async function stop(child) {
 	if (child.spawnargs[1] !== "run") child.kill();
 	while (groupRuns(child.pid)) {
