@@ -48,12 +48,13 @@
 | 01a256c9-99f1-7242-b5d9-b66b07a6e5fb | 3.0.0 |  |  | **Retry only what OTLP/HTTP calls retryable: 429, 502, 503 and 504.** | 1 | 1 | 2 | 2 | 2 | 2 by 5 | 1.8 |
 | 01a256c9-99f1-7242-b5d9-b66c67b3e0fe | 3.0.0 |  |  | **Stop a child inheriting `spanName`.** | 1 | 1 | 2 | 2 | 1 | 4 by 4 | 1.8 |
 | 01a256c9-99f1-7242-b5d9-b66d5055a712 | 3.0.0 |  |  | **Allow `parentLog` with `traceparent`.** | 2 | 1 | 2 | 3 | 3 | 4 by 8 | 1.8 |
+| 01a256c9-99f1-7242-b5d9-b673ad4b3da1 | 3.0.0 |  | decision | **Default `colors` to `process.stdout.isTTY` when neither `NO_COLOR` nor `FORCE_COLOR` is set.** | 2 | 1 | 2 | 3 | 2 | 1 by 5 | 1.5 |
+| 01a2571e-dc59-77b4-8c3d-c645a338d135 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b665ae7043ca, 01a256c9-99f1-7242-b5d9-b669aa11983d, 01a256c9-99f1-7242-b5d9-b673ad4b3da1, 01a256c9-99f1-7242-b5d9-b67a67d15e53, 01a256c9-99f1-7242-b5d9-b67bedb1366e | decision | **Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 13 KB gzipped".** | 1 | 2 | 1 | 2 | 1 | 5 by 4 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b66e1b1a6303 | 3.0.0 |  |  | **Make `LogInt` `Logger` plus its own members, `enabled`, `flush` and `sampled` required.** | 1 | 1 | 2 | 2 | 2 | 4 by 5 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b66ff1bb7021 | 3.0.0 |  |  | **Attach a child's log records to its own span instead of the parent's.** | 2 | 1 | 2 | 3 | 2 | 4 by 6 | 1.6 |
 | 01a256c9-99f1-7242-b5d9-b67004779439 | 3.0.0 |  |  | **Keep the auth scheme when an allow-listed `authorization` records `REDACTED`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6717756ed9a | 3.0.0 |  | principle | **Require `msTimestamp` in `EntryFormatterConf`, and have the built-in formatters return a value for an unknown level.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6721d900f85 | 3.0.0 |  |  | **Rename `EntryFormatterConf` to `LogEntry`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b673ad4b3da1 | 3.0.0 |  | decision | **Default `colors` to `process.stdout.isTTY` when neither `NO_COLOR` nor `FORCE_COLOR` is set.** | 2 | 1 | 2 | 3 | 2 | 1 by 5 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b674a97f3861 | 3.0.0 |  |  | **Export metadata as typed OTLP attribute values instead of coercing every one to `stringValue`.** | 2 | 1 | 3 | 4 | 3 | 2 by 7 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b675dd77c60b | 3.0.0 |  |  | **Spell a redacted `url.full` the way OTel semconv asks: `https://REDACTED:REDACTED@host/x`.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b67656907f24 | 3.0.0 |  |  | **Give a `log.fetch` span `end({ error })`'s `error.type`: a string `code`, else `name`, else `"_OTHER"`.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
@@ -64,7 +65,6 @@
 | 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 |  | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67e679e30d7 | 3.0.0 |  |  | **Send `traceparent` cross-origin only to urls the caller lists, or record why not.** | 2 | 2 | 3 | 5 | 3 | 3 by 4 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
-| 01a2571e-dc59-77b4-8c3d-c645a338d135 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b665ae7043ca, 01a256c9-99f1-7242-b5d9-b669aa11983d, 01a256c9-99f1-7242-b5d9-b673ad4b3da1, 01a256c9-99f1-7242-b5d9-b67a67d15e53, 01a256c9-99f1-7242-b5d9-b67bedb1366e | decision | **Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 13 KB gzipped".** | 1 | 2 | 1 | 2 | 1 | 5 by 4 | 1.7 |
 
 ## Details
 
@@ -646,6 +646,19 @@ Default to `"unnamed-span"` for both derivations.
 Settings inherit from `parentLog`, the span nests under the upstream `traceparent`. This is the
 request-handler case; today it silently loses the trace.
 
+### 01a256c9-99f1-7242-b5d9-b673ad4b3da1. Default `colors` to `process.stdout.isTTY` when neither `NO_COLOR` nor `FORCE_COLOR` is set.
+
+A browser, with no `process`, defaults to off. The TTY detection and its tests are in commit
+9706b0a.
+
+### 01a2571e-dc59-77b4-8c3d-c645a338d135. Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 13 KB gzipped".
+
+The decision "`index.js` is budgeted at 13 KB gzipped" restated README → Footprint's 10 KB budget as 13 KB, against Goals #5's signal that the budgets hold or tighten, while `index.js` still carries 2.x's deprecated options. Once the 3.0.0 items this one is blocked by have landed, measure the build: `npm run build` in the repo's container image, then `gzip -9c index.js | wc -c`. Set the budget to that measure rounded up to the next whole KB, and revise or end the decision to match.
+
+Touches:
+- `README.md`: `## Footprint` (small)
+- `docs/decisions.md`: `` ## `index.js` is budgeted at 13 KB gzipped `` (small)
+
 ### 01a256c9-99f1-7242-b5d9-b66ff1bb7021. Attach a child's log records to its own span instead of the parent's.
 
 OTel's rule is that a record carries the active span, and a child's `log.fetch` spans already nest
@@ -666,11 +679,6 @@ Functional core, imperative shell.
 ### 01a256c9-99f1-7242-b5d9-b6721d900f85. Rename `EntryFormatterConf` to `LogEntry`.
 
 It is an entry, and the option it was named after is gone.
-
-### 01a256c9-99f1-7242-b5d9-b673ad4b3da1. Default `colors` to `process.stdout.isTTY` when neither `NO_COLOR` nor `FORCE_COLOR` is set.
-
-A browser, with no `process`, defaults to off. The TTY detection and its tests are in commit
-9706b0a.
 
 ### 01a256c9-99f1-7242-b5d9-b674a97f3861. Export metadata as typed OTLP attribute values instead of coercing every one to `stringValue`.
 
@@ -741,11 +749,3 @@ Every tab builds a `Queue` on the same `localStorage` key: each loads another ta
 then overwrites or removes the key on every change, so offline records go twice and a tab that drains
 first deletes another's backlog. README's "one `Queue` per `key` per process" is advice a web app
 cannot follow. `~/.claude/principles/frontend.md` → Prefer state in the URL first, backend second.
-
-### 01a2571e-dc59-77b4-8c3d-c645a338d135. Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 13 KB gzipped".
-
-The decision "`index.js` is budgeted at 13 KB gzipped" restated README → Footprint's 10 KB budget as 13 KB, against Goals #5's signal that the budgets hold or tighten, while `index.js` still carries 2.x's deprecated options. Once 3.0.0's removals of deprecated code from `index.js` have landed, the items this one is blocked by, measure the build: `npm run build` in the repo's container image, then `gzip -9c index.js | wc -c`. Set the budget no looser than that measure, tightening it toward 10 KB, and revise or end the decision to match.
-
-Touches:
-- `README.md`: `## Footprint` (small)
-- `docs/decisions.md`: `` ## `index.js` is budgeted at 13 KB gzipped `` (small)
