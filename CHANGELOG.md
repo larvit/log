@@ -110,6 +110,11 @@ change in your code, now or before 3.0.0.
 - **Expect a log record to reach the collector twice at times.** A batch the collector stored before
   a network error, timeout or 5xx is sent again, and OTLP gives a log record no id to deduplicate
   on. README → Queue exports says when it happens.
+- **Expect a batch near 64 KiB to arrive from a browser page with other `keepalive` requests in
+  flight.** A browser caps the `keepalive` requests in flight on a page at 64 KiB together, and
+  refused such a batch as a network error, on every retry. A send the browser refuses with
+  `keepalive` now goes again at once without it, so a network error costs two attempts before the
+  queue reports it. Every response's body is now read, as Chromium counts a request until then.
 
 ## v2.6.1
 
