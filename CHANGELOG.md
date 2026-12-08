@@ -66,6 +66,11 @@ change in your code, now or before 3.0.0.
 
 ### Everything else
 
+- **A `Log` hands on the W3C `tracestate` it is given.** Pass the incoming header as the new
+  `tracestate` option beside `traceparent`: children inherit it, `log.fetch` sends it,
+  `@larvit/log/otel` puts it in the span context, and the new `log.traceHeaders()` returns
+  `{ traceparent }`, with `tracestate` where the trace has one, for a client that is not `fetch`.
+  A member that breaks W3C's rules is left out, as is each past the 32nd or past 512 characters.
 - **Sample new traces by ratio with `traceSampleRatio`.** A number from `0` to `1`: a `Log` that
   starts a trace exports its spans for about that share of traces, decided from the trace id. An
   unsampled trace passes `00` on and still exports every log entry. An incoming `traceparent`'s flag
