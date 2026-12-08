@@ -14,7 +14,6 @@
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
-| 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 |  |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
 | 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
@@ -53,6 +52,7 @@
 | 01a256c9-99f1-7242-b5d9-b678c51d00fe | 3.0.0 |  |  | **Give the redaction sentinel its own name — `REDACTED by @larvit/log` or similar.** | 1 | 1 | 2 | 2 | 2 | 1 by 3 | 1.1 |
 | 01a256c9-99f1-7242-b5d9-b679291d3298 | 3.0.0 |  |  | **Merge a child's `context` per key with the parent's, as `clone()` does.** | 2 | 1 | 2 | 3 | 3 | 4 by 5 | 1.1 |
 | 01a257b8-0022-7743-bb0f-4e46bcb7b0b4 | 3.0.0 |  | decision | **Default an export queue's `report` to `console.warn`, so its failure lines read as warnings.** | 1 | 1 | 2 | 2 | 1 | 1 by 2 | 1.0 |
+| 01a257d8-7335-7205-9db1-f9f0f923e6ff | 3.0.0 |  |  | **Record `log.fetch`'s `http.request.method` and `error.type` as HTTP semconv does: `_OTHER` for an unknown method, and the status code on a 4xx or 5xx response.** | 2 | 1 | 2 | 3 | 3 | 2 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b67ceb99c89c | 3.0.0 |  | decision | **Export OTLP metrics from instruments that aggregate for the caller.** | 3 | 2 | 2 | 5 | 8 | 2 by 7 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 |  | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67e679e30d7 | 3.0.0 |  |  | **Send `traceparent` cross-origin only to urls the caller lists, or record why not.** | 2 | 2 | 3 | 5 | 3 | 3 by 4 | 0.7 |
@@ -129,18 +129,6 @@ Touches:
 - `package.json`: lines 10-23 (small)
 - `release-tooling/test-node.mjs`
 - `README.md`: `## Audience` (small), `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b65187f53241. Name a `log.fetch` span and its errors as HTTP semconv does.
-
-That is `{method}` alone without a url template, where today it is `{method} {host}`; an unknown
-method as `_OTHER` with `http.request.method_original`; and `error.type` set to the status code on a
-4xx or 5xx.
-
-Touches:
-
-- `tracing/fetch.ts`: `sendTraced`, `requestAttributes`, `responseAttributes` (small), `tracedFetch` (small)
-- `README.md`: `` ## `log.fetch` in depth ``
-- `tests/fetch.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b652c52d30c8. Let a consumer sample by ratio.
 
@@ -557,6 +545,48 @@ fault that leaves the app working a warning, as a failed or dropped export does.
 `console.warn`. The change takes `MIGRATION.md`'s entry, which README → Audience asks of a break.
 Principle: `logging.md`, Levels. `docs/decisions.md` → "The six levels and the console's `stderr`
 stay, and an export queue's `report` defaults to `console.warn` from 3.0.0" holds the reasoning.
+
+### 01a257d8-7335-7205-9db1-f9f0f923e6ff. Record `log.fetch`'s `http.request.method` and `error.type` as HTTP semconv does: `_OTHER` for an unknown method, and the status code on a 4xx or 5xx response.
+
+Today `http.request.method` records the method upper-cased, whatever it is, so a misspelt or custom
+method lands in a field that HTTP semconv keeps to its known list: `CONNECT`, `DELETE`, `GET`,
+`HEAD`, `OPTIONS`, `PATCH`, `POST`, `PUT`, `QUERY` and `TRACE`. Semconv asks for `_OTHER` there, with
+the method as sent in `http.request.method_original`, and names such a span `HTTP`. Its methods are
+case-sensitive, and an instrumentation that records a canonical spelling, as the upper-casing does,
+MUST set `http.request.method_original` to the original, as for `patch` recorded as `PATCH`.
+
+Today `error.type` is set only on a thrown error, while semconv sets it on a 4xx or 5xx response of
+a client span too, as the status code in a string, such as `"404"`. Semconv also leaves the status
+unset and sets no `error.type` on a request the caller cancelled, where item
+01a256c9-99f1-7242-b5d9-b67656907f24 records `"AbortError"` in 3.0.0. Once both ship, README →
+`log.fetch` in depth says which semconv rule an abort departs from, or the two items agree on one.
+
+README → `log.fetch` in depth documents both current values, so per Goal 8 the change waits for the
+major. 2.7.0 ships the span name alone, and announces both changes in that section and in
+CHANGELOG.md → Unreleased → Action needed. `MIGRATION.md` needs an entry for this item.
+
+Open: the semconv registry for `http.request.method` says an instrumentation that may turn valid
+methods into `_OTHER` MUST offer a way to override the list of known methods. The override replaces
+the list rather than adding to it, and is named `OTEL_INSTRUMENTATION_HTTP_KNOWN_METHODS` where an
+environment variable sets it. Goal 6 is a Maintain goal, so 3.0.0 can't ship `_OTHER` without that
+override. Who needs it: an app developer whose API takes a method such as `PURGE` or `PROPFIND`, and
+whoever reads that app's telemetry, who would see each such call named `HTTP`. Both paths meet Goal 6:
+
+- Ship `_OTHER` with an override the caller passes as an option, since Goal 10 (No hidden global
+  context) rules out reading the variable. Goals 1 and 2 then decide the option's name and where it
+  lives, and the README's `http.request.method` row that 2.7.0 ships names the option.
+- Drop the `_OTHER` half: keep recording the method as sent, and say in README which semconv rule
+  that leaves unmet. The 2.7.0 announcement of `_OTHER` is then withdrawn.
+
+Sources: https://github.com/open-telemetry/semantic-conventions/blob/main/model/http/registry.yaml
+and docs/http/http-spans.md in the same repo.
+
+Touches:
+
+- `README.md`: `` ## `log.fetch` in depth `` (small)
+- `tests/fetch.test.ts`
+- `tracing/fetch.ts`: `fetchFailure` (small), `responseAttributes`, `sendTraced`
+- `tracing/spans.ts`: `SpanFailure` (small), `spanEnd` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b67ceb99c89c. Export OTLP metrics from instruments that aggregate for the caller.
 

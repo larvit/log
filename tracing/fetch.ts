@@ -47,11 +47,9 @@ export function capturedHeaders(trace: FetchTrace, option: "captureRequestHeader
 	return captured;
 }
 
-// Every attribute known from the url and the method alone, so a request that fails to build still records them.
-export function requestAttributes(trace: FetchTrace, url: URL, method: string): Metadata {
+// Every attribute known from the url alone, so a request whose method can't be read, or that fails to build, still records them.
+export function requestAttributes(trace: FetchTrace, url: URL): Metadata {
 	return {
-		...trace.context,
-		"http.request.method": method,
 		"server.address": url.hostname,
 		...url.port ? { "server.port": Number(url.port) } : {},
 		"url.full": buildUrlFull(url, trace.captureQuery === true),
@@ -83,6 +81,9 @@ function outgoing(url: URL, init: RequestInit | undefined, traceparent: string):
 	return { headers, request };
 }
 
+// Semconv's name for a client span whose method it doesn't know; log.fetch has no url template, so a span is named by its method alone.
+const UNKNOWN_METHOD_SPAN_NAME = "HTTP";
+
 // What the span says of a request so far, and at the end beside the response or the error thrown.
 type SpanSoFar = { attributes: Metadata, name: string, statusCode: number };
 type FetchOutcome = SpanSoFar & ({ failure: SpanFailure, res?: undefined } | { failure?: undefined, res: Response });
@@ -90,13 +91,14 @@ type FetchOutcome = SpanSoFar & ({ failure: SpanFailure, res?: undefined } | { f
 // Sends the request. A thrown error comes back as `failure`, beside what was known of the request
 // when it was thrown, so the caller exports the span either way.
 async function sendTraced(trace: FetchTrace, url: URL, init: RequestInit | undefined, started: OtlpSpan): Promise<FetchOutcome> {
-	let known: SpanSoFar = { attributes: { ...trace.context }, name: url.host, statusCode: STATUS_CODE_UNSET };
+	let known: SpanSoFar = { attributes: { ...trace.context }, name: UNKNOWN_METHOD_SPAN_NAME, statusCode: STATUS_CODE_UNSET };
 
 	try {
+		known = { ...known, attributes: { ...known.attributes, ...requestAttributes(trace, url) } };
+
 		const method = (init?.method ?? "GET").toUpperCase();
 
-		known = { ...known, name: `${method} ${url.host}` };
-		known = { ...known, attributes: requestAttributes(trace, url, method) };
+		known = { ...known, attributes: { ...known.attributes, "http.request.method": method }, name: method || UNKNOWN_METHOD_SPAN_NAME };
 
 		const { headers, request } = outgoing(url, init, formatTraceparent(started.traceId, started.spanId, trace.sampled));
 
@@ -117,7 +119,7 @@ async function tracedFetch(trace: FetchTrace, url: URL, init: RequestInit | unde
 	let started: OtlpSpan;
 
 	try {
-		started = childSpan(trace, url.host, SPAN_KIND_CLIENT);
+		started = childSpan(trace, UNKNOWN_METHOD_SPAN_NAME, SPAN_KIND_CLIENT);
 	} catch {
 		return trace.fetch(url, init);
 	}
