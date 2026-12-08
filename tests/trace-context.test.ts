@@ -202,7 +202,7 @@ test("traceparent beside parentLog warns once that 3.0.0 nests under traceparent
 	new Log({ parentLog: parent, traceparent });
 	new Log({ parentLog: parent, traceparent: "not-a-traceparent" });
 	t.deepEqual(stderr.map(line => line.slice(line.indexOf("@larvit/log:"))), [
-		"@larvit/log: traceparent is ignored beside parentLog, so the span nests under the parent's; 3.0.0 nests it under traceparent instead, so leave traceparent out to keep the parent's",
+		"@larvit/log: traceparent is ignored beside parentLog, so the span nests under the parent's, and 3.0.0 nests it under traceparent instead; to join that trace now, call clone({ traceparent }) on the parent in place of parentLog, or leave traceparent out to keep the parent's span",
 	], "one warning per stderr sink, malformed or not");
 	t.end();
 });
