@@ -172,8 +172,8 @@ export function buildLogPayload(opts: {
 	};
 }
 
-// OTLP's numbers for a span's kind and status code, each name at its number: a kind's one above its index, since
-// OTLP's 0 is "unspecified".
+// OTLP's numbers for a span's kind and status code. A status code's number is its index, and a kind's is one above
+// its index, since OTLP's kind 0 is "unspecified".
 const KINDS = ["internal", "server", "client", "producer", "consumer"] as const;
 const KIND_NUMBERS = { client: 3, consumer: 5, internal: 1, producer: 4, server: 2 } as const;
 const STATUS_CODES = ["unset", "ok", "error"] as const;
@@ -204,7 +204,7 @@ export function transportSpanOf(span: OtlpSpan, attributes: Metadata): Transport
 }
 
 // Unredacted: callers redact what they capture into `attributes`, and per README → Credentials in a
-// captured value, the context and span name go as written. `service.name` goes on the resource only.
+// captured value, the context and span name go as written.
 export function buildSpanPayload(span: TransportSpan): OtlpSpanPayload {
 	return {
 		resourceSpans: [{

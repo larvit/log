@@ -62,8 +62,9 @@ The implementing agent, same day, on what that leaves open:
   flushed, as a failed `Queue` flush does in 2.x.
 - `otlpTransport` rewrites the option names in what its `Queue` throws and reports to `baseUrl` and
   `headers`, the names its caller wrote. The rewrite goes when item 01a256c9-99f1-7242-b5d9-b67a67d15e53 leaves one set of names.
-- The `Transport` types sit in `tracing/`, the lowest folder that hands a record over, and both
-  shipped transports in `log/`, so every import follows AGENTS → "Working here".
+- `TransportSpan` sits in `primitives/`, below `otlp/`, which converts it, and `Transport` and
+  `TransportEntry` sit in `log/` with both shipped transports, so every import follows AGENTS →
+  "Working here".
 
 Serves README → Goals #1, #2, #4 and #8. Valid while 2.x is maintained; 3.0.0 removes the replaced
 options and what they keep alive, the formatter alias and the default queue.
@@ -699,7 +700,7 @@ author:
 - **`startMsTimestamp` and `endMsTimestamp` are epoch milliseconds.** Both app developers chose
   them over OpenTelemetry's `[seconds, nanoseconds]` pair and OTLP's nanosecond string: they match
   an entry's `msTimestamp`, go straight into `new Date()`, and survive `JSON.stringify`. All three
-  read `startMs` as a duration. The library author chose the pair, which is exact. A double holds
+  read the candidate name `startMs` as a duration. The library author chose the pair, which is exact. A double holds
   epoch milliseconds to about 244 ns, so a time a `clock` gave comes back as it was, and a finer
   one that OpenTelemetry instrumentation recorded reaches the collector rounded by up to 122 ns.
   The app developer is the first reader, and README → Goals #1 ranks first.
@@ -709,10 +710,9 @@ author:
 - **`service.name` sits only in `attributes`,** as in an entry's `metadata`. All three chose one
   place.
 - **Each transport is handed its own copy of an entry and of a span.** A frozen object would throw
-  in a transport that writes to it.
+  in a strict-mode transport that writes to it, and drop the write silently in any other.
 
-`TransportSpan` sits in `primitives/`, since `otlp/payloads.ts` converts it both ways and
-`tracing/` and `log/` hand it on. `log.span` stays an `OtlpSpan`, as README documents it.
+`otlp/payloads.ts` converts a `TransportSpan` both ways. `log.span` stays an `OtlpSpan`, as README documents it.
 
 Serves README → Goals #1 and #4. Valid while a `Log` keeps its own span as an `OtlpSpan`; `todo.md`
 item 01a256c9-99f1-7242-b5d9-b67a67d15e53 moves OTLP into the OTLP transport in 3.0.0.
