@@ -62,7 +62,9 @@ change in your code, now or before 3.0.0.
 - **Send to any set of destinations with `transports`.**
   `new Log({ transports: [consoleTransport({ format: "json" }), otlpTransport({ baseUrl })] })`
   lists every destination, and an object with `entry(entry)`, `span(span)` or `flush()` is a
-  transport of your own, such as one for Sentry or a test spy. See README → Transports.
+  transport of your own, such as one for Sentry or a test spy. Each transport is handed its own copy
+  of an entry and of a span, the span with millisecond times and its kind and status as words. See
+  README → Transports.
 - **Export the spans OpenTelemetry's instrumentation packages record, such as pg or Prisma queries,
   through a `Log`.** `logTracerProvider()` and `runWithLog(reqLog, next)`, both from the new entry
   point `@larvit/log/otel`, nest each span under the request's `Log` and send it to that `Log`'s

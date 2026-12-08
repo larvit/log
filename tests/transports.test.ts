@@ -44,19 +44,64 @@ test("a transport is handed each entry as a plain object", t => {
 
 test("a transport skips a kind by leaving its method out, and end() hands span() the span and flushes", async t => {
 	const { flushes, spans, transport } = spy();
-	const log = new Log({ context: { app: "a" }, transports: [{}, transport] });
+	let now = 1758150000000;
+	const log = new Log({ clock: { clearTimeout: () => {}, now: () => now, setTimeout: () => 0 }, context: { app: "a", "service.name": "shop" }, spanName: "job", transports: [{}, transport] });
 
 	log.info("no method takes this in the first transport");
-	await log.end();
-	t.strictEqual(spans.length, 1, "one span");
-	t.strictEqual(spans[0].span, log.span, "the Log's own span");
-	t.deepEqual(spans[0].attributes, { app: "a" }, "with the context as its attributes");
+	now = 1758150000012.5;
+	await log.end({ error: new TypeError("broke") });
+	t.deepEqual(spans, [{
+		attributes: { app: "a", "error.type": "TypeError", "service.name": "shop" },
+		dropped: { attributes: 0, events: 0, links: 0 },
+		endMsTimestamp: 1758150000012.5,
+		kind: "internal",
+		name: "job",
+		spanId: log.span.spanId,
+		startMsTimestamp: 1758150000000,
+		status: { code: "error", message: "broke" },
+		traceId: log.span.traceId,
+	}], "one span in a consumer's shape, with no parentSpanId on a root span");
 	t.strictEqual(flushes(), 1, "end() flushes each transport that has flush");
+
+	const child = spy();
+	const childLog = new Log({ parentLog: log, transports: [child.transport] });
+
+	await childLog.end();
+	t.strictEqual(child.spans[0].parentSpanId, log.span.spanId, "a child's span names its parent");
+	t.deepEqual(child.spans[0].status, { code: "unset" }, "a span that ended without an error is unset");
 
 	const empty = new Log({ transports: [] });
 
 	empty.error("goes nowhere");
 	await empty.end();
+	t.end();
+});
+
+test("each transport is handed its own copy of an entry and of a span", async t => {
+	const second = spy();
+	const first: Transport = {
+		entry: entry => {
+			entry.msg = "changed";
+			entry.metadata.user = "changed";
+		},
+		span: span => {
+			span.name = "changed";
+			span.attributes.app = "changed";
+			span.status.code = "error";
+			span.dropped.events = 9;
+		},
+	};
+	const log = new Log({ context: { app: "a" }, spanName: "job", transports: [first, second.transport] });
+
+	log.info("hello", { user: 7 });
+	await log.end();
+	t.strictEqual(second.entries[0].msg, "hello");
+	t.deepEqual(second.entries[0].metadata, { app: "a", user: 7 });
+	t.strictEqual(second.spans[0].name, "job");
+	t.deepEqual(second.spans[0].attributes, { app: "a" });
+	t.deepEqual(second.spans[0].status, { code: "unset" });
+	t.deepEqual(second.spans[0].dropped, { attributes: 0, events: 0, links: 0 });
+	t.strictEqual(log.span.name, "job", "and the Log's own span is untouched");
 	t.end();
 });
 

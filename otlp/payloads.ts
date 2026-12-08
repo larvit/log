@@ -1,6 +1,7 @@
 import { type LogLevel, LogLevels } from "../primitives/levels.ts";
 import type { Metadata } from "../primitives/metadata.ts";
 import { sdkLanguage } from "../primitives/process-env.ts";
+import type { TransportSpan } from "../primitives/transport-span.ts";
 
 export type OtlpAttribute = {
 	key: string,
@@ -171,24 +172,64 @@ export function buildLogPayload(opts: {
 	};
 }
 
-// Unredacted: callers redact what they capture into `attributes`, and per README → Credentials in a
-// captured value, the context and span name go as written. `attributes` feeds the resource only; the
-// span goes out as it is, with the attributes it already holds.
-export function buildSpanPayload(opts: {
-	attributes: Metadata,
-	span: OtlpSpan,
-}): OtlpSpanPayload {
-	const { attributes, span } = opts;
+// OTLP's numbers for a span's kind and status code, each name at its number: a kind's one above its index, since
+// OTLP's 0 is "unspecified".
+const KINDS = ["internal", "server", "client", "producer", "consumer"] as const;
+const KIND_NUMBERS = { client: 3, consumer: 5, internal: 1, producer: 4, server: 2 } as const;
+const STATUS_CODES = ["unset", "ok", "error"] as const;
 
+// A double holds epoch milliseconds to about a quarter of a microsecond, so a time read off a clock in
+// milliseconds comes back as it was, and one recorded finer, as an OpenTelemetry HrTime can be, is rounded.
+function msTimestampOf(nsTimestamp: string): number {
+	const nanos = BigInt(nsTimestamp);
+
+	return Number(nanos / BigInt(1000000)) + (Number(nanos % BigInt(1000000)) / 1000000);
+}
+
+// A span as a transport is handed it: a new object on each call, so no transport sees what another wrote.
+// `attributes` is the metadata that `span.attributes` was made from.
+export function transportSpanOf(span: OtlpSpan, attributes: Metadata): TransportSpan {
+	return {
+		attributes: { ...attributes },
+		dropped: { attributes: span.droppedAttributesCount, events: span.droppedEventsCount, links: span.droppedLinksCount },
+		endMsTimestamp: msTimestampOf(span.endTimeUnixNano),
+		kind: KINDS[span.kind - 1] ?? "internal",
+		name: span.name,
+		...span.parentSpanId === undefined ? {} : { parentSpanId: span.parentSpanId },
+		spanId: span.spanId,
+		startMsTimestamp: msTimestampOf(span.startTimeUnixNano),
+		status: { code: STATUS_CODES[span.status.code] ?? "unset", ...span.status.message === undefined ? {} : { message: span.status.message } },
+		traceId: span.traceId,
+	};
+}
+
+// Unredacted: callers redact what they capture into `attributes`, and per README → Credentials in a
+// captured value, the context and span name go as written. `service.name` goes on the resource only.
+export function buildSpanPayload(span: TransportSpan): OtlpSpanPayload {
 	return {
 		resourceSpans: [{
 			resource: {
-				attributes: buildResourceAttributes(attributes),
+				attributes: buildResourceAttributes(span.attributes),
 				droppedAttributesCount: 0,
 			},
 			scopeSpans: [{
 				scope: { ...SCOPE },
-				spans: [span],
+				spans: [{
+					attributes: attributesOf(span.attributes),
+					droppedAttributesCount: span.dropped.attributes,
+					droppedEventsCount: span.dropped.events,
+					droppedLinksCount: span.dropped.links,
+					endTimeUnixNano: getNsTimestamp(span.endMsTimestamp),
+					events: [],
+					kind: KIND_NUMBERS[span.kind],
+					links: [],
+					name: span.name,
+					...span.parentSpanId === undefined ? {} : { parentSpanId: span.parentSpanId },
+					spanId: span.spanId,
+					startTimeUnixNano: getNsTimestamp(span.startMsTimestamp),
+					status: { code: STATUS_CODES.indexOf(span.status.code), ...span.status.message === undefined ? {} : { message: span.status.message } },
+					traceId: span.traceId,
+				}],
 			}],
 		}],
 	};
