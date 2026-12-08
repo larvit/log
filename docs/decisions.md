@@ -575,8 +575,8 @@ and the `Log` handed over explicitly at the request's edge. What that left open:
   pass one: it exports only spans, which no console takes.
 - **The peer range is `>=1.3.0 <2`,** the floor OpenTelemetry's own `sdk-trace-base` accepts.
 - **The suite covers the adapter on Node only,** in `tests/otel-adapter.test.ts`, which
-  `release-tooling/test-node.mjs` runs after `tests/test.ts`. The browser run serves the compiled modules with
-  no bundler, which cannot resolve the bare `@opentelemetry/api` import.
+  `release-tooling/test-node.mjs` runs after `tests/test.ts`. The browser run serves the compiled
+  modules with no bundler, which cannot resolve the bare `@opentelemetry/api` import.
 
 Serves README → Goals #2 and #4. Valid while the adapter ships from this package.
 
@@ -585,8 +585,8 @@ Serves README → Goals #2 and #4. Valid while the adapter ships from this packa
 2026-12-08, lilleman's ask through the plan's CI gate item. `release-tooling/gate.mjs` installs
 once, in an image on the newest Node it tests, and there lints the source, builds, and runs the
 suite from the source. It then runs that build's suite on each older Node and in three browsers,
-from a read-only mount, and that build's `index.js` against a real collector, on the host. `npm test` runs it
-locally as `.github/workflows/push.yaml` does.
+from a read-only mount, and that build's `index.js` against a real collector, on the host.
+`npm test` runs it locally as `.github/workflows/push.yaml` does.
 
 - **One job, not eight.** The `larvit` org shares 20 concurrent hosted jobs, and with six branches
   pushing, an eight-job run waited about 6.5 minutes for slots. Six of a push's 13.5 job-minutes
@@ -598,9 +598,9 @@ locally as `.github/workflows/push.yaml` does.
   too, so a fault of the bundle still fails the gate. `tests/bundle.test.ts` checks the built
   files' text on every Node.
 - **The gate builds once.** Each Node version used to install and build for itself, so Node 18
-  tested a build nobody publishes. What the gate no longer proves is that
-  esbuild and tsc run on Node 18 to 24: no consumer builds this package, and a contributor builds
-  in the `Dockerfile`'s image.
+  tested a build nobody publishes. What the gate no longer proves is that esbuild and tsc run on
+  Node 18 to 24: no consumer builds this package, and a contributor builds in the `Dockerfile`'s
+  image.
 - **`gate.mjs` names all five Node images, and Renovate keeps each on its major.** The `Dockerfile`'s
   default, which Renovate may move to a new major, is the Node of `npm run test-mutation` alone.
 - **A branch that changes only Markdown skips the tests and reports green,** since no test, build
