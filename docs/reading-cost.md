@@ -960,3 +960,59 @@ Read most (opens and searches):
 - `tests/trace-context.test.ts` 2
 - `README.md` 1
 - `tracing/traceparent.ts` 1
+
+## Reading cost, chunk d212a0b89587, finished 2026-12-08T22:16:45Z
+
+106069 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 2
+- `otlp/queue/queue-storage.ts` 2
+
+## Reading cost, chunk 1f0ac747eeef, finished 2026-12-08T22:26:14Z
+
+174048 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `docs/decisions.md` 8
+- `README.md` 6
+- `log/deprecated-options/default-queue.ts` 2
+- `log/otlp-transport.ts` 1
+- `otlp/queue/queue.ts` 1
+- `primitives/levels.ts` 1
+
+## Reading cost, chunk bce360859bd5, finished 2026-12-08T22:44:58Z
+
+86786 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `docs/decisions.md` 5
+- `otlp/queue/queue.ts` 3
+- `opentelemetry-adapter/recorded-span.ts` 2
+- `release-tooling/build-tests.mjs` 2
+- `release-tooling/build.mjs` 2
+- `release-tooling/gate.mjs` 2
+- `stryker.config.mjs` 2
+- `tests/bundle.test.ts` 2
+- `tests/otlp.test.ts` 2
+- `.github/workflows/push.yaml` 1
+
+## Reading cost, chunk a76332070bbd, finished 2026-12-08T22:46:02Z
+
+95142 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 13
+- `tests/tap.ts` 3
+- `AGENTS.md` 2
+- `tests/otlp.test.ts` 2
+- `tests/test-doubles.ts` 2
+- `tests/test.ts` 2
+- `.dockerignore` 1
+- `e2e-tests/run-browser-tests.mjs` 1
+- `e2e-tests/run-otlp-tests.mjs` 1
+- `otlp/send/batch.ts` 1
