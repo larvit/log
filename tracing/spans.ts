@@ -30,6 +30,7 @@ export type SpanOrigin = {
 	randomBytes: (size: number) => Uint8Array,
 	spanName?: string,
 	traceparent?: string,
+	traceSampleRatio?: number,
 };
 
 // What childSpan, spanEnd and exportSpan read of a Log: the Log's clock, randomness, transports, sampled flag and own span.
@@ -37,17 +38,36 @@ export type SpanOrigin = {
 // imports point from log/ to tracing/.
 export type SpanHost = Pick<SpanOrigin, "clock" | "randomBytes"> & { sampled: boolean, span: OtlpSpan, transports: readonly { span?: (span: TransportSpan) => void }[] };
 
+// Whether a trace this Log starts is sampled at `ratio`, as OpenTelemetry's probability sampling
+// decides it: the trace id's last seven bytes are its randomness, and a trace is sampled where they
+// reach the rejection threshold, (1 - ratio) × 2^56. BigInt, since 56 bits don't fit a number.
+function sampledAtRatio(traceId: string, ratio: number | undefined): boolean {
+	if (ratio === undefined) {
+		return true;
+	} else if (typeof ratio !== "number" || !(ratio >= 0 && ratio <= 1)) {
+		throw new Error(`Invalid conf.traceSampleRatio: "${String(ratio)}", which takes a number from 0 to 1`);
+	}
+
+	return BigInt(`0x${traceId.slice(-14)}`) >= BigInt(Math.round((1 - ratio) * (2 ** 56)));
+}
+
+// A parent's decision wins, then an incoming traceparent's flag, and only a new trace is decided by
+// `traceSampleRatio`. The ratio is read for every Log, so an invalid one throws wherever it is set.
 export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan } {
 	const incoming = !conf.parentLog && conf.traceparent ? parseTraceparent(conf.traceparent) : null;
+	// The span id is drawn before the trace id, an order a consumer's `randomBytes` may rely on.
+	const spanId = spanIdFrom(conf.randomBytes);
+	const traceId = conf.parentLog?.span.traceId || incoming?.traceId || traceIdFrom(conf.randomBytes);
+	const sampledByRatio = sampledAtRatio(traceId, conf.traceSampleRatio);
 
 	return {
-		sampled: conf.parentLog?.sampled ?? incoming?.sampled ?? true,
+		sampled: conf.parentLog?.sampled ?? incoming?.sampled ?? sampledByRatio,
 		span: newSpan({
 			kind: SPAN_KIND_INTERNAL,
 			name: conf.spanName || "unnamed-span",
 			parentSpanId: conf.parentLog?.span.spanId ?? incoming?.spanId,
-			spanId: spanIdFrom(conf.randomBytes),
-			traceId: conf.parentLog?.span.traceId || incoming?.traceId || traceIdFrom(conf.randomBytes),
+			spanId,
+			traceId,
 		}, getNsTimestamp(conf.clock.now())),
 	};
 }

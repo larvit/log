@@ -65,6 +65,9 @@ export type LogConf = {
 	stdout?: (msg: string) => void;
 	traceparent?: string;
 
+	// The share of new traces to sample, from 0 to 1. Unset, every one.
+	traceSampleRatio?: number;
+
 	// Every destination entries and spans go to. Unset, the default list: the console, and OTLP where an otlp* option is set.
 	transports?: readonly Transport[];
 };
