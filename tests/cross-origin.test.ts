@@ -1,6 +1,3 @@
-// Export and `log.fetch` through the runtime's own fetch to a real server, which a browser reaches
-// cross-origin: e2e-tests/cross-origin-server.mjs says what it allows. Other suites stub fetch, so only
-// these reach a browser's CORS preflight and its 64 KiB cap on a keepalive request.
 import { Log, otlpTransport, parseTraceparent } from "../index.js";
 import test from "./tap.js";
 
@@ -14,7 +11,6 @@ async function takeReceived(): Promise<Received[]> {
 	return await (await fetch(`${serverUrl}/received`)).json() as Received[];
 }
 
-// A Log exporting only to the server, with every failure its queue reports and why.
 function exportingLog(protocol: "http/json" | "http/protobuf" = "http/json") {
 	const reports: string[] = [];
 	const log = new Log({ transports: [otlpTransport({ baseUrl: serverUrl, protocol, report: (msg, metadata) => reports.push(`${msg}: ${String(metadata?.error)}`) })] });
@@ -22,7 +18,6 @@ function exportingLog(protocol: "http/json" | "http/protobuf" = "http/json") {
 	return { log, reports };
 }
 
-// The size of each POST that exports `message`, and each failure the queue reported.
 async function exportedBytes(message: string): Promise<{ bytes: number[], reports: string[] }> {
 	const { log, reports } = exportingLog();
 
@@ -34,43 +29,49 @@ async function exportedBytes(message: string): Promise<{ bytes: number[], report
 	return { bytes: posts.map(post => post.bytes), reports };
 }
 
-// Runs before any protobuf export. Chromium counts a keepalive request against the page's 64 KiB until its response is
-// read, and the queue doesn't read a protobuf response (item 01a257b6-b572-7743-8545-4f0d3d8d0019).
-test("a batch of exactly 64 KiB, sent with keepalive, and one a byte past it both arrive", async t => {
-	t.ok(serverUrl, "the runner handed over the server's url");
-	await takeReceived();
-
-	const [emptyMessageBytes = 0] = (await exportedBytes("")).bytes;
-
-	t.ok(emptyMessageBytes, "an entry with an empty message arrives");
-
-	const padding = 65536 - emptyMessageBytes;
-
-	t.deepEqual(await exportedBytes("x".repeat(padding)), { bytes: [65536], reports: [] }, "the largest body a browser takes with keepalive arrives");
-	t.deepEqual(await exportedBytes(`${"x".repeat(padding)}y`), { bytes: [65537], reports: [] }, "a body one byte larger arrives, sent without keepalive");
-	// 65536 characters, more bytes: a cap measured in characters would send it with keepalive, and a browser refuses that.
-	t.deepEqual(await exportedBytes("é".repeat(padding)), { bytes: [65536 + padding], reports: [] }, "a body of 64 KiB characters and more bytes arrives");
+test("the runner hands over the cross-origin server's url", t => {
+	t.ok(serverUrl, "the url is set");
 	t.end();
 });
 
-test("an export reaches a cross-origin server that allows only Content-Type, in JSON and in protobuf", async t => {
-	await takeReceived();
+// Each case: its name, its message, and its body's size, both from the bytes 64 KiB leaves past an empty message's body.
+const keepaliveCases: [string, (padding: number) => string, (padding: number) => number][] = [
+	["a batch of exactly 64 KiB, sent with keepalive", padding => "x".repeat(padding), () => 65536],
+	["a batch one byte over 64 KiB, sent without keepalive", padding => `${"x".repeat(padding)}y`, () => 65537],
+	// A cap measured in characters would send it with keepalive, and a browser refuses that.
+	["a batch of 64 Ki characters and more bytes, sent without keepalive", padding => "é".repeat(padding), padding => 65536 + padding],
+];
 
-	for (const protocol of ["http/json", "http/protobuf"] as const) {
+// Registered before any protobuf export. Chromium counts a keepalive request against the page's 64 KiB until its
+// response is read, and the queue doesn't read a protobuf response (item 01a257b6-b572-7743-8545-4f0d3d8d0019).
+for (const [name, message, bodyBytes] of keepaliveCases) {
+	test(`${name}, arrives`, async t => {
+		await takeReceived();
+
+		const [emptyMessageBytes = 0] = (await exportedBytes("")).bytes;
+		const padding = 65536 - emptyMessageBytes;
+
+		t.deepEqual(await exportedBytes(message(padding)), { bytes: [bodyBytes(padding)], reports: [] }, "it arrives whole, and the queue doesn't report a failure");
+		t.end();
+	});
+}
+
+for (const [protocol, contentType] of [["http/json", "application/json"], ["http/protobuf", "application/x-protobuf"]] as const) {
+	test(`an ${protocol} export reaches a cross-origin server that allows only Content-Type`, async t => {
+		await takeReceived();
+
 		const { log, reports } = exportingLog(protocol);
 
 		log.info("across origins");
 		await log.flush();
 
-		const [post] = (await takeReceived()).filter(request => request.path === "/v1/logs");
+		const posts = (await takeReceived()).filter(request => request.path === "/v1/logs");
 
-		t.deepEqual(reports, [], `${protocol}: the queue reports no failure`);
-		t.strictEqual(post?.method, "POST", `${protocol}: the entry arrives`);
-		t.strictEqual(post?.contentType, protocol === "http/json" ? "application/json" : "application/x-protobuf", `${protocol}: in its own encoding`);
-	}
-
-	t.end();
-});
+		t.deepEqual(reports, [], "the queue doesn't report a failure");
+		t.deepEqual(posts.map(post => post.contentType), [contentType], "the entry arrives, in its own encoding");
+		t.end();
+	});
+}
 
 test("log.fetch reaches a cross-origin server that allows only traceparent, and its span exports", async t => {
 	await takeReceived();
@@ -84,9 +85,9 @@ test("log.fetch reaches a cross-origin server that allows only traceparent, and 
 	const sent = parseTraceparent(received.find(request => request.path === "/echo")?.traceparent ?? "");
 	const spans = received.find(request => request.path === "/v1/traces");
 
-	t.strictEqual(res.status, 200, "the response reads as the server's");
+	t.strictEqual(res.status, 200, "the response carries the server's 200");
 	t.ok(sent, "the request carries a traceparent");
-	t.deepEqual(reports, [], "the queue reports no failure");
+	t.deepEqual(reports, [], "the queue doesn't report a failure");
 	t.ok(spans?.body?.includes(`"spanId":"${sent?.spanId}"`), "the span named in traceparent exports");
 	t.end();
 });
