@@ -16,7 +16,6 @@
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 |  | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 |  |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
@@ -234,19 +233,6 @@ bytes to a file over README → Footprint's budget (item 01a256c9-99f1-7242-b5d9
 Touches:
 
 - `release-tooling/bundle.mjs`: lines 15-15 (small)
-
-### 01a256c9-99f1-7242-b5d9-b65b1da8eb8d. Keep an injected `clock` or `stdout` that throws from escaping a level method.
-
-`log.fetch` guards the same failure; `log.info` lets it through to the app. Principle: Handle errors
-explicitly, as values.
-
-Touches:
-
-- `log/log.ts`: `Log.log`
-- `log/console-output.ts`: `writeConsoleLine` (small)
-- `README.md`: `## Options` (small), `### Write your own` (small)
-- `tests/console.test.ts`
-- `tests/transports.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b65cf9bc06cc. Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.
 
