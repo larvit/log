@@ -92,7 +92,7 @@ export function pbDecodeLogs(buf: Uint8Array) {
 		logRecord: {
 			attributes: (rec.get(6) ?? []).map(pbKeyValue),
 			body: pbStr(pbMsg(rec.get(5)![0]).get(1)![0]),
-			flags: Number(rec.get(8)?.[0] ?? 0),
+			flags: rec.has(8) ? Number(rec.get(8)![0]) : undefined,
 			severityNumber: Number(rec.get(2)![0]),
 			severityText: pbStr(rec.get(3)![0]),
 			spanId: pbHex(rec.get(10)![0]),

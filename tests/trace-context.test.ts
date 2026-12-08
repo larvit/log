@@ -1,6 +1,6 @@
 import { callHeader, exportedRecords, exportedSpans, fakeClock, fetchRecorder } from "./test-doubles.js";
 import { formatTraceparent, generateSpanId, generateTraceId, Log, type LogInt, type Metadata, type OtlpLogPayload, type OtlpSpan, parseTraceparent, Queue } from "../index.js";
-import { pbDecode, pbMsg } from "./protobuf-decode.js";
+import { pbDecode, pbDecodeLogs, pbMsg } from "./protobuf-decode.js";
 import test from "./tap.js";
 
 test("spans of different names share one scopeSpans entry in a POST", async t => {
@@ -223,5 +223,15 @@ test("a log record's flags carry the W3C trace flags of the span it is exported 
 	const records = calls.filter(call => call.path === "/v1/logs").flatMap(call => (call.body as OtlpLogPayload).resourceLogs.flatMap(resourceLog => resourceLog.scopeLogs.flatMap(scopeLog => scopeLog.logRecords)));
 
 	t.deepEqual(Object.fromEntries(records.map(record => [record.body.stringValue, record.flags])), { sampled: 1, unsampled: 0, "unsampled child": 0 }, "01 for a sampled trace, 00 for an unsampled one");
+
+	const proto = fetchRecorder();
+	const protoUnsampled = new Log({ fetch: proto.fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: "http/protobuf", stderr: () => {}, stdout: () => {}, traceparent: formatTraceparent(generateTraceId(), generateSpanId(), false) });
+	const protoSampled = protoUnsampled.clone({ spanName: "clone" });
+
+	protoUnsampled.info("unsampled");
+	await protoUnsampled.end();
+	protoSampled.info("sampled");
+	await protoSampled.end();
+	t.deepEqual(proto.calls.filter(call => call.path === "/v1/logs").map(call => pbDecodeLogs(call.rawBody).logRecord.flags), [undefined, 1], "protobuf leaves out an unsampled record's flags, as proto3 does a zero");
 	t.end();
 });
