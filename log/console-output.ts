@@ -16,7 +16,7 @@ export function writeConsoleLine(sink: ConsoleSink, format: EntryFormatter, entr
 			sink.stdout(line);
 		}
 	} catch {
-		// docs/decisions.md: a clock or console sink that throws costs one record, never the call that logged.
+		// docs/decisions.md: a clock or console sink that throws costs at most one record, never the call that logged.
 	}
 }
 

@@ -33,7 +33,7 @@ export type QueueConf = {
 	storage?: QueueStorage;
 };
 
-// The keys a Queue reads only at construction, which its conf so makes read-only.
+// The keys queue.conf makes read-only: the sender reads them once, and the store is loaded once.
 type ReadOnceKey = "acceptPlainHttpCredentials" | "key" | "otlpHttpBaseURI" | "otlpProtocol" | "storage";
 
 export type ResolvedQueueConf = Omit<QueueConf, ReadOnceKey>

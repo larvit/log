@@ -57,8 +57,8 @@ The implementing agent, same day, on what that leaves open:
 - Beside a list, `log.conf.colors` and `log.conf.stdout` are not enumerable. `ResolvedLogConf`
   requires both until 3.0.0, and `new Log({ ...log.conf })` would otherwise throw for holding them.
 - A transport that throws, throws from the call that logged; a console sink that throws is the
-  exception, as "A clock or console sink that throws costs one record, never the call that logged"
-  says. A `flush()` that rejects, rejects `log.flush()` and `log.end()` once every transport has
+  exception, as "A clock or console sink that throws costs at most one record, never the call that
+  logged" says. A `flush()` that rejects, rejects `log.flush()` and `log.end()` once every transport has
   flushed, as a failed `Queue` flush does in 2.x.
 - `otlpTransport` rewrites the option names in what its `Queue` throws and reports to `baseUrl` and
   `headers`, the names its caller wrote. The rewrite goes when item 01a256c9-99f1-7242-b5d9-b67a67d15e53 leaves one set of names.
@@ -614,7 +614,7 @@ Serves README → Goals #3, whose signal is what CI proves, and code health: a g
 minutes is run before every merge. Valid while the org's job slots are shared, and while no test,
 build or lint step reads a Markdown file: one that does ends the skip.
 
-## A clock or console sink that throws costs one record, never the call that logged
+## A clock or console sink that throws costs at most one record, never the call that logged
 
 2026-12-08, the implementing agent: where an injected `clock.now()`, `stdout` or `stderr` throws
 during a level method, a library warning or `log.fetch`, the record being written is lost and the
@@ -623,10 +623,12 @@ the library's own warning its line, and `log.fetch` its span. A log call that th
 sink into a broken app, which a reader of a call that only logs wouldn't guess. Serves README →
 Goals #1, and applies the technical principle "Handle errors explicitly, as values". A transport
 that throws still throws, as "A `Log` sends through a list of transports" says.
-A queue's clock whose `setTimeout` or `clearTimeout` throws costs no item: the error goes to a
-`flush()` waiting on the round it stops, or else to the queue's `report`, and the items wait for
-the next entry or `flush()`. 2026-12-09, the implementing agent. Valid while the clock and the
-console sinks are injectable.
+
+2026-12-09, the implementing agent: a throw from a queue's clock's `setTimeout` or `clearTimeout`
+costs no item. The error goes to a `flush()` waiting on the round it stops, or else to the queue's
+`report`, and the items stay queued.
+
+Valid while the clock and the console sinks are injectable.
 
 ## `index.js` is budgeted at 13 KB gzipped
 
