@@ -19,7 +19,6 @@
 | 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 | 01a256c9-99f1-7242-b5d9-b64c0098646f |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 |  |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64fd4bfbd51 | 2.7.0 |  |  | **Set a log record's `flags` to the W3C trace flags.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65debe9bc67 | 2.7.0 |  |  | **Deprecate `parentLog` together with `traceparent`.** | 1 | 1 | 2 | 2 | 2 | 4 by 4 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.7.0 |  |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
@@ -275,24 +274,6 @@ Touches:
 
 - `tracing/traceparent.ts`: `parseTraceparent`
 - `tests/trace-context.test.ts`
-
-### 01a256c9-99f1-7242-b5d9-b64fd4bfbd51. Set a log record's `flags` to the W3C trace flags.
-
-An unsampled request's records export without their span, and nothing on them tells the backend that
-span will never arrive.
-
-Touches:
-
-- `otlp/payloads.ts`: `OtlpLogPayload` (small), `buildLogPayload`
-- `otlp/protobuf.ts`: `ProtoWriter` (small), `encodeOtlpLogPayload` (small)
-- `log/transport.ts`: `TransportEntry` (small)
-- `log/log.ts`: `Log.log` (small)
-- `log/queue-transport.ts`: `queueTransport` (small)
-- `README.md`: `### Write your own` (small)
-- `tests/otlp.test.ts`
-- `tests/protobuf-decode.ts`: `pbDecode` (small), `pbDecodeLogs` (small)
-- `tests/trace-context.test.ts`
-- `tests/transports.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b6500c91a39f. Run the suite on Deno and Bun in CI.
 
