@@ -447,7 +447,7 @@ pass on what its sinks throw, so the transports after it are still reached.
 | `kind` | `"internal"`, `"server"`, `"client"`, `"producer"` or `"consumer"`. A `Log`'s own span is `"internal"` and a `log.fetch` span `"client"`. |
 | `startMsTimestamp`, `endMsTimestamp` | Epoch milliseconds, as an entry's `msTimestamp`, with a fraction where the clock gave one. A time recorded finer, as OpenTelemetry instrumentation can, is rounded to about a quarter of a microsecond. |
 | `status` | `code` is `"unset"`, `"ok"` or `"error"`. `"unset"` is the normal case: nothing reported a failure. `message` is there only on an `"error"` that has one. |
-| `attributes` | What the span is exported with: the context of the `Log` that ended it, `error.type`, a `log.fetch` span's HTTP attributes, and what OpenTelemetry instrumentation set on a span it recorded. `service.name` is among them where the context holds it. |
+| `attributes` | What the span is exported with: the context of its `Log`, `error.type`, a `log.fetch` span's HTTP attributes, and what [the OpenTelemetry adapter](#export-what-opentelemetry-instrumentation-records) puts on a span it records. `service.name` is among them where the context holds it. |
 | `dropped` | How many attributes, events and links the span could not record. The span itself was not dropped. |
 
 ### Deprecated options
