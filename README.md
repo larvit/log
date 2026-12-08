@@ -269,12 +269,14 @@ myClient.send({ headers: { traceparent: reqLog.traceparent() } });
 ```
 
 `clone()` rather than `parentLog`: when `parentLog` is set, `traceparent` is ignored and the
-instance nests under the parent instead. A malformed header is ignored and a fresh trace starts, so
+instance nests under the parent instead. Passing both is deprecated and warns once per `stderr`
+sink: from 3.0.0 the instance nests under `traceparent`, and still inherits the parent's options. A malformed header is ignored and a fresh trace starts, so
 an untrusted header is safe to pass.
 
 An unsampled header (flags `00`) is honoured: the instance and its children export no spans, and
 `log.traceparent()` and `log.fetch` pass `00` on; `log.sampled` is `false`. Log entries still
-export.
+export, their OTLP `flags` `0` where a sampled trace's are `1`, so a backend can tell their span
+will never arrive.
 
 ## Export what OpenTelemetry instrumentation records
 
@@ -409,7 +411,7 @@ const log = new Log({ transports: [consoleTransport(), sentry] });
 
 | Method | |
 |---|---|
-| `entry(entry)` | Called for each entry at or above `logLevel`. `metadata` holds the call's metadata and the instance's context, which wins where both have a key. `traceId`, `spanId` and `spanName` name the span the entry is exported under, which for a child is its parent's. Every transport is handed the same object, so copy it before changing it. |
+| `entry(entry)` | Called for each entry at or above `logLevel`. `metadata` holds the call's metadata and the instance's context, which wins where both have a key. `traceId`, `spanId` and `spanName` name the span the entry is exported under, which for a child is its parent's, and `sampled` is its trace's sampled flag, as `log.sampled` reads it. Every transport is handed the same object, so copy it before changing it. |
 | `span({ span, attributes })` | Called for each ended span of a sampled trace. `span` is the `OtlpSpan`. `attributes` holds what it is exported with: the context of the `Log` that ended it, `error.type`, and a `log.fetch` span's HTTP attributes. |
 | `flush()` | Awaited by `log.flush()` and `log.end()`. Return a promise that settles once everything handed over is delivered. If it rejects, so do they, once every other transport has flushed, so an `end()` you don't await needs a `flush()` that never rejects. |
 
@@ -583,7 +585,7 @@ instead.
 | `spanName` | `string` | `"unnamed-span"` | The instance's span name. Inherited from `parentLog` when set there. 3.0.0 throws on an instance with an OTLP queue and no name, so one that has a queue and leaves `spanName` unset warns once per `stderr` sink. That is a `Log` given `otlpQueue`, and a child or clone of one with `otlpHttpBaseURI` or `otlpQueue`; the `Log` with only `otlpHttpBaseURI` doesn't warn. |
 | `stderr` | `(msg: string) => void` | `console.error` | Sink for this library's own warnings. Without `transports`, also for `error` and `warn`. If it throws, the line is lost and the call doesn't throw. |
 | `stdout` | `(msg: string) => void` | `console.log` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ stdout })`. Sink for the other levels. If it throws, the line is lost and the call doesn't throw. |
-| `traceparent` | `string` | none | Incoming W3C `traceparent` to nest under; an unsampled one (`00`) drops spans, not log entries. Ignored when malformed or when `parentLog` is set. |
+| `traceparent` | `string` | none | Incoming W3C `traceparent` to nest under; an unsampled one (`00`) drops spans, not log entries. Ignored when malformed or when `parentLog` is set; beside `parentLog` it is deprecated, since 3.0.0 nests under it there (see [Join an incoming trace](#join-an-incoming-trace)). |
 | `transports` | `Transport[]` | the console | Every destination entries and spans go to, see [Transports](#transports). Inherited by children and clones. |
 
 ## Output formats

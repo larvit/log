@@ -18,7 +18,7 @@ export function pbReadVarint(buf: Uint8Array, pos: number): [bigint, number] {
 	return [result, cursor];
 }
 
-// Group one message's fields by field number. Values: bigint (varint/fixed64) or Uint8Array (len-delimited).
+// Group one message's fields by field number. Values: bigint (varint/fixed64/fixed32) or Uint8Array (len-delimited).
 export function pbDecode(buf: Uint8Array): Map<number, (bigint | Uint8Array)[]> {
 	const fields = new Map<number, (bigint | Uint8Array)[]>();
 	let pos = 0;
@@ -45,6 +45,9 @@ export function pbDecode(buf: Uint8Array): Map<number, (bigint | Uint8Array)[]> 
 			[len, pos] = pbReadVarint(buf, pos);
 			value = buf.slice(pos, pos + Number(len));
 			pos += Number(len);
+		} else if (wireType === 5) {
+			value = BigInt(buf[pos] | (buf[pos + 1] << 8) | (buf[pos + 2] << 16)) + (BigInt(buf[pos + 3]) << 24n);
+			pos += 4;
 		} else {
 			throw new Error(`unsupported wire type ${wireType}`);
 		}
@@ -89,6 +92,7 @@ export function pbDecodeLogs(buf: Uint8Array) {
 		logRecord: {
 			attributes: (rec.get(6) ?? []).map(pbKeyValue),
 			body: pbStr(pbMsg(rec.get(5)![0]).get(1)![0]),
+			flags: Number(rec.get(8)?.[0] ?? 0),
 			severityNumber: Number(rec.get(2)![0]),
 			severityText: pbStr(rec.get(3)![0]),
 			spanId: pbHex(rec.get(10)![0]),

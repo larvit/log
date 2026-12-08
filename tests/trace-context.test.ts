@@ -1,5 +1,5 @@
 import { callHeader, exportedRecords, exportedSpans, fakeClock, fetchRecorder } from "./test-doubles.js";
-import { formatTraceparent, generateSpanId, generateTraceId, Log, type LogInt, type Metadata, type OtlpSpan, parseTraceparent, Queue } from "../index.js";
+import { formatTraceparent, generateSpanId, generateTraceId, Log, type LogInt, type Metadata, type OtlpLogPayload, type OtlpSpan, parseTraceparent, Queue } from "../index.js";
 import { pbDecode, pbMsg } from "./protobuf-decode.js";
 import test from "./tap.js";
 
@@ -188,5 +188,40 @@ test("an unsampled traceparent exports records but no spans, passes 00 on and st
 
 	t.ok(exportedRecords(calls).includes("clone record"), "the clone's record exports");
 	t.strictEqual(exportedSpans(calls).map(span => span.name).join(","), "clone", "only the clone's span exports");
+	t.end();
+});
+
+test("traceparent beside parentLog warns once that 3.0.0 nests under traceparent", t => {
+	const stderr: string[] = [];
+	const parent = new Log({ colors: false, stderr: line => { stderr.push(line); } });
+	const traceparent = formatTraceparent(generateTraceId(), generateSpanId());
+
+	new Log({ parentLog: parent });
+	new Log({ parentLog: parent, traceparent: "" });
+	t.deepEqual(stderr, [], "a child with no traceparent doesn't warn");
+	new Log({ parentLog: parent, traceparent });
+	new Log({ parentLog: parent, traceparent: "not-a-traceparent" });
+	t.deepEqual(stderr.map(line => line.slice(line.indexOf("@larvit/log:"))), [
+		"@larvit/log: traceparent is ignored beside parentLog, so the span nests under the parent's; 3.0.0 nests it under traceparent instead, so leave traceparent out to keep the parent's",
+	], "one warning per stderr sink, malformed or not");
+	t.end();
+});
+
+test("a log record's flags carry the W3C trace flags of the span it is exported under", async t => {
+	const { calls, fetch } = fetchRecorder();
+	const unsampled = new Log({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", stderr: () => {}, stdout: () => {}, traceparent: formatTraceparent(generateTraceId(), generateSpanId(), false) });
+	const child = new Log({ parentLog: unsampled, spanName: "child" });
+	const sampled = unsampled.clone({ spanName: "clone" });
+
+	unsampled.info("unsampled");
+	child.info("unsampled child");
+	sampled.info("sampled");
+	await child.end();
+	await unsampled.end();
+	await sampled.end();
+
+	const records = calls.filter(call => call.path === "/v1/logs").flatMap(call => (call.body as OtlpLogPayload).resourceLogs.flatMap(resourceLog => resourceLog.scopeLogs.flatMap(scopeLog => scopeLog.logRecords)));
+
+	t.deepEqual(Object.fromEntries(records.map(record => [record.body.stringValue, record.flags])), { sampled: 1, unsampled: 0, "unsampled child": 0 }, "01 for a sampled trace, 00 for an unsampled one");
 	t.end();
 });

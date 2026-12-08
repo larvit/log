@@ -13,6 +13,8 @@ export type TransportEntry = {
 	metadata: Metadata;
 	msg: string;
 	msTimestamp: number;
+	// The W3C sampled flag of the trace the entry belongs to, as `log.sampled` reads it.
+	sampled: boolean;
 	// The span the entry belongs to: the parent's where the Log has a parentLog.
 	spanId: string;
 	spanName: string;

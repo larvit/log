@@ -1325,6 +1325,7 @@ test("OTLP protobuf encodes logs and spans on the wire", async t => {
 	t.strictEqual(logRecord.body, "protobuf works", "decoded log body matches");
 	t.strictEqual(logRecord.severityNumber, 13, "decoded severityNumber is WARN (13)");
 	t.strictEqual(logRecord.severityText, "WARN", "decoded severityText is WARN");
+	t.strictEqual(logRecord.flags, 1, "decoded flags carry the sampled trace flag");
 	t.deepEqual(
 		logRecord.attributes,
 		[

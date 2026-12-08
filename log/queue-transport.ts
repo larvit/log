@@ -6,8 +6,8 @@ import type { Transport } from "./transport.js";
 // for otlpTransport's queue and for the deprecated `otlpQueue` alike.
 export function queueTransport(queue: OtlpQueue): Transport {
 	return {
-		entry({ logLevel, metadata, msg, msTimestamp, spanId, traceId }) {
-			queue.enqueue(buildLogPayload({ attributes: metadata, logLevel, msTimestamp, msg, span: { spanId, traceId } }));
+		entry({ logLevel, metadata, msg, msTimestamp, sampled, spanId, traceId }) {
+			queue.enqueue(buildLogPayload({ attributes: metadata, logLevel, msTimestamp, msg, sampled, span: { spanId, traceId } }));
 		},
 		flush: () => queue.flush(),
 		span(span) {
