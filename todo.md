@@ -15,7 +15,6 @@
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b6557a231bb9 | 2.7.0 |  |  | **Honour a collector's `Retry-After` before retrying a batch.** | 2 | 1 | 2 | 3 | 2 | 2 by 4 | 1.2 |
 | 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
@@ -146,21 +145,6 @@ Touches:
 - `e2e-tests/run-hermes-tests.mjs`
 - `README.md`: `## Development` (small)
 
-### 01a256c9-99f1-7242-b5d9-b6557a231bb9. Honour a collector's `Retry-After` before retrying a batch.
-
-OTLP/HTTP asks a client to wait as long as a 429 or 503 response's `Retry-After` says. Today the
-queue retries on its own backoff, which can hit a throttling collector again too soon. It adds to
-what the queue does, so it ships in a minor.
-
-Touches:
-
-- `otlp/send/response.ts`: `SendFailure` (small), `statusFailure`
-- `otlp/send/sender.ts`: `OtlpSender.send` (small)
-- `otlp/queue/export-scheduler.ts`: `SchedulerEvent` (small), `transition` (small), `ExportScheduler.backoff`
-- `otlp/queue/queue.ts`: `Queue.round` (small)
-- `README.md`: `## Queue exports` (small)
-- `tests/otlp.test.ts`
-
 ### 01a256c9-99f1-7242-b5d9-b65f66db288c. Make `queue.conf` read back what the queue sends with.
 
 A write to `otlpHttpBaseURI`, `otlpProtocol` or `acceptPlainHttpCredentials` doesn't change anything the
@@ -231,6 +215,11 @@ Touches:
 ### 01a256c9-99f1-7242-b5d9-b658c15ae5ef. Report a protobuf export's `partialSuccess` as the JSON transport does.
 
 Under `http/protobuf` a partially rejected batch counts as delivered.
+
+Decoding a protobuf response likely needs bytes saved elsewhere, or an argued change to the
+budget: `index.js` measures 13248 of its 13312 bytes after the `Retry-After` change (`npm run
+build`, then `gzip -9 -c index.js | wc -c`, in the repo's container image; docs/decisions.md →
+"`index.js` is budgeted at 13 KB gzipped").
 
 Touches:
 
@@ -452,7 +441,7 @@ that does not, so no backend shows `unnamed-span`.
 ### 01a256c9-99f1-7242-b5d9-b66b07a6e5fb. Retry only what OTLP/HTTP calls retryable: 429, 502, 503 and 504.
 
 Today 408, 500 and 501 retry too, and README → Queue exports documents that set, so narrowing it
-waits for the major. Honouring `Retry-After` was split off as item 01a256c9-99f1-7242-b5d9-b6557a231bb9, which ships in a minor.
+waits for the major. Honouring `Retry-After` was split off and ships in 2.7.0.
 
 ### 01a256c9-99f1-7242-b5d9-b66c67b3e0fe. Stop a child inheriting `spanName`.
 

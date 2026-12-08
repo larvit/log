@@ -133,6 +133,12 @@ change in your code, now or before 3.0.0.
   refused such a batch as a network error, on every retry. A send the browser refuses with
   `keepalive` now goes again at once without it, so a network error costs two attempts before the
   queue reports it. Every response's body is now read, as Chromium counts a request until then.
+- **Wait as long as a collector's `Retry-After` asks before retrying a batch.** After a 429 or 503,
+  the export queue waits as long as the response's `Retry-After` asks, in seconds or as an HTTP
+  date, where that is longer than its own backoff, and never more than 30 s, as the OpenTelemetry
+  Collector's own exporters do. The `retryInMs` of each `OTLP export failed, will retry` line names
+  the wait. A browser app reads the header only where the collector lists `Retry-After` in its
+  CORS `exposed_headers`.
 
 ## v2.6.1
 

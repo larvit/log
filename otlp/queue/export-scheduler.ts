@@ -50,7 +50,8 @@ type SchedulerEvent =
 	| { type: "loaded" }
 	| { type: "roundDone" }
 	| { type: "schedule" }
-	| { type: "sendFailed" }
+	// `retryInMs`: how long the retry that follows waits, as `ExportScheduler.backoff` worked it out.
+	| { retryInMs: number, type: "sendFailed" }
 	| { type: "sendSucceeded" }
 	| { type: "timerFired" };
 
@@ -69,7 +70,12 @@ type SchedulerEffect =
 
 type Transition = { effects: SchedulerEffect[], state: SchedulerState };
 
-const retryDelay = (failures: number, delays: SchedulerDelays) => Math.min(delays.retryDelayMs * (2 ** (failures - 1)), RETRY_DELAY_MAX_MS);
+// The OpenTelemetry Collector's exporters work out a retry's delay the same way.
+function retryDelay(failures: number, delays: SchedulerDelays, retryAfterMs = 0): number {
+	const backoff = delays.retryDelayMs * (2 ** (failures - 1));
+
+	return Math.min(Math.max(backoff, retryAfterMs), RETRY_DELAY_MAX_MS);
+}
 
 const stay = (state: SchedulerState): Transition => ({ effects: [], state });
 
@@ -133,7 +139,7 @@ export function transition(state: SchedulerState, event: SchedulerEvent, delays:
 			const failures = state.failures + 1;
 
 			// The retry timer starts once the round whose send failed ends.
-			return stay(state.name === "running" ? { ...state, failures, retryInMs: retryDelay(failures, delays) } : { ...state, failures });
+			return stay(state.name === "running" ? { ...state, failures, retryInMs: event.retryInMs } : { ...state, failures });
 		}
 		case "sendSucceeded":
 			return stay({ ...state, failures: 0 });
@@ -170,12 +176,14 @@ export class ExportScheduler {
 		void this.dispatch({ type: "sendSucceeded" });
 	}
 
-	// Called by the round whose send failed. Returns the delay of the retry that follows that round:
-	// the one sendFailed stored for the retry timer, since both apply retryDelay to the new failure count.
-	backoff(): number {
-		void this.dispatch({ type: "sendFailed" });
+	// Called by the round whose send failed, with how long the collector asked the retry to wait.
+	// Returns the delay of the retry that follows that round.
+	backoff(retryAfterMs?: number): number {
+		const retryInMs = retryDelay(this.state.failures + 1, this.conf, retryAfterMs);
 
-		return retryDelay(this.state.failures, this.conf);
+		void this.dispatch({ retryInMs, type: "sendFailed" });
+
+		return retryInMs;
 	}
 
 	// Runs one event through `transition`, then carries out its effects in order. Returns what a

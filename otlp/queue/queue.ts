@@ -160,7 +160,7 @@ export class Queue implements OtlpQueue {
 				this.prepend(batch);
 				this.stored.save();
 
-				const retryInMs = this.scheduler.backoff();
+				const retryInMs = this.scheduler.backoff(failure.retryAfterMs);
 
 				this.report("OTLP export failed, will retry", { ...this.sender.describe(batch, failure), retryInMs });
 				break;
