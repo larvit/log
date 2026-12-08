@@ -815,14 +815,17 @@ test("a level method on an ended log throws", async t => {
 });
 
 test("a stdout, stderr or clock that throws costs the line, never the call that logged", t => {
-	const { breakClock, clock } = breakableClock();
 	const broken = () => { throw new Error("sink broke"); };
-	const log = new Log({ clock, colors: false, logLevel: "trace" as LogLevel, stderr: broken, stdout: broken });
+	const log = new Log({ colors: false, logLevel: "trace" as LogLevel, stderr: broken, stdout: broken });
 
 	t.strictEqual(thrown(() => { log.info("x"); }), "", "a throwing stdout, and a throwing stderr for the unknown logLevel's warning");
 	t.strictEqual(thrown(() => { log.error("x"); }), "", "a throwing stderr");
+
+	const { breakClock, clock } = breakableClock();
+	const unstamped = capture({ clock, logLevel: "trace" as LogLevel });
+
 	breakClock();
-	log.conf.logLevel = "loud" as LogLevel;
-	t.strictEqual(thrown(() => { log.info("x"); }), "", "a throwing clock, for the entry and for the warning");
+	t.strictEqual(thrown(() => { unstamped.log.info("x"); }), "", "a throwing clock");
+	t.deepEqual([unstamped.stderr, unstamped.stdout], [[], []], "costs the unknown logLevel's warning and the entry");
 	t.end();
 });

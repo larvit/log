@@ -61,12 +61,11 @@ class ProtoWriter {
 		return this;
 	}
 
-	// fixed32 field, such as a log record's flags. 4 bytes, LE.
-	fixed32(fieldNo: number, value: number): this {
+	// A log record's flags: fixed32, 4 bytes LE. The 24 high bits are reserved as zero, so only the
+	// low byte, the W3C trace flags, is written.
+	traceFlags(fieldNo: number, value: number): this {
 		this.pushTag(fieldNo, WIRE_FIXED32);
-		for (let i = 0; i < 4; i++) {
-			this.buf.push((value >>> (8 * i)) & 0xff);
-		}
+		this.buf.push(value & 0xff, 0, 0, 0);
 
 		return this;
 	}
@@ -142,7 +141,7 @@ function encodeOtlpLogPayload(payload: OtlpLogPayload): Uint8Array<ArrayBuffer> 
 							logRec.string(3, record.severityText); // severity_text = 3
 							logRec.message(5, body => body.string(1, record.body.stringValue)); // body = 5 (AnyValue.string_value)
 							writeAttributes(logRec, 6, record.attributes ?? []); // attributes = 6
-							if (record.flags) logRec.fixed32(8, record.flags); // flags = 8
+							if (record.flags) logRec.traceFlags(8, record.flags); // flags = 8
 							if (record.traceId) logRec.bytes(9, hexToBytes(record.traceId)); // trace_id = 9
 							if (record.spanId) logRec.bytes(10, hexToBytes(record.spanId)); // span_id = 10
 						});
