@@ -43,10 +43,10 @@ change in your code, now or before 3.0.0.
 - **Match `telemetry.sdk.language` on `nodejs` or `webjs`, where you matched `ecmascript`.** The
   exported resource now carries the OpenTelemetry semantic conventions' value: `nodejs` on Node, Bun
   and Deno 2, and `webjs` in a browser or React Native.
-- **Pass `traceparent` or `parentLog`, not both, before 3.0.0 nests under `traceparent`.** Today a
-  well-formed `traceparent` is ignored beside `parentLog`, and such a `Log` now warns once per
-  `stderr` sink. From 3.0.0 it nests under `traceparent` and still inherits `parentLog`'s options.
-  To join the incoming trace now, call `clone({ traceparent })` on the parent in place of
+- **Pass `traceparent` or `parentLog`, not both, before 3.0.0 nests the `Log` under `traceparent`.**
+  Today a well-formed `traceparent` is ignored beside `parentLog`, and such a `Log` now warns once
+  per `stderr` sink. From 3.0.0 it nests under `traceparent` and still inherits `parentLog`'s
+  options. To join the incoming trace now, call `clone({ traceparent })` on the parent in place of
   `parentLog`, as README → Join an incoming trace shows; to keep the parent's span, leave
   `traceparent` out.
 
@@ -88,8 +88,8 @@ change in your code, now or before 3.0.0.
 - **CI runs the browser suite in Firefox and WebKit as well as Chromium.** README → Runtimes now says so; no library code changed.
 - **A `stdout`, `stderr` or `clock.now()` that throws no longer throws out of `log.info` and the
   other level methods.** A sink that throws loses its line, and a `clock` whose `now()` throws loses
-  the entry.
-  `consoleTransport` doesn't pass on what its sinks throw, so the transports after it are still reached.
+  the entry. `consoleTransport` doesn't pass on what its sinks throw, so the transports after it are
+  still reached.
 - **Each exported log record's `flags` carry its trace's W3C sampled flag.** A record of a sampled
   trace carries `1`, and one of an unsampled trace `0`, so a backend can tell its span will never
   arrive. A transport's `entry` is handed the same flag, as `sampled`.
