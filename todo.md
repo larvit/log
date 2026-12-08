@@ -12,7 +12,6 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
-| 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
@@ -108,76 +107,6 @@ Touches:
 - `AGENTS.md`
 
 Which part of either file the change touches is not predictable before the chunk measures what its readers look up.
-
-### 01a256c9-99f1-7242-b5d9-b68027850480. Make the source run under Node's type stripping, and keep it so.
-
-Node 22.18 and later run a `.ts` file by stripping its types, and so do Deno and Bun, but not this
-source: two constructors declare parameter properties, which need TypeScript to rewrite them, and
-206 relative imports name a `.js` file that only exists after a compile. So every run of the suite
-compiles first, through `npm run build-tests` into `.tmp/test`, and nothing stops new code from
-adding syntax a stripper can't erase.
-
-The maintainer asked for it on 2026-12-08. CI still runs Node 18 and 20, which strip no types, so
-those keep a compiled run while README → Runtimes supports them. Today the tests import the bundled
-`index.js` and `otel.js`; a run straight from source tests the modules instead, and the item settles
-which of the two each run covers.
-
-Which lines of each `.ts` file with a relative import change is not predictable; its folder stands for those files.
-Touches:
-
-- `tsconfig.build.json`: lines 1-16 (small)
-- `tsconfig.test.json`: lines 1-11 (small)
-- `credentials/path.ts`: lines 1-4 (small)
-- `credentials/query-userinfo-runs.ts`: lines 1-2 (small)
-- `credentials/query.ts`: lines 1-4 (small)
-- `credentials/span-values.ts`: lines 1-6 (small)
-- `credentials/text.ts`: lines 1-2 (small)
-- `credentials/url-full.ts`: lines 1-2 (small)
-- `index.ts`: lines 2-15 (small)
-- `log/conf.ts`: lines 1-11 (small)
-- `log/console-output.ts`: lines 1-2 (small)
-- `log/console-transport.ts`: lines 1-4 (small)
-- `log/deprecated-options/default-changes-in-3.ts`: lines 1-2 (small)
-- `log/deprecated-options/default-queue.ts`: lines 1-5 (small)
-- `log/deprecated-options/deprecated-console.ts`: lines 1-4 (small)
-- `log/deprecated-options/formatter-alias.ts`: lines 1-2 (small)
-- `log/deprecated-options/replaced-by-transports.ts`: lines 1-1 (small)
-- `log/entry-format.ts`: lines 1-3 (small)
-- `log/log.ts`: lines 1-12 (small)
-- `log/otlp-transport.ts`: lines 1-4 (small)
-- `log/queue-transport.ts`: lines 1-3 (small)
-- `log/stderr-lines.ts`: lines 1-5 (small)
-- `log/transport.ts`: lines 1-5 (small)
-- `log/types.ts`: lines 1-6 (small)
-- `opentelemetry-adapter/recorded-span.ts`: lines 2-8 (small), `RecordedSpan.constructor` (small)
-- `opentelemetry-adapter/tracer-provider.ts`: lines 2-5 (small)
-- `otel.ts`: lines 1-1 (small)
-- `otlp/payloads.ts`: lines 1-2 (small)
-- `otlp/protobuf.ts`: lines 1-1 (small)
-- `otlp/queue/export-scheduler.ts`: lines 1-2 (small)
-- `otlp/queue/queue-storage.ts`: lines 1-5 (small)
-- `otlp/queue/queue-types.ts`: lines 1-3 (small)
-- `otlp/queue/queue.ts`: lines 1-9 (small), `Queue.constructor` (small)
-- `otlp/send/batch.ts`: lines 1-4 (small)
-- `otlp/send/endpoint.ts`: lines 1-2 (small)
-- `otlp/send/response.ts`: lines 1-1 (small)
-- `otlp/send/sender.ts`: lines 1-6 (small)
-- `tests/console.test.ts`: lines 1-5 (small)
-- `tests/credentials.test.ts`: lines 1-7 (small)
-- `tests/fetch.test.ts`: lines 1-7 (small)
-- `tests/otel-adapter.test.ts`: lines 2-5 (small)
-- `tests/otlp.test.ts`: lines 1-10 (small)
-- `tests/test-doubles.ts`: lines 1-4 (small)
-- `tests/test.ts`: lines 1-6 (small)
-- `tests/trace-context.test.ts`: lines 1-4 (small)
-- `tests/transports.test.ts`: lines 1-3 (small)
-- `tracing/fetch.ts`: lines 1-6 (small)
-- `tracing/spans.ts`: lines 1-6 (small)
-- `release-tooling/build-tests.mjs`
-- `release-tooling/test-node.mjs`
-- `package.json`: lines 10-23 (small)
-- `README.md`: `## Development` (small)
-- `AGENTS.md`: `## Working here` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b64dea94bf2d. Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.
 
