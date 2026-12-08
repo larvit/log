@@ -68,7 +68,7 @@ function mergePayloads(payloads: OtlpPayload[]): OtlpPayload {
 	});
 }
 
-// A payload that cannot be encoded (a corrupt stored item, no TextEncoder) never becomes sendable.
+// A batch that cannot be encoded, as where the platform has no TextEncoder, never becomes sendable.
 export function encodeBatch(batch: QueuedItem[], protobuf: boolean): { body: string | Uint8Array<ArrayBuffer> } | { failure: SendFailure } {
 	try {
 		const payload = mergePayloads(batch.map(item => item.payload));
