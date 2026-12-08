@@ -172,6 +172,10 @@ function encodeOtlpSpanPayload(payload: OtlpSpanPayload): Uint8Array<ArrayBuffer
 							spanMsg.fixed64(7, span.startTimeUnixNano); // start_time_unix_nano = 7
 							spanMsg.fixed64(8, span.endTimeUnixNano); // end_time_unix_nano = 8
 							writeAttributes(spanMsg, 9, span.attributes); // attributes = 9
+							// proto3 encodes a 0 count as an absent field.
+							if (span.droppedAttributesCount) spanMsg.uint(10, span.droppedAttributesCount); // dropped_attributes_count = 10
+							if (span.droppedEventsCount) spanMsg.uint(12, span.droppedEventsCount); // dropped_events_count = 12
+							if (span.droppedLinksCount) spanMsg.uint(14, span.droppedLinksCount); // dropped_links_count = 14
 							if (span.status.code) {
 								spanMsg.message(15, status => { // status = 15
 									if (span.status.message !== undefined) status.string(2, span.status.message); // Status.message = 2

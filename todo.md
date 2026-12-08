@@ -10,7 +10,6 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 01a25711-fdf6-7795-9c3d-d5af76606cf3 | 2.7.0 |  | defect | **Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.** | 1 | 1 | 2 | 2 | 2 | 6 by 3 | 4.7 |
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
@@ -67,24 +66,6 @@
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
 ## Details
-
-### 01a25711-fdf6-7795-9c3d-d5af76606cf3. Carry a span's dropped-attributes, dropped-events and dropped-links counts in its `http/protobuf` export, as its `http/json` export does.
-
-README → "Export what OpenTelemetry instrumentation records" promises an adapter span's left-out
-events, links and list attributes "counted in the span's `droppedEventsCount`, `droppedLinksCount`
-and `droppedAttributesCount`". `opentelemetry-adapter/recorded-span.ts` sets those counts on the
-`OtlpSpan`, and the `http/json` body is `JSON.stringify(payload)` (`otlp/send/batch.ts`), so it carries
-them. `encodeOtlpSpanPayload` in `otlp/protobuf.ts` writes Span fields 1, 2, 4, 5, 6, 7, 8, 9 and
-15 only, never `dropped_attributes_count` (10), `dropped_events_count` (12) or
-`dropped_links_count` (14), so over `http/protobuf` every count reaches the collector as 0. Goals #6,
-Correct OTLP: the same span differs by wire format. `tests/otel-adapter.test.ts` checks the counts
-only on the span a transport is handed, never on a protobuf body.
-
-Touches:
-
-- `otlp/protobuf.ts`: `encodeOtlpSpanPayload` (small)
-- `tests/protobuf-decode.ts`: `pbDecodeSpans` (small)
-- `tests/otel-adapter.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b680b714e2aa. Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.
 
