@@ -58,6 +58,7 @@
 | 01a256c9-99f1-7242-b5d9-b677a2a78bfd | 3.0.0 |  |  | **Make nothing throw after `end()`.** | 2 | 1 | 2 | 3 | 4 | 1 by 6 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b678c51d00fe | 3.0.0 |  |  | **Give the redaction sentinel its own name — `REDACTED by @larvit/log` or similar.** | 1 | 1 | 2 | 2 | 2 | 1 by 3 | 1.1 |
 | 01a256c9-99f1-7242-b5d9-b679291d3298 | 3.0.0 |  |  | **Merge a child's `context` per key with the parent's, as `clone()` does.** | 2 | 1 | 2 | 3 | 3 | 4 by 5 | 1.1 |
+| 01a257b8-0022-7743-bb0f-4e46bcb7b0b4 | 3.0.0 |  | decision | **Default an export queue's `report` to `console.warn`, so its failure lines read as warnings.** | 1 | 1 | 2 | 2 | 1 | 1 by 2 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b67ceb99c89c | 3.0.0 |  | decision | **Export OTLP metrics from instruments that aggregate for the caller.** | 3 | 2 | 2 | 5 | 8 | 2 by 7 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 |  | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67e679e30d7 | 3.0.0 |  |  | **Send `traceparent` cross-origin only to urls the caller lists, or record why not.** | 2 | 2 | 3 | 5 | 3 | 3 by 4 | 0.7 |
@@ -700,6 +701,10 @@ it waits for the major.
 Today a child's `context` replaces the parent's wholesale. Settle first which parent value merges: a
 clone takes the live `log.context`, a child today reads `conf.context`, so they differ once
 `log.context` is written to.
+
+### 01a257b8-0022-7743-bb0f-4e46bcb7b0b4. Default an export queue's `report` to `console.warn`, so its failure lines read as warnings.
+
+The technical principles' `logging.md` keeps `error` for a crash or equal catastrophe, and calls a fault that leaves the app working a warning. A failed or dropped export leaves the app working, yet `Queue` (`otlp/queue/queue.ts`, `report: conf.report ?? console.error`) and `otlpTransport` (`log/otlp-transport.ts`, `report = console.error`) default `report` to `console.error`. A default is a break, so it waits for 3.0.0; the `Log`-built default queue, which writes these lines at `error` through `writeStderr` in `log/deprecated-options/default-queue.ts`, is deleted in 3.0.0 with the deprecated options. README → Queue exports, the `report` row, documents the default, and README → Credentials over plain `http:` repeats it. The 3.0.0 release section in `CHANGELOG.md` names the change under `### Action needed`, for a consumer who filters stderr by level. Principle: `logging.md`, Levels.
 
 ### 01a256c9-99f1-7242-b5d9-b67ceb99c89c. Export OTLP metrics from instruments that aggregate for the caller.
 

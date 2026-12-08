@@ -507,7 +507,10 @@ sent and retried at once, now wait 1000 ms. The warning goes to `report`, or to 
 A send has a 3 s timeout. Any 2xx is success; a JSON response whose `partialSuccess` has a rejected
 count is reported with the count and the collector's message, and the batch is not resent. A network
 error, timeout, 408, 429 or 5xx keeps the batch for retry; any other non-2xx drops it, a 401 or 403
-reported as `OTLP export unauthorized, batch dropped`. In a
+reported as `OTLP export unauthorized, batch dropped`. The collector may have stored a batch before
+the send timed out or it answered 5xx, so a retry can deliver the batch twice: OTLP accepts that over losing
+data. A span comes again with the same span id, which a trace store can deduplicate on, but a log
+record has no id, so a log store may show it twice. In a
 short-lived script, `await end()` before exit: it sends what is queued at once. A pending batch or
 retry never keeps a Node, Bun or Deno process alive, so a script that awaits neither `end()` nor
 `flush()` exits without exporting what it queued, and one whose first attempt fails loses the batch

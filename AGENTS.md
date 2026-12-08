@@ -52,6 +52,8 @@ In [docs/decisions.md](docs/decisions.md):
 - CI is one `Gate` job that tests one build on Node 18 to 26 and in three browsers, and a branch changing only Markdown skips its tests
 - A clock or console sink that throws costs one record, never the call that logged
 - `index.js` is budgeted at 13 KB gzipped
+- A retried batch may deliver a log record twice
+- The six levels and the console's `stderr` stay, and the queue's failure lines move to `warn` in 3.0.0
 
 ## Working here
 
