@@ -271,22 +271,26 @@ test("a number below the process's start is read as performance.now()", t => {
 test("a number equal to the process's start is an epoch", t => {
 	const { log, spans } = requestLog();
 	const epochMs = Math.ceil(performance.timeOrigin);
+	const original = performance;
 
 	withGlobals({ performance: { timeOrigin: epochMs } }, () => {
 		runWithLog(log, () => pgTracer.startSpan("at the start", { startTime: epochMs }).end(epochMs));
 	});
 
 	t.strictEqual(spans[0]?.span.startTimeUnixNano, `${epochMs}000000`);
+	t.strictEqual(performance, original, "the test puts the real performance back");
 });
 
 test("on a runtime with no performance global, every number is an epoch", t => {
 	const { log, spans } = requestLog();
+	const original = performance;
 
 	withGlobals({ performance: undefined }, () => {
 		runWithLog(log, () => pgTracer.startSpan("early", { startTime: 1500 }).end(1501));
 	});
 
 	t.deepEqual([spans[0]?.span.startTimeUnixNano, spans[0]?.span.endTimeUnixNano], ["1500000000", "1501000000"]);
+	t.strictEqual(performance, original, "the test puts the real performance back");
 });
 
 test("a time that is no time reads as now", t => {

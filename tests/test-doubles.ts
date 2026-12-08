@@ -46,8 +46,10 @@ export function thrown(construct: () => void): string {
 export function withGlobals(globals: Record<string, unknown>, body: () => void): void {
 	const originals = Object.keys(globals).map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const);
 
+	// Defined, not assigned: assigning to an accessor global, such as Node's `performance`, calls its setter,
+	// which overwrites the value its getter hands back, so putting the descriptor back would keep the stand-in.
 	for (const [name, value] of Object.entries(globals)) {
-		Reflect.set(globalThis, name, value);
+		Object.defineProperty(globalThis, name, { configurable: true, enumerable: true, value, writable: true });
 	}
 
 	try {
