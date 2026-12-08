@@ -13,7 +13,6 @@
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
-| 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
@@ -179,25 +178,6 @@ Touches:
 - `package.json`: lines 10-23 (small)
 - `README.md`: `## Development` (small)
 - `AGENTS.md`: `## Working here` (small)
-
-### 01a256c9-99f1-7242-b5d9-b65cf9bc06cc. Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.
-
-It names five levels where this has six, `verbose` exports in `debug`'s severity band, the queue's
-own failures log at `error` where the app still works, `error` and `warn` go to `stderr` where the
-principle says OTLP or stdout, and nothing turns the console off beside OTLP. Principle:
-`~/.claude/principles/logging.md`, levels and where each goes.
-
-Whether the item changes the levels and their routing or records why not is not predictable; the code parts are those a match would change, and a new decision's heading is unknown.
-Touches:
-
-- `primitives/levels.ts`: `LogLevels`
-- `log/console-output.ts`: `writeConsoleLine` (small)
-- `log/console-transport.ts`: `consoleTransport` (small)
-- `log/stderr-lines.ts`: `writeStderr` (small)
-- `log/deprecated-options/default-queue.ts`: `attachDefaultQueue` (small)
-- `README.md`: `## Transports` (small), `## Queue exports` (small)
-- `docs/decisions.md`
-- `tests/console.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b64dea94bf2d. Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.
 
