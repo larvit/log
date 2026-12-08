@@ -1378,6 +1378,35 @@ test("OTLP instances export independently, each with its own service.name", asyn
 	t.end();
 });
 
+test("OTLP puts the context's service.* and deployment.* keys on the resource, and keeps them on the record and span", async t => {
+	const { calls, fetch } = fetchRecorder();
+	const otlp = { otlpQueue: new Queue({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318" }), stderr: () => {} };
+	const context = { "deployment.environment.name": "production", "service.name": "shop", "service.version": "1.4.2", tenant: "acme" };
+
+	const v142 = new Log({ context, ...otlp });
+
+	v142.info("from 1.4.2");
+	await v142.end();
+
+	const v143 = new Log({ context: { ...context, "service.version": "1.4.3" }, ...otlp });
+
+	v143.info("from 1.4.3");
+	await v143.end();
+
+	const asMap = (attrs: { key: string, value: { stringValue: string } }[]) => Object.fromEntries(attrs.map(attr => [attr.key, attr.value.stringValue]));
+	const logs = calls.filter(call => call.path === "/v1/logs").map(call => call.body.resourceLogs[0]);
+	const spans = calls.filter(call => call.path === "/v1/traces").map(call => call.body.resourceSpans[0]);
+	const sdk = { "telemetry.sdk.language": "ecmascript", "telemetry.sdk.name": "@larvit/log", "telemetry.sdk.version": asMap(logs[0].resource.attributes)["telemetry.sdk.version"] };
+	const resource = { ...sdk, "deployment.environment.name": "production", "service.name": "shop", "service.version": "1.4.2" };
+
+	t.deepEqual(asMap(logs[0].resource.attributes), resource, "the log resource carries the service and deployment keys");
+	t.deepEqual(asMap(spans[0].resource.attributes), resource, "and so does the span resource");
+	t.deepEqual(asMap(logs[1].resource.attributes), { ...resource, "service.version": "1.4.3" }, "each instance exports its own version");
+	t.deepEqual(asMap(logs[0].scopeLogs[0].logRecords[0].attributes), { "deployment.environment.name": "production", "service.version": "1.4.2", tenant: "acme" }, "the record keeps every context key but service.name");
+	t.deepEqual(asMap(spans[0].scopeSpans[0].spans[0].attributes), { "deployment.environment.name": "production", "service.version": "1.4.2", tenant: "acme" }, "and so does the span");
+	t.end();
+});
+
 test("Queue under a clock whose setTimeout throws still runs the round a mid-round flush() joins", async t => {
 	let broken = false;
 	let released = false;

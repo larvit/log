@@ -215,8 +215,10 @@ A child inherits every option it does not set itself, `spanName` included; `trac
 the OTLP options as [Options](#options) says. Setting `context` on a child replaces the
 parent's rather than merging, hence the spread above. The `service.name` context key becomes the
 OTLP resource's service name (default `"unnamed-service"`) rather than a per-entry attribute. Every
-span and record is exported under the instrumentation scope `@larvit/log`, at this package's
-version. A child's log entries attach to the parent's span; the child's own span holds its timing
+other context key starting `service.` or `deployment.`, such as `service.version` or
+`deployment.environment.name`, goes on the resource too, where Grafana groups by it, and stays on
+each entry and span as well. Every span and record is exported under the instrumentation scope
+`@larvit/log`, at this package's version. A child's log entries attach to the parent's span; the child's own span holds its timing
 and is exported by `end()`.
 
 `end()` closes the span, queues it and flushes the [export queue](#queue-exports); a span that is
