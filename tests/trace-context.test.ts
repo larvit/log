@@ -76,6 +76,15 @@ test("parseTraceparent rejects malformed headers", t => {
 	t.strictEqual(parseTraceparent(`00-${"a".repeat(32)}-${"B".repeat(16)}-01`), null, "an uppercase spanId is rejected");
 	t.strictEqual(parseTraceparent(`00-${"a".repeat(32)}-${"b".repeat(16)}-0A`), null, "uppercase flags are rejected");
 	t.strictEqual(parseTraceparent(`00-${"a".repeat(32)}-${"b".repeat(16)}-01-future`), null, "version 00 takes nothing after its flags");
+	t.strictEqual(parseTraceparent(`x00-${"a".repeat(32)}-${"b".repeat(16)}-01`), null, "nothing may come before the version");
+	t.end();
+});
+
+test("parseTraceparent reads a valid header", t => {
+	const traceId = "a".repeat(32);
+	const spanId = `${"b".repeat(15)}0`;
+
+	t.deepEqual(parseTraceparent(` 00-${traceId}-${spanId}-01 `), { flags: "01", sampled: true, spanId, traceId }, "surrounding whitespace is ignored, and a spanId may end in zero");
 	t.end();
 });
 
