@@ -104,6 +104,12 @@ export function pbDecodeLogs(buf: Uint8Array) {
 	};
 }
 
+// Every log record's body in an ExportLogsServiceRequest, in order.
+export function pbLogBodies(buf: Uint8Array): string[] {
+	return (pbDecode(buf).get(1) ?? []).flatMap(resLog => (pbMsg(resLog).get(2) ?? []).flatMap(scopeLog =>
+		(pbMsg(scopeLog).get(2) ?? []).map(rec => pbStr(pbMsg(pbMsg(rec).get(5)![0]).get(1)![0]))));
+}
+
 // ExportTraceServiceRequest -> ResourceSpans[0] -> ScopeSpans[0] -> Span[0]
 export function pbDecodeSpans(buf: Uint8Array) {
 	const resSpan = pbMsg(pbDecode(buf).get(1)![0]);

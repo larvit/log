@@ -4,7 +4,7 @@ import { encodeBatch } from "../otlp/send/batch.ts";
 import { ExportScheduler, transition, unref } from "../otlp/queue/export-scheduler.ts";
 import { isOtlpPayload } from "../otlp/payload-shape.ts";
 import { partialRejection, retryAfter, statusFailure } from "../otlp/send/response.ts";
-import { pbDecode, pbDecodeLogs, pbDecodeSpans, pbMsg } from "./protobuf-decode.ts";
+import { pbDecode, pbDecodeLogs, pbDecodeSpans, pbLogBodies, pbMsg } from "./protobuf-decode.ts";
 import { plainHttpWarnings } from "../otlp/send/endpoint.ts";
 import { saveTransition } from "../otlp/queue/queue-storage.ts";
 import { sdkLanguage } from "../primitives/process-env.ts";
@@ -719,7 +719,7 @@ test("Queue restoring under a clock whose setTimeout throws keeps what it restor
 
 	t.strictEqual(storage.data.get("@larvit/log:otlp-queue"), stored, "storage still holds the payloads");
 	t.deepEqual(unhandled, [], "no rejection reaches the runtime");
-	t.deepEqual(reports.lines, [{ error: "no timers here", msg: "OTLP queue clock threw, queued items wait for the next entry or flush()" }], "the failure is reported once");
+	t.deepEqual(reports.lines, [{ error: "no timers here", msg: "OTLP queue clock threw, queued items are kept" }], "the failure is reported once");
 	t.end();
 });
 
@@ -982,7 +982,10 @@ for (const [malformed, name] of [
 	[{ resourceLogs: [{ resource: { attributes: [] }, scopeLogs: [{}] }] }, "whose scope holds no log records"],
 	[{ resourceSpans: [{ resource: { attributes: [], droppedAttributesCount: 0 }, scopeSpans: [{ scope: { name: "s" }, spans: [{}] }] }] }, "whose span is empty"],
 ] as const) {
-	for (const otlpProtocol of ["http/json", "http/protobuf"] as const) {
+	for (const [otlpProtocol, sentRecords] of [
+		["http/json", exportedRecords],
+		["http/protobuf", (calls: { rawBody: Uint8Array }[]) => calls.flatMap(call => pbLogBodies(call.rawBody))],
+	] as const) {
 		test(`Queue drops an enqueued payload ${name} alone, and sends the payloads beside it, over ${otlpProtocol}`, async t => {
 			const { calls, fetch } = fetchRecorder();
 			const reports = reportSink();
@@ -993,9 +996,7 @@ for (const [malformed, name] of [
 			}
 			await queue.flush();
 			t.strictEqual(calls.length, 1, "one batch is sent");
-			if (otlpProtocol === "http/json") {
-				t.deepEqual(exportedRecords(calls), ["kept", "kept"], "holding both payloads beside the malformed one");
-			}
+			t.deepEqual(sentRecords(calls), ["kept", "kept"], "holding both payloads beside the malformed one");
 			t.deepEqual(reports.lines, [{ msg: "OTLP payload malformed, dropped" }], "and the malformed one is reported");
 			t.end();
 		});
@@ -1015,6 +1016,14 @@ test("isOtlpPayload accepts a log and a span payload holding every optional fiel
 	t.end();
 });
 
+test("isOtlpPayload accepts upper-case hex ids, and empty ones where an id may be left out", t => {
+	t.deepEqual([
+		isOtlpPayload(fullLogPayload({ spanId: "", traceId: "" })),
+		isOtlpPayload(fullSpanPayload({ parentSpanId: "", spanId: "00F067AA0BA902B7", traceId: "4BF92F3577B34DA6A3CE929D0E0E4736" })),
+	], [true, true], "both");
+	t.end();
+});
+
 for (const [payload, name] of [
 	[fullLogPayload({ severityText: 1 }), "a number where a string goes"],
 	[fullLogPayload({ severityNumber: "9" }), "a string where a number goes"],
@@ -1031,6 +1040,12 @@ for (const [payload, name] of [
 	[fullSpanPayload({ events: [{}] }), "a span event"],
 	[fullSpanPayload({ links: [{}] }), "a span link"],
 	[fullSpanPayload({ status: {} }), "a span status with no code"],
+	[fullLogPayload({ traceId: "4bf92f35-77b3-4da6-a3ce-929d0e0e4736" }), "a trace id that isn't hex"],
+	[fullLogPayload({ spanId: "00f067aa0ba902" }), "a span id of the wrong length"],
+	[fullSpanPayload({ traceId: "" }), "a span with an empty trace id"],
+	[fullSpanPayload({ spanId: "" }), "a span with an empty span id"],
+	[fullSpanPayload({ parentSpanId: "4bf92f3577b34da6a3ce929d0e0e4736" }), "a parent span id of a trace id's length"],
+	[{ ...fullSpanPayload(), resourceLogs: null }, "valid spans beside a resourceLogs key, which makes it a log payload to the encoder"],
 ] as const) {
 	test(`isOtlpPayload rejects a payload holding ${name}`, t => {
 		t.strictEqual(isOtlpPayload(payload), false, "rejected");
@@ -1749,7 +1764,7 @@ test("a timer whose round the clock's clearTimeout stops hands the error to the 
 	scheduler.schedule();
 	clock.clearTimeout = () => { throw new Error("clock broke"); };
 	await clock.advance(1000);
-	t.deepEqual(failures.map(String), ["Error: clock broke"], "nothing throws out of the timer");
+	t.deepEqual(failures.map(String), ["Error: clock broke"], "the failure sink gets the clock's error");
 	t.end();
 });
 
@@ -1772,30 +1787,27 @@ test("a flush() that joined a round rejects with what the clock threw as the rou
 	t.end();
 });
 
-test("a Log's level method returns, and its queue reports once, where the queue's clock throws from setTimeout or clearTimeout", async t => {
-	const unhandled: unknown[] = [];
-	const onNode = (reason: unknown) => { unhandled.push(reason); };
-	const onBrowser = (event: PromiseRejectionEvent) => { event.preventDefault(); unhandled.push(event.reason); };
-	const nodeProcess = typeof process === "undefined" ? undefined : process;
-
-	nodeProcess?.on("unhandledRejection", onNode);
-	globalThis.addEventListener?.("unhandledrejection", onBrowser);
-
-	for (const [broken, maxBatchBytes] of [["setTimeout", 65536], ["clearTimeout", 1]] as const) {
+for (const [broken, maxBatchBytes] of [["setTimeout", 65536], ["clearTimeout", 1]] as const) {
+	test(`a Log's level method returns, and its queue reports once, where the queue's clock throws from ${broken}`, async t => {
+		const unhandled: unknown[] = [];
+		const onNode = (reason: unknown) => { unhandled.push(reason); };
+		const onBrowser = (event: PromiseRejectionEvent) => { event.preventDefault(); unhandled.push(event.reason); };
+		const nodeProcess = typeof process === "undefined" ? undefined : process;
 		const reports = reportSink();
 		const clock = { ...fakeClock(), [broken]: () => { throw new Error("clock broke"); } };
 		const log = new Log({ spanName: "job", stderr: () => {}, transports: [otlpTransport({ baseUrl: "http://127.0.0.1:4318", clock, fetch: fetchRecorder().fetch, maxBatchBytes, report: reports.report })] });
 
-		t.strictEqual(thrown(() => { log.info("kept"); }), "", `log.info returns where ${broken} throws`);
+		nodeProcess?.on("unhandledRejection", onNode);
+		globalThis.addEventListener?.("unhandledrejection", onBrowser);
+		t.strictEqual(thrown(() => { log.info("kept"); }), "", "log.info returns");
 		await nextTurn();
-		t.deepEqual(reports.lines, [{ error: "clock broke", msg: "OTLP queue clock threw, queued items wait for the next entry or flush()" }], `${broken}'s error is reported once`);
-	}
-
-	nodeProcess?.off("unhandledRejection", onNode);
-	globalThis.removeEventListener?.("unhandledrejection", onBrowser);
-	t.deepEqual(unhandled, [], "no rejection reaches the runtime");
-	t.end();
-});
+		nodeProcess?.off("unhandledRejection", onNode);
+		globalThis.removeEventListener?.("unhandledrejection", onBrowser);
+		t.deepEqual(reports.lines, [{ error: "clock broke", msg: "OTLP queue clock threw, queued items are kept" }], "the error is reported once");
+		t.deepEqual(unhandled, [], "no rejection reaches the runtime");
+		t.end();
+	});
+}
 
 const resourceLogsOf = (service: string): OtlpPayload => ({
 	resourceLogs: [{ resource: { attributes: [{ key: "service.name", value: { stringValue: service } }] }, scopeLogs: [{ logRecords: [], scope: { name: "s" } }] }],
@@ -2270,7 +2282,7 @@ test("queue.conf.storage is hidden from stringify and spread", t => {
 	t.end();
 });
 
-test("queue.conf refuses a write to a key the queue reads only at construction, and reads back what it sends with", async t => {
+test("queue.conf refuses a write to an endpoint, protocol or store key, and reads back what it sends with", async t => {
 	const { calls, fetch } = fetchRecorder();
 	const storage = fakeStorage(false);
 	const queue = new Queue({ acceptPlainHttpCredentials: true, fetch, key: "first", otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: "http/json", report: () => {}, storage });

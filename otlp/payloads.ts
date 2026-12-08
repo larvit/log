@@ -73,7 +73,7 @@ type OtlpKind = keyof PayloadByKind;
 
 export type OtlpPayload = PayloadByKind[OtlpKind];
 
-const PAYLOAD_KEYS: { [K in OtlpKind]: keyof PayloadByKind[K] } = { logs: "resourceLogs", traces: "resourceSpans" };
+export const PAYLOAD_KEYS: { [K in OtlpKind]: keyof PayloadByKind[K] } = { logs: "resourceLogs", traces: "resourceSpans" };
 
 const SCOPE = { name: "@larvit/log", version: "__version__" } as const satisfies OtlpScope;
 
