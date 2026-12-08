@@ -46,14 +46,12 @@ const server = createServer(async (req, res) => {
 
 await new Promise(ready => server.listen(0, "127.0.0.1", ready));
 const { port } = server.address();
-// On a port of its own, so the page reaches it cross-origin.
 const crossOriginServer = await startCrossOriginServer();
 
 async function runSuite(engine) {
 	const browser = await engine.launch();
 	const page = await browser.newPage();
 
-	// tests/cross-origin.test.ts reads the server's url here.
 	await page.addInitScript(url => { globalThis.crossOriginServer = url; }, crossOriginServer.url);
 	const pageErrors = [];
 
