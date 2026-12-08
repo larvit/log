@@ -791,3 +791,90 @@ Read most (opens and searches):
 - `.gitignore` 1
 - `AGENTS.md` 1
 - `e2e-tests/otel-collector-config.yaml` 1
+
+## Reading cost, chunk 83e3b1b6acb6, finished 2026-12-08T19:27:32Z
+
+77890 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 10
+- `CHANGELOG.md` 3
+- `todo.md` 2
+- `docs/decisions.md` 1
+- `log/otlp-transport.ts` 1
+
+## Reading cost, chunk 9f87f0fd442f, finished 2026-12-08T19:31:49Z
+
+98929 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 6
+- `tests/transports.test.ts` 6
+- `log/entry-format.ts` 3
+- `tests/console.test.ts` 3
+- `log/log.ts` 2
+- `tracing/fetch.ts` 2
+- `CHANGELOG.md` 1
+- `index.ts` 1
+- `log/conf.ts` 1
+- `log/console-output.ts` 1
+
+## Reading cost, chunk 65d647308327, finished 2026-12-08T19:40:35Z
+
+110730 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `docs/decisions.md` 4
+- `todo.md` 3
+
+## Reading cost, chunk 7b940ae0ceb9, finished 2026-12-08T19:47:08Z
+
+715180 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `todo.md` 8
+- `README.md` 6
+- `otlp/protobuf.ts` 3
+- `tests/otel-adapter.test.ts` 3
+- `log/conf.ts` 2
+- `log/log.ts` 2
+- `otlp/payloads.ts` 2
+- `otlp/queue/queue.ts` 2
+- `tests/protobuf-decode.ts` 2
+- `credentials/query-userinfo-runs.ts` 1
+
+## Reading cost, chunk 62d998940a0b, finished 2026-12-08T20:08:27Z
+
+91996 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 6
+- `docs/decisions.md` 2
+- `log/log.ts` 2
+- `package.json` 2
+- `.github/workflows/push.yaml` 1
+- `log/conf.ts` 1
+- `log/otlp-transport.ts` 1
+- `primitives/clock.ts` 1
+- `release-tooling/build.mjs` 1
+- `release-tooling/bundle.mjs` 1
+
+## Reading cost, chunk 6343a43ba3b5, finished 2026-12-08T20:14:05Z
+
+80799 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 11
+- `tests/otlp.test.ts` 3
+- `otlp/payloads.ts` 2
+- `.github/workflows/push.yaml` 1
+- `docs/decisions.md` 1
+- `package.json` 1
+- `release-tooling/test-in-docker.py` 1
+- `tracing/spans.ts` 1
