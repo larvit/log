@@ -623,9 +623,10 @@ the library's own warning its line, and `log.fetch` its span. A log call that th
 sink into a broken app, which a reader of a call that only logs wouldn't guess. Serves README →
 Goals #1, and applies the technical principle "Handle errors explicitly, as values". A transport
 that throws still throws, as "A `Log` sends through a list of transports" says.
-Until `todo.md` item 01a25733-1f3f-776a-bdf5-69111313bb89 lands, a clock whose `setTimeout` or
-`clearTimeout` throws still throws out of a level method through the default `Queue`. Valid while
-the clock and the console sinks are injectable.
+A queue's clock whose `setTimeout` or `clearTimeout` throws costs no item: the error goes to a
+`flush()` waiting on the round it stops, or else to the queue's `report`, and the items wait for
+the next entry or `flush()`. 2026-12-09, the implementing agent. Valid while the clock and the
+console sinks are injectable.
 
 ## `index.js` is budgeted at 13 KB gzipped
 

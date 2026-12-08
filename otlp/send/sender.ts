@@ -1,4 +1,4 @@
-import type { Clock } from "../../primitives/clock.ts";
+import type { Clock, TimerHandle } from "../../primitives/clock.ts";
 import { encodeBatch, KEEPALIVE_MAX_BYTES, type QueuedItem, utf8Length } from "./batch.ts";
 import { type EndpointConf, otlpPath, plainHttpWarnings, requestHeaders, resolveEndpoint } from "./endpoint.ts";
 import { type Metadata, withoutUndefined } from "../../primitives/metadata.ts";
@@ -63,7 +63,7 @@ export class OtlpSender {
 
 		// AbortController + cleared timer works in browsers and Node, and never leaves a dangling timer.
 		const controller = new AbortController();
-		const abortTimer = this.conf.clock.setTimeout(() => controller.abort(), OTLP_EXPORT_TIMEOUT_MS);
+		let abortTimer: TimerHandle | undefined;
 
 		// Called bare: a browser's fetch throws when its `this` is the conf.
 		const send = this.conf.fetch ?? fetch;
@@ -71,6 +71,9 @@ export class OtlpSender {
 		const post = (keepalive: boolean) => send(this.url + otlpPath(batch[0].payload), { body, headers, keepalive, method: "POST", signal: controller.signal });
 
 		try {
+			// Inside the try, so a clock whose setTimeout throws fails this send, kept for retry, never the round.
+			abortTimer = this.conf.clock.setTimeout(() => controller.abort(), OTLP_EXPORT_TIMEOUT_MS);
+
 			const keepalive = bytes <= KEEPALIVE_MAX_BYTES;
 			// A browser refuses a keepalive request, throwing as on a network error, when the keepalive requests in
 			// flight on its page, the app's own included, would then hold over 64 KiB together. So a keepalive send
@@ -100,7 +103,11 @@ export class OtlpSender {
 		} catch (err) {
 			return { message: stringField(err, "message") ?? "Unknown error sending to OTLP", retry: true };
 		} finally {
-			this.conf.clock.clearTimeout(abortTimer);
+			try {
+				this.conf.clock.clearTimeout(abortTimer);
+			} catch {
+				// The timer left armed only aborts a request that has settled.
+			}
 		}
 	}
 

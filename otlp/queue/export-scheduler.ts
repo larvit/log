@@ -150,6 +150,7 @@ export function transition(state: SchedulerState, event: SchedulerEvent, delays:
 // holds the state and carries out the effects.
 export class ExportScheduler {
 	private readonly conf: SchedulerConf;
+	private readonly failed: (err: unknown) => void;
 	// The flush() callers waiting for the round after the one in flight share this promise.
 	private joiners?: { promise: Promise<void>, settle: (outcome?: Promise<void>) => void };
 	private readonly ready: Promise<void>;
@@ -157,9 +158,10 @@ export class ExportScheduler {
 	private state: SchedulerState = { failures: 0, name: "idle" };
 	private timer?: TimerHandle;
 
-	// No round starts before ready settles.
-	constructor(conf: SchedulerConf, ready: Promise<void>, round: () => Promise<void>) {
+	// No round starts before ready settles. `failed` gets what an effect threw where no flush() waits for it.
+	constructor(conf: SchedulerConf, ready: Promise<void>, round: () => Promise<void>, failed: (err: unknown) => void) {
 		this.conf = conf;
+		this.failed = failed;
 		this.ready = ready;
 		this.round = round;
 	}
@@ -189,6 +191,10 @@ export class ExportScheduler {
 	// Runs one event through `transition`, then carries out its effects in order. Returns what a
 	// flush() caller waits for, where the event gave it something to wait for.
 	//
+	// What an effect throws, such as a clock's setTimeout, goes to whoever waits for it: the flush() that
+	// dispatched the event, as a rejection, or the flush() callers that joined, which `effectFailed` rejects.
+	// With neither, `failed` gets it, so it never escapes a level method, a timer or a round.
+	//
 	// Only one dispatch runs inside another: when an effect throws, the catch below dispatches
 	// `effectFailed` at once. That inner call reads the state this call set, and the joiners as the
 	// effects before the throw left them. Every other dispatch starts after the one that led to it
@@ -209,9 +215,22 @@ export class ExportScheduler {
 				awaited = this.carryOut(effect) ?? awaited;
 			}
 		} catch (err) {
+			if (event.type === "flush") {
+				void this.dispatch({ error: err, type: "effectFailed" });
+
+				return Promise.reject(err);
+			}
+
+			// Read before `effectFailed` rejects and drops the joiners.
+			const joinersWait = this.joiners !== undefined;
+
 			void this.dispatch({ error: err, type: "effectFailed" });
 
-			throw err;
+			if (!joinersWait) {
+				this.failed(err);
+			}
+
+			return undefined;
 		}
 
 		return awaited;
