@@ -45,6 +45,7 @@ const INHERITED_BY: { [K in keyof LogConf]-?: readonly Derivation[] } = {
 	spanName: ["child"],
 	stderr: CHILD_AND_CLONE,
 	stdout: CHILD_AND_CLONE,
+	traceSampleRatio: CHILD_AND_CLONE,
 	traceparent: [],
 	transports: CHILD_AND_CLONE,
 };

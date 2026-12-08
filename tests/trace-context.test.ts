@@ -260,3 +260,69 @@ test("a log record's flags carry the W3C trace flags of the span it is exported 
 	t.deepEqual(proto.calls.filter(call => call.path === "/v1/logs").map(call => pbDecodeLogs(call.rawBody).logRecord.flags), [undefined, 1], "protobuf leaves out an unsampled record's flags, as proto3 does a zero");
 	t.end();
 });
+
+// A randomBytes whose trace id ends in the seven bytes given, the ones a sampling decision is read from.
+function traceIdEnding(...last7: number[]): (size: number) => Uint8Array {
+	return size => size === 16 ? Uint8Array.from([...new Array(9).fill(0xab), ...last7]) : new Uint8Array(size).fill(1);
+}
+
+test("traceSampleRatio samples a new trace where its id's last seven bytes reach the ratio's threshold", t => {
+	const quiet = { stderr: () => {}, stdout: () => {} };
+	const atHalf = traceIdEnding(0x80, 0, 0, 0, 0, 0, 0);
+	const belowHalf = traceIdEnding(0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+	const highest = traceIdEnding(0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+	const lowest = traceIdEnding(0, 0, 0, 0, 0, 0, 0);
+
+	t.strictEqual(new Log({ ...quiet, randomBytes: atHalf, traceSampleRatio: 0.5 }).sampled, true, "at 0.5, an id on the threshold is sampled");
+	t.strictEqual(new Log({ ...quiet, randomBytes: belowHalf, traceSampleRatio: 0.5 }).sampled, false, "at 0.5, an id one under the threshold isn't");
+	t.strictEqual(new Log({ ...quiet, randomBytes: belowHalf, traceSampleRatio: 0.75 }).sampled, true, "at 0.75, that id is sampled");
+	t.strictEqual(new Log({ ...quiet, randomBytes: highest, traceSampleRatio: 0 }).sampled, false, "at 0, not even the highest id is sampled");
+	t.strictEqual(new Log({ ...quiet, randomBytes: lowest, traceSampleRatio: 1 }).sampled, true, "at 1, even the lowest id is sampled");
+	t.strictEqual(new Log({ ...quiet, randomBytes: lowest }).sampled, true, "unset, every trace is sampled");
+	t.ok(new Log({ ...quiet, randomBytes: belowHalf, traceSampleRatio: 0.5 }).traceparent().endsWith("-00"), "an unsampled trace propagates 00");
+	t.end();
+});
+
+test("an incoming traceparent's flag and a parent's decision win over traceSampleRatio", t => {
+	const quiet = { stderr: () => {}, stdout: () => {} };
+	const lowest = traceIdEnding(0, 0, 0, 0, 0, 0, 0);
+	const highest = traceIdEnding(0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+	const lowTraceId = `${"ab".repeat(9)}${"00".repeat(7)}`;
+
+	t.strictEqual(new Log({ ...quiet, traceSampleRatio: 0, traceparent: formatTraceparent(lowTraceId, generateSpanId(), true) }).sampled, true, "a sampled traceparent stays sampled at ratio 0");
+	t.strictEqual(new Log({ ...quiet, traceSampleRatio: 1, traceparent: formatTraceparent(generateTraceId(), generateSpanId(), false) }).sampled, false, "an unsampled traceparent stays unsampled at ratio 1");
+	t.strictEqual(new Log({ ...quiet, randomBytes: lowest, traceSampleRatio: 0.5, traceparent: "not a traceparent" }).sampled, false, "a malformed traceparent starts a new trace, which the ratio decides");
+
+	const unsampled = new Log({ ...quiet, randomBytes: lowest, traceSampleRatio: 0.5 });
+	const sampled = new Log({ ...quiet, randomBytes: highest, traceSampleRatio: 0.5 });
+
+	t.strictEqual(new Log({ parentLog: unsampled, traceSampleRatio: 1 }).sampled, false, "a child of an unsampled trace is unsampled, whatever its own ratio");
+	t.strictEqual(new Log({ parentLog: sampled, traceSampleRatio: 0 }).sampled, true, "a child of a sampled trace is sampled, whatever its own ratio");
+	t.strictEqual(new Log({ parentLog: sampled }).conf.traceSampleRatio, 0.5, "a child inherits the ratio");
+	t.strictEqual(unsampled.clone().conf.traceSampleRatio, 0.5, "a clone inherits the ratio");
+	t.strictEqual(unsampled.clone().sampled, false, "and decides by it for its own trace");
+	t.strictEqual(unsampled.clone({ randomBytes: highest }).sampled, true, "so a clone of an unsampled trace may be sampled");
+	t.end();
+});
+
+test("an unsampled ratio exports the entries and no spans", async t => {
+	const { calls, fetch } = fetchRecorder();
+	const log = new Log({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", stderr: () => {}, stdout: () => {}, traceSampleRatio: 0 });
+
+	log.info("kept");
+	await log.end();
+
+	t.deepEqual(exportedRecords(calls), ["kept"], "the entry is exported");
+	t.deepEqual(exportedSpans(calls), [], "the span isn't");
+	t.end();
+});
+
+test("a traceSampleRatio outside 0 to 1 throws", t => {
+	for (const traceSampleRatio of [-0.1, 1.1, NaN, "0.5" as unknown as number]) {
+		t.throws(() => new Log({ traceSampleRatio }), `${String(traceSampleRatio)} is refused`);
+	}
+
+	t.throws(() => new Log({ parentLog: new Log(), traceSampleRatio: 2 }), "and on a child, whose parent decides");
+
+	t.end();
+});

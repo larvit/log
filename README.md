@@ -280,6 +280,18 @@ An unsampled header (flags `00`) is honoured: the instance and its children expo
 export. Each carries OTLP `flags` `0`, where an entry of a sampled trace carries `1`, so a backend
 can tell that the entry's span will never arrive.
 
+To cap the spans an app sends, such as a phone on cellular, sample new traces by ratio:
+
+```js
+const appLog = new Log({ traceSampleRatio: 0.1 }); // one new trace in ten exports its spans
+```
+
+A `Log` that starts a trace reads the decision from its trace id, as OpenTelemetry's probability
+sampling does, so every service sampling that trace at the same ratio agrees. An unsampled trace
+behaves as under an unsampled header: no spans, `00` passed on, and every log entry still exported.
+An incoming header's flag wins over the ratio, and a child takes its parent's decision. A clone
+inherits the ratio and decides again for its own trace.
+
 ## Export what OpenTelemetry instrumentation records
 
 OpenTelemetry's instrumentation packages record a span for each database, queue or RPC call, as
@@ -630,6 +642,7 @@ instead.
 | `stderr` | `(msg: string) => void` | `console.error` | Sink for this library's own warnings. Without `transports`, also for `error` and `warn`. If it throws, the line is lost, and the call that logged, such as `log.warn`, doesn't throw. |
 | `stdout` | `(msg: string) => void` | `console.log` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ stdout })`. Sink for the other levels. If it throws, the line is lost, and the call that logged, such as `log.info`, doesn't throw. |
 | `traceparent` | `string` | none | Incoming W3C `traceparent` to nest under; an unsampled one (`00`) drops spans, not log entries. Ignored when malformed or when `parentLog` is set. A well-formed one beside `parentLog` is deprecated and warns, since from 3.0.0 the instance nests under the `traceparent` there; see [Join an incoming trace](#join-an-incoming-trace). |
+| `traceSampleRatio` | `number` | none | The share of new traces to sample, from `0` to `1`; unset, every one. An unsampled trace drops spans, not log entries. An incoming `traceparent`'s flag and a parent's decision win over it. Throws outside `0` to `1`. Inherited by children and clones; see [Join an incoming trace](#join-an-incoming-trace). |
 | `transports` | `Transport[]` | the console | Every destination entries and spans go to, see [Transports](#transports). Inherited by children and clones. |
 
 ## Output formats
