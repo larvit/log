@@ -49,9 +49,9 @@ In [docs/decisions.md](docs/decisions.md):
 - A constructor parameter marked "Not part of the API" carries what only this library passes
 - The package publishes one bundled file per entry point, built from a module per part
 - The OpenTelemetry adapter exports a span through the `Log` handed to `runWithLog`, redacted as a `log.fetch` span is
-- `index.js` is budgeted at 13 KB gzipped
 - CI is one `Gate` job that tests one build on Node 18 to 26 and in three browsers, and a branch changing only Markdown skips its tests
 - A clock or console sink that throws costs one record, never the call that logged
+- `index.js` is budgeted at 13 KB gzipped
 
 ## Working here
 
