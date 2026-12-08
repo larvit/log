@@ -38,21 +38,21 @@ export type SpanOrigin = {
 // imports point from log/ to tracing/.
 export type SpanHost = Pick<SpanOrigin, "clock" | "randomBytes"> & { sampled: boolean, span: OtlpSpan, transports: readonly { span?: (span: TransportSpan) => void }[] };
 
-// Whether a trace this Log starts is sampled at `ratio`, as OpenTelemetry's probability sampling
-// decides it: the trace id's last seven bytes are its randomness, and a trace is sampled where they
-// reach the rejection threshold, (1 - ratio) × 2^56. BigInt, since 56 bits don't fit a number.
+// Reads the decision as OpenTelemetry's consistent probability sampling does: the trace id's last
+// seven bytes are its randomness, and the trace is sampled where they reach the rejection threshold,
+// (1 - ratio) × 2^56. BigInt, since 56 bits don't fit a number.
 function sampledAtRatio(traceId: string, ratio: number | undefined): boolean {
 	if (ratio === undefined) {
 		return true;
 	} else if (typeof ratio !== "number" || !(ratio >= 0 && ratio <= 1)) {
-		throw new Error(`Invalid conf.traceSampleRatio: "${String(ratio)}", which takes a number from 0 to 1`);
+		throw new Error(`Invalid conf.traceSampleRatio: ${typeof ratio} ${String(ratio)}. The option takes a number from 0 to 1`);
 	}
 
 	return BigInt(`0x${traceId.slice(-14)}`) >= BigInt(Math.round((1 - ratio) * (2 ** 56)));
 }
 
-// A parent's decision wins, then an incoming traceparent's flag, and only a new trace is decided by
-// `traceSampleRatio`. The ratio is read for every Log, so an invalid one throws wherever it is set.
+// The ratio is read for every Log, though it decides only a new trace, so an invalid one throws
+// wherever it is set. The check sits here, beside the one rule that reads the value.
 export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan } {
 	const incoming = !conf.parentLog && conf.traceparent ? parseTraceparent(conf.traceparent) : null;
 	// Read once: Stryker's instrumenting of a longer chain, `parentLog?.span.traceId`, throws without a parent.
@@ -63,7 +63,8 @@ export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan }
 	const sampledByRatio = sampledAtRatio(traceId, conf.traceSampleRatio);
 
 	return {
-		sampled: conf.parentLog?.sampled ?? incoming?.sampled ?? sampledByRatio,
+		// A parent without `sampled`, as a Log of v2.3.0 is, counts as sampled.
+		sampled: conf.parentLog ? conf.parentLog.sampled ?? true : incoming?.sampled ?? sampledByRatio,
 		span: newSpan({
 			kind: SPAN_KIND_INTERNAL,
 			name: conf.spanName || "unnamed-span",
