@@ -93,9 +93,9 @@ change in your code, now or before 3.0.0.
 - **Each exported log record's `flags` carry its trace's W3C sampled flag.** A record of a sampled
   trace carries `1`, and one of an unsampled trace `0`, so a backend can tell its span will never
   arrive. A transport's `entry` is handed the same flag, as `sampled`.
-- **Load a smaller `index.js`: about 12.4 KB gzipped, down from 13.9 KB.** The build now also
-  compresses the code and shortens its internal names, and every export keeps its name. README →
-  Footprint budgets `index.js` at 13 KB gzipped, where it said 10 KB.
+- **Load a smaller `index.js`, under 13 KB gzipped.** The build now also compresses the code and
+  shortens its internal names, which saves about a tenth of the file, and every export keeps its
+  name. README → Footprint budgets `index.js` at 13 KB gzipped, where it said 10 KB.
 - **Debug `index.js` and `otel.js` against their TypeScript source.** Each now ends with a
   `sourceMappingURL` comment, so browser devtools, `node --enable-source-maps` and a bundler's
   source-map loader find its map unasked. The map carries the source, since the package ships no
