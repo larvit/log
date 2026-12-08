@@ -1,4 +1,4 @@
-import { breakableClock, fetchRecorder, thrown } from "./test-doubles.ts";
+import { breakableClock, fakeClock, fetchRecorder, thrown } from "./test-doubles.ts";
 import { consoleTransport, Log, otlpTransport, Queue, type Transport, type TransportEntry, type TransportSpan } from "../index.ts";
 import test from "./tap.ts";
 
@@ -44,11 +44,11 @@ test("a transport is handed each entry as a plain object", t => {
 
 test("a transport skips a kind by leaving its method out, and end() hands span() the span and flushes", async t => {
 	const { flushes, spans, transport } = spy();
-	let now = 1758150000000;
-	const log = new Log({ clock: { clearTimeout: () => {}, now: () => now, setTimeout: () => 0 }, context: { app: "a", "service.name": "shop" }, spanName: "job", transports: [{}, transport] });
+	const clock = fakeClock(1758150000000);
+	const log = new Log({ clock, context: { app: "a", "service.name": "shop" }, spanName: "job", transports: [{}, transport] });
 
 	log.info("no method takes this in the first transport");
-	now = 1758150000012.5;
+	await clock.advance(12.5);
 	await log.end({ error: new TypeError("broke") });
 	t.deepEqual(spans, [{
 		attributes: { app: "a", "error.type": "TypeError", "service.name": "shop" },
@@ -63,17 +63,20 @@ test("a transport skips a kind by leaving its method out, and end() hands span()
 	}], "one span in a consumer's shape, with no parentSpanId on a root span");
 	t.strictEqual(flushes(), 1, "end() flushes each transport that has flush");
 
-	const child = spy();
-	const childLog = new Log({ parentLog: log, transports: [child.transport] });
-
-	await childLog.end();
-	t.strictEqual(child.spans[0].parentSpanId, log.span.spanId, "a child's span names its parent");
-	t.deepEqual(child.spans[0].status, { code: "unset" }, "a span that ended without an error is unset");
-
 	const empty = new Log({ transports: [] });
 
 	empty.error("goes nowhere");
 	await empty.end();
+	t.end();
+});
+
+test("a child's span names its parent, and a span that ended without an error is unset", async t => {
+	const { spans, transport } = spy();
+	const log = new Log({ transports: [] });
+
+	await new Log({ parentLog: log, transports: [transport] }).end();
+	t.strictEqual(spans[0].parentSpanId, log.span.spanId);
+	t.deepEqual(spans[0].status, { code: "unset" });
 	t.end();
 });
 

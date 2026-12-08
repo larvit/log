@@ -50,7 +50,7 @@ trace.setGlobalTracerProvider(logTracerProvider());
 const pgTracer = trace.getTracer("@opentelemetry/instrumentation-pg", "0.61.0");
 
 function requestLog(options: LogOptions = {}) {
-	// Each span as a transport is handed it, beside the span the OTLP transport exports for it.
+	// Each span's attributes as a transport is handed them, beside the span the OTLP transport exports for it.
 	const spans: { attributes: TransportSpan["attributes"], span: OtlpSpan }[] = [];
 	const stderr: string[] = [];
 	const clock = fakeClock();
@@ -306,7 +306,7 @@ test("on a runtime with no performance global, every number is an epoch", t => {
 test("a time that is no time reads as now", t => {
 	const { clock, log, spans } = requestLog();
 	const now = `${clock.now()}000000`;
-	const noTimes: TimeInput[] = [Number.NaN, Number.POSITIVE_INFINITY, new Date("no date"), [1758150000, 1234.5], [1758150000.5, 0], [5] as unknown as TimeInput];
+	const noTimes: TimeInput[] = [Number.NaN, Number.POSITIVE_INFINITY, new Date("no date"), [1758150000, 1234.5], [1758150000.5, 0], [1e306, 0], [5] as unknown as TimeInput];
 
 	runWithLog(log, () => {
 		for (const noTime of noTimes) {
