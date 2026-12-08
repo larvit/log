@@ -862,15 +862,15 @@ Instance fields: `log.conf`, `log.context`, `log.span`, `log.sampled`, `log.ende
 
 Everything runs in Docker with dependencies installed in the container, so no local `npm install`.
 The exceptions: `npm test` and `npm run measure-queue-save` need Node 18+ on the host, and
-`npm run lint` needs Node 20+ and `npm ci` there.
+`npm run lint` needs Node 22.18+ and `npm ci` there.
 
 | Command | |
 |---|---|
-| `npm test` | Everything CI runs, in its one job. It installs once, in an image on Node 26, and there runs eslint, builds, and runs the Node suite from the `.ts` source. It then runs that build's suite on Node 18 to 24 and in Chromium, Firefox and WebKit, less the OpenTelemetry adapter's tests in a browser, and exports from that build to a real OpenTelemetry Collector, JSON and protobuf. For the collector, `OTLP_DEBUG=1` prints what it received. `OTLP_CONTAINER`, `OTLP_IMAGE` and `OTLP_PORT` set its container name, its image and the host port; left unset, each run takes a container name and a free port of its own. |
+| `npm test` | Everything CI runs, in its one job. It installs once, in an image on Node 26, and there runs oxlint, builds, and runs the Node suite from the `.ts` source. It then runs that build's suite on Node 18 to 24 and in Chromium, Firefox and WebKit, less the OpenTelemetry adapter's tests in a browser, and exports from that build to a real OpenTelemetry Collector, JSON and protobuf. For the collector, `OTLP_DEBUG=1` prints what it received. `OTLP_CONTAINER`, `OTLP_IMAGE` and `OTLP_PORT` set its container name, its image and the host port; left unset, each run takes a container name and a free port of its own. |
 | `npm run test-mutation` | Stryker mutation tests of the library, against the Node suite. `npm run test-mutation -- --mutate credentials/path.ts:30-50` mutates only those lines. |
 | `npm run measure-queue-save` | The median and slowest of 21 saves of a full queue to `localStorage` in Chromium, at full speed and slowed 20x, the speed [Footprint](#footprint) budgets, and the host's Lighthouse benchmark index. |
-| `npm run lint` | eslint alone, on the host. |
-| `npm run lint-fix` | eslint, fixing what it can, such as import order. |
+| `npm run lint` | oxlint alone, on the host, with the rules of `@larvit/oxlint-config-typescript-esm`. |
+| `npm run lint-fix` | oxlint, fixing what it can, such as import order. |
 
 ### Releasing
 
