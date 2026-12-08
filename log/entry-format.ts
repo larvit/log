@@ -57,8 +57,9 @@ export function msgTextFormatter(conf: EntryFormatterConf) {
 	return str;
 }
 
-// Where neither env var decides, 3.0.0 turns colour on only for a TTY. This is the warning for a Log whose colour would
-// go off, or undefined where the env or a TTY keeps it as it is. A browser has no stdout, so it gets the warning.
+// Where neither env var decides, 3.0.0 turns colour on only for a TTY. This is the warning for a Log or a consoleTransport
+// whose colour would go off, or undefined where the env or a TTY keeps it as it is. A browser has no stdout, so it gets
+// the warning.
 export function colorsDefaultWarning(env: unknown, isTTY: unknown): string | undefined {
 	if (colorsFromEnv(env) !== undefined || isTTY === true) return undefined;
 

@@ -212,7 +212,8 @@ test("consoleTransport follows the process env for colors unset in code, default
 	const original: unknown = Reflect.get(globalThis, "process");
 	const env: Record<string, string> = { NO_COLOR: "1" };
 	const lines: string[] = [];
-	const logWith = (colors?: boolean) => new Log({ transports: [consoleTransport({ ...colors === undefined ? {} : { colors }, format: entry => String(entry.colors), stdout: line => { lines.push(line); } })] });
+	// The stand-in process has no stdout, so the transport left to the env warns of 3.0.0's colour default.
+	const logWith = (colors?: boolean) => new Log({ transports: [consoleTransport({ ...colors === undefined ? {} : { colors }, format: entry => String(entry.colors), stderr: () => {}, stdout: line => { lines.push(line); } })] });
 
 	Reflect.set(globalThis, "process", { env });
 	try {
@@ -231,6 +232,49 @@ test("consoleTransport follows the process env for colors unset in code, default
 	}
 
 	t.deepEqual(lines, ["false", "true", "true", "false"]);
+	t.end();
+});
+
+test("consoleTransport with colors unset in a text format warns once per stderr sink, before its first entry, where stdout is no TTY", t => {
+	const lines: string[] = [];
+	const stderr = (line: string) => { lines.push(`stderr ${line}`); };
+	const stdout = (line: string) => { lines.push(`stdout ${line}`); };
+	const at = 1758150000000;
+	const clock = { clearTimeout: () => {}, now: () => at, setTimeout: () => 0 };
+	const scope = { env: {} as Record<string, string>, stdout: { isTTY: true } };
+	const original: unknown = Reflect.get(globalThis, "process");
+	let quiet: string[];
+
+	Reflect.set(globalThis, "process", scope);
+	try {
+		new Log({ transports: [consoleTransport({ stderr, stdout })] }).info("a TTY");
+		scope.stdout.isTTY = false;
+		scope.env.NO_COLOR = "1";
+		new Log({ transports: [consoleTransport({ stderr, stdout })] }).info("NO_COLOR decides");
+		delete scope.env.NO_COLOR;
+		new Log({ transports: [consoleTransport({ colors: true, stderr, stdout })] }).info("colors set");
+		new Log({ transports: [consoleTransport({ format: "json", stderr, stdout })] }).info("JSON");
+		new Log({ logLevel: "none", transports: [consoleTransport({ stderr, stdout })] }).info("none");
+		new Log({ transports: [consoleTransport({ stderr, stdout })] });
+		quiet = lines.filter(line => line.startsWith("stderr"));
+		lines.length = 0;
+		new Log({ clock, transports: [consoleTransport({ format: "text", stderr, stdout })] }).info("first");
+		new Log({ transports: [consoleTransport({ stderr, stdout })] }).info("second");
+	} finally {
+		if (original === undefined) {
+			Reflect.deleteProperty(globalThis, "process");
+		} else {
+			Reflect.set(globalThis, "process", original);
+		}
+	}
+
+	const notice = "@larvit/log: colors is unset and stdout is no TTY or has none, so text entries carry colour codes, which 3.0.0 turns off here; to decide now, pass transports with consoleTransport({ colors }), or set NO_COLOR or FORCE_COLOR";
+
+	t.deepEqual(quiet, [], "no warning on a TTY, where the env or colors decides, where the output is JSON, or before an entry is written");
+	t.strictEqual(lines.length, 3, "one warning for the stderr sink, and both entries");
+	t.ok(lines[0].startsWith(`stderr ${new Date(at).toISOString()} `), "the warning comes first, stamped as the entry it precedes");
+	t.ok(lines[0].endsWith(notice), "and says what 3.0.0 does");
+	t.ok(lines[1].startsWith("stdout") && lines[1].endsWith("first"), "then the entry");
 	t.end();
 });
 
