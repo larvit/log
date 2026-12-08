@@ -3,9 +3,10 @@
 // telemetry. The collector is the OTLP reference implementation, so this validates the hand-rolled
 // protobuf encoder against the spec itself, a stronger oracle than the in-suite decoder.
 //
-// Needs Docker + Node. `npm test` runs it, after copying in the index.js it built. OTLP_CONTAINER, OTLP_IMAGE and
-// OTLP_PORT override the container name, the collector image and the host port, so a second run takes
-// its own. The default image is pinned to an exact version for reproducibility.
+// Needs Docker + Node. `npm test` runs this script, under a container name of its own, beside
+// the index.js the gate built. OTLP_CONTAINER, OTLP_IMAGE and OTLP_PORT set the container name, the collector
+// image and the host port, which is otherwise a free one. The default image is pinned to an exact
+// version for reproducibility.
 
 import assert from "node:assert/strict";
 import { chmod, mkdir, readFile, rm } from "node:fs/promises";
@@ -23,12 +24,13 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 // the collector running under a random name that `removeContainer` never finds.
 const CONTAINER = process.env.OTLP_CONTAINER || "larvit-log-otlp-verify";
 const IMAGE = process.env.OTLP_IMAGE || "otel/opentelemetry-collector-contrib:0.154.0";
-const PORT = process.env.OTLP_PORT || "4318";
-const ENDPOINT = `http://127.0.0.1:${PORT}`;
+// An empty host port makes Docker pick a free one.
+const PUBLISH = `127.0.0.1:${process.env.OTLP_PORT || ""}:4318`;
 const CONFIG = resolve(SCRIPT_DIR, "otel-collector-config.yaml");
 // Host dir mounted into the container at /data; the collector's file exporter writes here and the
 // test reads it back. The contrib image is distroless (no /tmp, no shell), so a mount is required.
-const DATA_DIR = resolve(SCRIPT_DIR, "..", ".tmp", "otlp");
+// Named after the container, so a run beside this one in the same checkout reads its own.
+const DATA_DIR = resolve(SCRIPT_DIR, "..", ".tmp", "otlp", CONTAINER);
 const RECEIVED = resolve(DATA_DIR, "otlp-received.json");
 
 const PROTOCOLS = [["http/json", "verify-json"], ["http/protobuf", "verify-protobuf"]];
@@ -67,12 +69,12 @@ async function readReceived() {
 	return raw.split("\n").filter(Boolean).map(line => JSON.parse(line));
 }
 
-async function exportTelemetry(protocol, serviceName) {
+async function exportTelemetry(endpoint, protocol, serviceName) {
 	const log = new Log({
 		context: { "service.name": serviceName },
 		spanName: `${serviceName}-span`,
 		stderr: line => logSink.push(line),
-		transports: [otlpTransport({ baseUrl: ENDPOINT, protocol, report: msg => logSink.push(msg) })],
+		transports: [otlpTransport({ baseUrl: endpoint, protocol, report: msg => logSink.push(msg) })],
 	});
 
 	log.error(`hello over ${protocol}`, { active: true, count: 17, foo: "bar" });
@@ -126,16 +128,18 @@ try {
 	await mkdir(DATA_DIR, { recursive: true });
 	await chmod(DATA_DIR, 0o777);
 
-	await docker(["run", "-d", "--name", CONTAINER, "--memory", "1g", "--memory-swap", "1g", "-p", `${PORT}:4318`, "-v", `${CONFIG}:/etc/otel-config.yaml:ro`, "-v", `${DATA_DIR}:/data`, IMAGE, "--config", "/etc/otel-config.yaml"]);
+	await docker(["run", "-d", "--name", CONTAINER, "--memory", "1g", "--memory-swap", "1g", "-p", PUBLISH, "-v", `${CONFIG}:/etc/otel-config.yaml:ro`, "-v", `${DATA_DIR}:/data`, IMAGE, "--config", "/etc/otel-config.yaml"]);
+
+	const endpoint = `http://${(await docker(["port", CONTAINER, "4318/tcp"])).stdout.trim()}`;
 
 	await waitUntil("collector HTTP endpoint", async () => {
-		await fetch(ENDPOINT);
+		await fetch(endpoint);
 
 		return true;
 	});
 
 	for (const [protocol, name] of PROTOCOLS) {
-		await exportTelemetry(protocol, name);
+		await exportTelemetry(endpoint, protocol, name);
 	}
 
 	let received = [];
@@ -164,4 +168,5 @@ try {
 	process.exitCode = 1;
 } finally {
 	await removeContainer();
+	await rm(DATA_DIR, { force: true, recursive: true });
 }
