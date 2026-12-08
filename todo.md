@@ -12,7 +12,6 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 01a256c9-99f1-7242-b5d9-b649833bc1ca | 2.7.0 |  | owner | **Reach the comprehension floor: score the project against 7.0, and while any score is under it, file items lifting the lowest dimension, with this item's successor.** | 1 | 1 | 1 | 1 | 2 | code health by 3 | 6.2 |
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
-| 01a256c9-99f1-7242-b5d9-b64afcffe63a | 2.7.0 |  |  | **Warn once when `consoleTransport` leaves `colors` unset where 3.0.0 turns colour off.** | 1 | 1 | 1 | 1 | 2 | 1 by 5 | 2.5 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.7.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b64ba0bf4619 | 2.7.0 |  |  | **Export resource attributes beyond `service.name`.** | 2 | 1 | 2 | 3 | 3 | 2 by 7 | 1.7 |
@@ -118,21 +117,6 @@ Touches:
 - `.github/workflows/push.yaml`: `Lint` (small)
 - `README.md`: `## Development` (small)
 - `AGENTS.md`: `## Working here` (small)
-
-### 01a256c9-99f1-7242-b5d9-b64afcffe63a. Warn once when `consoleTransport` leaves `colors` unset where 3.0.0 turns colour off.
-
-`transports: [consoleTransport()]` is the shape the transports release asks everyone to move to, and it
-takes its colour from `defaultColors()`, which item 01a256c9-99f1-7242-b5d9-b673ad4b3da1 changes in 3.0.0. A `Log` with a `transports`
-list is exempt from the colour warning on the `Log`'s `colors` option, so that consumer gets no notice.
-Found in the product-owner and stability reviews of 2.7.0's items 15 and 158.
-
-Touches:
-
-- `log/console-transport.ts`: `consoleTransport`
-- `log/entry-format.ts`: `colorsDefaultWarning` (small)
-- `README.md`: `## Transports` (small)
-- `tests/transports.test.ts`
-- `tests/console.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
 
