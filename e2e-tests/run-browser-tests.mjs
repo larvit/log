@@ -1,6 +1,6 @@
 // Runs the compiled test suite (.tmp/test) inside each of Chromium, Firefox and WebKit and reports the results.
 // Intended to run inside the official Playwright Docker image (browsers preinstalled), so it
-// never depends on the local OS or a locally installed browser. release-tooling/test-browser.mjs starts it.
+// never depends on the local OS or a locally installed browser. release-tooling/gate.mjs starts it.
 
 import { createServer } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";

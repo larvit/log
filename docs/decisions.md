@@ -575,3 +575,29 @@ and the `Log` handed over explicitly at the request's edge. What that left open:
   no bundler, which cannot resolve the bare `@opentelemetry/api` import.
 
 Serves README → Goals #2 and #4. Valid while the adapter ships from this package.
+
+## CI is one `Gate` job that tests one build on every runtime, and a branch changing only Markdown skips it
+
+2026-12-08, lilleman's ask through the plan's CI gate item. `release-tooling/gate.mjs` installs and
+builds once, on the Node image the `Dockerfile` pins. It then runs lint, the suite on Node 18 to 24
+and in three browsers, and the collector tests against that build, mounted read-only. `npm test`
+runs it locally as `.github/workflows/push.yaml` does.
+
+- **One job, not eight.** The `larvit` org shares 20 concurrent hosted jobs, and with six branches
+  pushing, an eight-job run waited about 6.5 minutes for slots. Six of a push's 13.5 job-minutes
+  went to installing the same packages eight times.
+- **Every runtime tests the build that is published.** Each Node version used to install and build
+  for itself, so Node 18 tested a build nobody publishes. What the gate no longer proves is that
+  esbuild and tsc run on Node 18 to 24: no consumer builds this package, and a contributor builds
+  in the `Dockerfile`'s image.
+- **A branch that changes only Markdown skips the tests and reports green,** since no test, build
+  or lint step reads a Markdown file, and 78 of 200 commits on `main` changed only Markdown. A
+  `paths-ignore` filter would leave the required check unreported and block the merge. `main` never
+  skips, so `publish.yaml` takes only a `main` run's build.
+- **A test doesn't print a line of tens of kilobytes.** The hosted runner took about 3 s over each
+  such line and cut the job's log at the first, which hid every later failure. The suite itself
+  runs in about 1.2 s.
+
+Serves README → Goals #3, whose signal is what CI proves, and code health: a gate that answers in
+minutes is run before every merge. Valid while the org's job slots are shared, and while no test,
+build or lint step reads a Markdown file: one that does ends the skip.
