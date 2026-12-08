@@ -1,5 +1,6 @@
 import { type LogLevel, LogLevels } from "../primitives/levels.js";
 import type { Metadata } from "../primitives/metadata.js";
+import { sdkLanguage } from "../primitives/process-env.js";
 
 export type OtlpAttribute = {
 	key: string,
@@ -72,6 +73,8 @@ export const PAYLOAD_KEYS: { [K in OtlpKind]: keyof PayloadByKind[K] } = { logs:
 
 const SCOPE = { name: "@larvit/log", version: "__version__" } as const satisfies OtlpScope;
 
+const SDK_LANGUAGE = sdkLanguage();
+
 // OTLP's Span.SpanKind and Status.StatusCode enum values.
 export const SPAN_KIND_INTERNAL = 1;
 export const SPAN_KIND_CLIENT = 3;
@@ -121,7 +124,7 @@ function buildResourceAttributes(attributes: Metadata): OtlpAttribute[] {
 	return [
 		{ key: "service.name", value: { stringValue: String(attributes["service.name"] || "unnamed-service") } },
 		...described,
-		{ key: "telemetry.sdk.language", value: { stringValue: "ecmascript" } },
+		{ key: "telemetry.sdk.language", value: { stringValue: SDK_LANGUAGE } },
 		{ key: "telemetry.sdk.name", value: { stringValue: SCOPE.name } },
 		{ key: "telemetry.sdk.version", value: { stringValue: SCOPE.version } },
 	];

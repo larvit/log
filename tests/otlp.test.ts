@@ -6,6 +6,7 @@ import { partialRejection, statusFailure } from "../otlp/send/response.js";
 import { pbDecode, pbDecodeLogs, pbDecodeSpans, pbMsg } from "./protobuf-decode.js";
 import { plainHttpWarnings } from "../otlp/send/endpoint.js";
 import { saveTransition } from "../otlp/queue/queue-storage.js";
+import { sdkLanguage } from "../primitives/process-env.js";
 import { systemClock } from "../primitives/clock.js";
 import test from "./tap.js";
 
@@ -1181,7 +1182,7 @@ test("OTLP/JSON batches the records into one POST and exports one span sharing t
 	t.strictEqual(traceResource.resource.attributes.length, 4, "resource has 4 attributes");
 	t.strictEqual(traceResource.resource.droppedAttributesCount, 0, "no dropped resource attributes");
 	t.strictEqual(resourceAttr(traceResource.resource.attributes, "service.name"), "eva-bosse", "service.name on span resource");
-	t.strictEqual(resourceAttr(traceResource.resource.attributes, "telemetry.sdk.language"), "ecmascript", "telemetry.sdk.language");
+	t.ok(["nodejs", "webjs"].includes(resourceAttr(traceResource.resource.attributes, "telemetry.sdk.language")), "telemetry.sdk.language is a semconv value");
 	t.strictEqual(resourceAttr(traceResource.resource.attributes, "telemetry.sdk.name"), "@larvit/log", "telemetry.sdk.name");
 	t.ok(/^\d+\.\d+\.\d+/.test(resourceAttr(traceResource.resource.attributes, "telemetry.sdk.version")), "telemetry.sdk.version is a real semver (build replaced __version__)");
 
@@ -1396,7 +1397,7 @@ test("OTLP puts the context's service.* and deployment.* keys on the resource, a
 	const asMap = (attrs: { key: string, value: { stringValue: string } }[]) => Object.fromEntries(attrs.map(attr => [attr.key, attr.value.stringValue]));
 	const logs = calls.filter(call => call.path === "/v1/logs").map(call => call.body.resourceLogs[0]);
 	const spans = calls.filter(call => call.path === "/v1/traces").map(call => call.body.resourceSpans[0]);
-	const sdk = { "telemetry.sdk.language": "ecmascript", "telemetry.sdk.name": "@larvit/log", "telemetry.sdk.version": asMap(logs[0].resource.attributes)["telemetry.sdk.version"] };
+	const sdk = { "telemetry.sdk.language": sdkLanguage(), "telemetry.sdk.name": "@larvit/log", "telemetry.sdk.version": asMap(logs[0].resource.attributes)["telemetry.sdk.version"] };
 	const resource = { ...sdk, "deployment.environment.name": "production", "service.name": "shop", "service.version": "1.4.2" };
 
 	t.deepEqual(asMap(logs[0].resource.attributes), resource, "the log resource carries the service and deployment keys");
@@ -1406,6 +1407,19 @@ test("OTLP puts the context's service.* and deployment.* keys on the resource, a
 	t.deepEqual(asMap(spans[0].scopeSpans[0].spans[0].attributes), { "deployment.environment.name": "production", "service.version": "1.4.2", tenant: "acme" }, "and so does the span");
 	t.end();
 });
+
+for (const [scope, expected, name] of [
+	[{ process: { versions: { node: "22.12.0" } } }, "nodejs", "a process naming a Node version, as Node, Bun and Deno 2 have"],
+	[{ process: { env: {} } }, "webjs", "a process with only an env, as React Native has"],
+	[{ process: { versions: {} } }, "webjs", "a process naming no Node version"],
+	[{}, "webjs", "no process global, as in a browser"],
+	[Object.defineProperty({}, "process", { get: () => { throw new Error("blocked"); } }), "webjs", "a process getter that throws"],
+] as const) {
+	test(`sdkLanguage is ${expected} under ${name}`, t => {
+		t.strictEqual(sdkLanguage(scope), expected, name);
+		t.end();
+	});
+}
 
 test("Queue under a clock whose setTimeout throws still runs the round a mid-round flush() joins", async t => {
 	let broken = false;

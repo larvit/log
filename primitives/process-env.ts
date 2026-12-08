@@ -18,3 +18,14 @@ export function stdoutIsTTY(scope: object = globalThis): unknown {
 		return undefined;
 	}
 }
+
+// The semconv telemetry.sdk.language: "nodejs" where the process global names a Node version, as on Node, Bun and
+// Deno 2, else "webjs", as in a browser or React Native. Reflect.get throws on a missing process or versions, which the
+// catch turns into "webjs".
+export function sdkLanguage(scope: object = globalThis): "nodejs" | "webjs" {
+	try {
+		return typeof Reflect.get(Reflect.get(Reflect.get(scope, "process"), "versions"), "node") === "string" ? "nodejs" : "webjs";
+	} catch {
+		return "webjs";
+	}
+}
