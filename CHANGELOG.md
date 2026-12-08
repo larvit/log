@@ -120,6 +120,11 @@ change in your code, now or before 3.0.0.
   throwing it. Otherwise the queue reports "OTLP queue clock threw, queued items wait for the next entry or
   flush()" through `report`. Before, the throw reached the app through the level method or a timer,
   lost the batch being sent, and, while the queue restored its saved payloads, failed every flush.
+- **A malformed payload costs only itself, never the batch it would be sent in.** The queue checks
+  each payload loaded from `storage` or handed to `enqueue` against the shape this library builds,
+  drops one that doesn't match, and reports it through `report`. Before, a payload holding a broken
+  log record or span was queued, and its whole batch failed to encode and was dropped; and one
+  malformed item in `storage` discarded every stored payload.
 - **CI runs the browser suite in Firefox and WebKit as well as Chromium.** README → Runtimes now says so; no library code changed.
 - **A `stdout`, `stderr` or `clock.now()` that throws no longer throws out of `log.info` and the
   other level methods.** A sink that throws loses its line, and a `clock` whose `now()` throws loses

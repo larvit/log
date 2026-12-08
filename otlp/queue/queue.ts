@@ -1,8 +1,9 @@
 import { DEFAULT_OTLP_PROTOCOL, type OtlpQueue, type QueueConf, type ResolvedQueueConf } from "./queue-types.ts";
 import { ExportScheduler } from "./export-scheduler.ts";
-import { isOtlpPayload, type OtlpPayload, payloadKind } from "../payloads.ts";
+import { isOtlpPayload } from "../payload-shape.ts";
 import { KEEPALIVE_MAX_BYTES, type QueuedItem, withBytes } from "../send/batch.ts";
 import { type Metadata, withoutUndefined } from "../../primitives/metadata.ts";
+import { type OtlpPayload, payloadKind } from "../payloads.ts";
 import { OtlpSender } from "../send/sender.ts";
 import { StoredQueue } from "./queue-storage.ts";
 import { stringField } from "../../primitives/field-reads.ts";
@@ -127,7 +128,7 @@ export class Queue implements OtlpQueue {
 
 	enqueue(payload: OtlpPayload): void {
 		if (!isOtlpPayload(payload)) {
-			this.report("OTLP payload of unknown kind, dropped", {});
+			this.report("OTLP payload malformed, dropped", {});
 
 			return;
 		}

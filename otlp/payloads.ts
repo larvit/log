@@ -73,7 +73,7 @@ type OtlpKind = keyof PayloadByKind;
 
 export type OtlpPayload = PayloadByKind[OtlpKind];
 
-export const PAYLOAD_KEYS: { [K in OtlpKind]: keyof PayloadByKind[K] } = { logs: "resourceLogs", traces: "resourceSpans" };
+const PAYLOAD_KEYS: { [K in OtlpKind]: keyof PayloadByKind[K] } = { logs: "resourceLogs", traces: "resourceSpans" };
 
 const SCOPE = { name: "@larvit/log", version: "__version__" } as const satisfies OtlpScope;
 
@@ -233,9 +233,4 @@ export function buildSpanPayload(span: TransportSpan): OtlpSpanPayload {
 			}],
 		}],
 	};
-}
-
-export function isOtlpPayload(value: unknown): value is OtlpPayload {
-	return typeof value === "object" && value !== null
-		&& Object.values(PAYLOAD_KEYS).some(key => Array.isArray(Reflect.get(value, key)));
 }

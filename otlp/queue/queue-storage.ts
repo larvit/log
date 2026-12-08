@@ -1,11 +1,12 @@
-import { isOtlpPayload, type OtlpPayload } from "../payloads.ts";
+import { isOtlpPayload } from "../payload-shape.ts";
 import { type Metadata, withoutUndefined } from "../../primitives/metadata.ts";
+import type { OtlpPayload } from "../payloads.ts";
 import type { QueuedItem } from "../send/batch.ts";
 import type { QueueStorage, ResolvedQueueConf } from "./queue-types.ts";
 import { stringField } from "../../primitives/field-reads.ts";
 
-// What a queue's storage holds: the payloads it saved, or why they can't be read.
-function parseStoredPayloads(raw: string): { error: string | undefined } | { payloads: OtlpPayload[] } {
+// What a queue's storage holds: the payloads it saved, and how many it held of no payload's shape, or why they can't be read.
+function parseStoredPayloads(raw: string): { dropped: number, payloads: OtlpPayload[] } | { error: string | undefined } {
 	let parsed: unknown;
 
 	try {
@@ -14,11 +15,13 @@ function parseStoredPayloads(raw: string): { error: string | undefined } | { pay
 		return { error: stringField(err, "message") };
 	}
 
-	if (!Array.isArray(parsed) || !parsed.every(isOtlpPayload)) {
+	if (!Array.isArray(parsed)) {
 		return { error: "not a list of OTLP payloads" };
 	}
 
-	return { payloads: parsed };
+	const payloads = parsed.filter(isOtlpPayload);
+
+	return { dropped: parsed.length - payloads.length, payloads };
 }
 
 // `writing`: one write runs. `rewriteDue`: one more write follows this one. `unreadable`: a getItem threw, and what storage holds stays untouched, since a
@@ -116,6 +119,11 @@ export class StoredQueue {
 		const stored = parseStoredPayloads(raw);
 
 		if ("payloads" in stored) {
+			if (stored.dropped > 0) {
+				this.report("OTLP queue storage held malformed payloads, dropped", { dropped: stored.dropped, key });
+				// Else, with no payload restored to send, they stay stored and are reported again on every load.
+				this.save();
+			}
 			restore(stored.payloads);
 
 			return true;

@@ -967,33 +967,72 @@ test("Queue reports corrupt stored data once, discards it from its custom key an
 	t.end();
 });
 
-test("Queue never sends an enqueued payload of unknown kind, and reports it by the rule stored data meets", async t => {
-	const { calls, fetch } = fetchRecorder();
-	const reports = reportSink();
-	const queue = new Queue({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: reports.report, storage: fakeStorage(false) });
+// A log payload of one record whose body is "kept", with `fields` overriding the record's.
+const logPayloadWith = (fields: object): unknown => ({
+	resourceLogs: [{ resource: { attributes: [] }, scopeLogs: [{ logRecords: [{ body: { stringValue: "kept" }, severityNumber: 9, severityText: "INFO", timeUnixNano: "1", ...fields }] }] }],
+});
 
-	Reflect.apply(queue.enqueue, queue, [{ resourceMetrics: [] }]);
-	await queue.flush();
-	t.strictEqual(calls.length, 0, "an enqueued payload of unknown kind is never sent");
-	t.deepEqual(reports.lines, [{ msg: "OTLP payload of unknown kind, dropped" }], "and is reported by the same rule stored data meets");
+for (const [malformed, name] of [
+	[{ resourceMetrics: [] }, "of unknown kind"],
+	[logPayloadWith({ body: undefined }), "whose log record has no body"],
+	[logPayloadWith({ timeUnixNano: "soon" }), "whose time is no decimal number"],
+	[logPayloadWith({ severityNumber: -1 }), "whose severity is negative"],
+	[logPayloadWith({ attributes: [{ key: "a" }] }), "whose attribute has no value"],
+	[{ resourceLogs: [{ resource: { attributes: [] }, scopeLogs: [{}] }] }, "whose scope holds no log records"],
+	[{ resourceSpans: [{ resource: { attributes: [], droppedAttributesCount: 0 }, scopeSpans: [{ scope: { name: "s" }, spans: [{}] }] }] }, "whose span is empty"],
+] as const) {
+	for (const otlpProtocol of ["http/json", "http/protobuf"] as const) {
+		test(`Queue drops an enqueued payload ${name} alone, and sends the payloads beside it, over ${otlpProtocol}`, async t => {
+			const { calls, fetch } = fetchRecorder();
+			const reports = reportSink();
+			const queue = new Queue({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol, report: reports.report, storage: fakeStorage(false) });
+
+			for (const payload of [logPayloadWith({}), malformed, logPayloadWith({})]) {
+				Reflect.apply(queue.enqueue, queue, [payload]);
+			}
+			await queue.flush();
+			t.strictEqual(calls.length, 1, "one batch is sent");
+			if (otlpProtocol === "http/json") {
+				t.deepEqual(exportedRecords(calls), ["kept", "kept"], "holding both payloads beside the malformed one");
+			}
+			t.deepEqual(reports.lines, [{ msg: "OTLP payload malformed, dropped" }], "and the malformed one is reported");
+			t.end();
+		});
+	}
+}
+
+test("Queue reports and discards stored JSON that is not a list", async t => {
+	const notAList = fakeStorage(false);
+	const notAListReports = reportSink();
+
+	notAList.data.set("@larvit/log:otlp-queue", JSON.stringify({ not: "a list" }));
+	new Queue({ otlpHttpBaseURI: "http://127.0.0.1:4318", report: notAListReports.report, storage: notAList });
+	await waitFor(() => notAList.data.size === 0);
+	t.deepEqual(notAListReports.lines, [{ error: "not a list of OTLP payloads", key: "@larvit/log:otlp-queue", msg: "OTLP queue storage unreadable, discarded" }], "reported and cleared");
 	t.end();
 });
 
-for (const [stored, name] of [
-	[{ not: "a list" }, "stored JSON that is not a list"],
-	[[{ resourceLogs: [] }, { not: "a payload" }], "a stored list holding one entry that is not a payload"],
-] as const) {
-	test(`Queue reports and discards ${name}`, async t => {
-		const notAList = fakeStorage(false);
-		const notAListReports = reportSink();
+test("Queue restores the stored payloads of a known shape, and drops and reports the rest", async t => {
+	const { calls, fetch } = fetchRecorder();
+	const storage = fakeStorage(false);
+	const reports = reportSink();
 
-		notAList.data.set("@larvit/log:otlp-queue", JSON.stringify(stored));
-		new Queue({ otlpHttpBaseURI: "http://127.0.0.1:4318", report: notAListReports.report, storage: notAList });
-		await waitFor(() => notAList.data.size === 0);
-		t.deepEqual(notAListReports.lines, [{ error: "not a list of OTLP payloads", key: "@larvit/log:otlp-queue", msg: "OTLP queue storage unreadable, discarded" }], "reported and cleared");
-		t.end();
-	});
-}
+	storage.data.set("@larvit/log:otlp-queue", JSON.stringify([logPayloadWith({}), { not: "a payload" }, logPayloadWith({ timeUnixNano: "soon" })]));
+	await new Queue({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: reports.report, storage }).flush();
+	t.deepEqual(exportedRecords(calls), ["kept"], "the stored payload of a known shape is sent");
+	t.deepEqual(reports.lines, [{ dropped: 2, key: "@larvit/log:otlp-queue", msg: "OTLP queue storage held malformed payloads, dropped" }], "the two others are reported");
+	t.end();
+});
+
+test("Queue clears a storage that held only malformed payloads", async t => {
+	const storage = fakeStorage(false);
+
+	storage.data.set("@larvit/log:otlp-queue", JSON.stringify([logPayloadWith({ timeUnixNano: "soon" })]));
+	new Queue({ otlpHttpBaseURI: "http://127.0.0.1:4318", report: () => {}, storage });
+	await waitFor(() => storage.data.size === 0);
+	t.strictEqual(storage.data.size, 0, "so the next load doesn't report them again");
+	t.end();
+});
 
 test("Queue loads a stored list too long to pass as call arguments without a report", async t => {
 	const { fetch } = fetchRecorder();
@@ -1702,6 +1741,10 @@ test("a Log's level method returns, and its queue reports once, where the queue'
 	t.end();
 });
 
+const resourceLogsOf = (service: string): OtlpPayload => ({
+	resourceLogs: [{ resource: { attributes: [{ key: "service.name", value: { stringValue: service } }] }, scopeLogs: [{ logRecords: [], scope: { name: "s" } }] }],
+});
+
 test("a send whose clock's setTimeout throws keeps its batch for retry, and one whose clearTimeout throws still counts as delivered", async t => {
 	const clock = fakeClock();
 	let sendTimer: TimerHandle | undefined;
@@ -1961,9 +2004,6 @@ test("encodeBatch names a payload that throws something other than an Error as u
 	t.end();
 });
 
-const resourceLogsOf = (service: string): OtlpPayload => ({
-	resourceLogs: [{ resource: { attributes: [{ key: "service.name", value: { stringValue: service } }] }, scopeLogs: [{ logRecords: [], scope: { name: "s" } }] }],
-});
 const resourceSpansOf = (service: string): OtlpPayload => ({
 	resourceSpans: [{ resource: { attributes: [{ key: "service.name", value: { stringValue: service } }], droppedAttributesCount: 0 }, scopeSpans: [{ scope: { name: "s" }, spans: [] }] }],
 });
@@ -2159,21 +2199,6 @@ test("a send that fails with something other than an Error reports an unknown er
 	queue.enqueue(resourceLogsOf("a"));
 	await queue.flush();
 	t.deepEqual(sink.lines.map(line => [line.msg, line.error]), [["OTLP export failed, will retry", "Unknown error sending to OTLP"]], "the fallback message");
-	t.end();
-});
-
-test("Queue drops and reports a stored payload that cannot be encoded, and doesn't send anything", async t => {
-	const { calls, fetch } = fetchRecorder();
-	const storage = fakeStorage(false);
-	const sink = reportSink();
-
-	storage.data.set("@larvit/log:otlp-queue", JSON.stringify([{ resourceLogs: [{}] }]));
-
-	const queue = new Queue({ clock: fakeClock(), fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: sink.report, storage });
-
-	await queue.flush();
-	t.deepEqual(sink.lines.map(line => line.msg), ["OTLP export rejected, batch dropped"], "reported as dropped");
-	t.strictEqual(calls.length, 0, "nothing is sent");
 	t.end();
 });
 
