@@ -1,18 +1,20 @@
 import type { OtlpPayload } from "./payloads.ts";
 
-// What a field must hold: a value the function accepts, an array each of whose items has one of the listed shapes, so
-// `[]` holds only an empty one, or an object with these fields, where a name ending in "?" may be undefined.
-type Shape = ((value: unknown) => boolean) | Shape[] | { [field: string]: Shape };
+// What a field must hold: a value the function accepts, an array each of whose items has the one shape listed, or an
+// object with these fields, where a name ending in "?" may be undefined.
+type Shape = ((value: unknown) => boolean) | [Shape] | { [field: string]: Shape };
 
 const string = (value: unknown) => typeof value === "string";
 // The protobuf encoder writes these as varints, which loop forever on Infinity.
 const uint = (value: unknown) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 // The protobuf encoder reads a time with BigInt, which throws on anything but digits.
 const nanos = (value: unknown) => typeof value === "string" && /^\d+$/.test(value);
-const attributes = [{ key: string, value: { stringValue: string } }];
-const scope = { name: string, "version?": string };
+// This library sends no span events or links.
+const empty = (value: unknown) => Array.isArray(value) && value.length === 0;
+const attributes: Shape = [{ key: string, value: { stringValue: string } }];
+const scope: Shape = { name: string, "version?": string };
 
-const logPayload = {
+const logPayload: Shape = {
 	resourceLogs: [{
 		resource: { attributes },
 		scopeLogs: [{
@@ -31,7 +33,7 @@ const logPayload = {
 	}],
 };
 
-const spanPayload = {
+const spanPayload: Shape = {
 	resourceSpans: [{
 		resource: { attributes, droppedAttributesCount: uint },
 		scopeSpans: [{
@@ -42,9 +44,9 @@ const spanPayload = {
 				droppedEventsCount: uint,
 				droppedLinksCount: uint,
 				endTimeUnixNano: nanos,
-				events: [],
+				events: empty,
 				kind: uint,
-				links: [],
+				links: empty,
 				name: string,
 				"parentSpanId?": string,
 				spanId: string,
@@ -62,7 +64,7 @@ function matches(value: unknown, shape: Shape): boolean {
 	}
 
 	if (Array.isArray(shape)) {
-		return Array.isArray(value) && value.every(item => shape.some(itemShape => matches(item, itemShape)));
+		return Array.isArray(value) && value.every(item => matches(item, shape[0]));
 	}
 
 	return typeof value === "object" && value !== null && Object.entries(shape).every(([name, fieldShape]) => {

@@ -90,7 +90,7 @@ export class Queue implements OtlpQueue {
 		};
 
 		// A browser's localStorage holds the origin's session tokens, so no stringify or spread may carry it.
-		Object.defineProperty(this.conf, "storage", { configurable: true, enumerable: false, value: conf.storage, writable: false });
+		Object.defineProperty(this.conf, "storage", { enumerable: false, value: conf.storage, writable: false });
 
 		// The sender reads these once, and the store is loaded once, so a write would leave conf naming an endpoint,
 		// protocol or store the queue doesn't use. Read-only, a write throws instead.

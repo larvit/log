@@ -2,6 +2,7 @@ import { callHeader, exportedRecords, exportedSpans, fakeClock, fakeStorage, fet
 import { type Clock, Log, type Metadata, type OtlpPayload, type OtlpQueue, otlpTransport, Queue, type QueueStorage, type TimerHandle } from "../index.ts";
 import { encodeBatch } from "../otlp/send/batch.ts";
 import { ExportScheduler, transition, unref } from "../otlp/queue/export-scheduler.ts";
+import { isOtlpPayload } from "../otlp/payload-shape.ts";
 import { partialRejection, retryAfter, statusFailure } from "../otlp/send/response.ts";
 import { pbDecode, pbDecodeLogs, pbDecodeSpans, pbMsg } from "./protobuf-decode.ts";
 import { plainHttpWarnings } from "../otlp/send/endpoint.ts";
@@ -1001,6 +1002,42 @@ for (const [malformed, name] of [
 	}
 }
 
+// A log and a span payload holding every optional field, with `fields` overriding the record's or span's.
+const fullLogPayload = (fields: object = {}) => ({
+	resourceLogs: [{ resource: { attributes: [{ key: "k", value: { stringValue: "v" } }] }, scopeLogs: [{ logRecords: [{ attributes: [{ key: "k", value: { stringValue: "v" } }], body: { stringValue: "b" }, flags: 1, severityNumber: 9, severityText: "INFO", spanId: "00f067aa0ba902b7", timeUnixNano: "1", traceId: "4bf92f3577b34da6a3ce929d0e0e4736", ...fields }], scope: { name: "s", version: "1" } }] }],
+});
+const fullSpanPayload = (fields: object = {}) => ({
+	resourceSpans: [{ resource: { attributes: [], droppedAttributesCount: 0 }, scopeSpans: [{ scope: { name: "s" }, spans: [{ attributes: [], droppedAttributesCount: 0, droppedEventsCount: 0, droppedLinksCount: 0, endTimeUnixNano: "2", events: [], kind: 1, links: [], name: "n", parentSpanId: "00f067aa0ba902b7", spanId: "00f067aa0ba902b7", startTimeUnixNano: "1", status: { code: 2, message: "m" }, traceId: "4bf92f3577b34da6a3ce929d0e0e4736", ...fields }] }] }],
+});
+
+test("isOtlpPayload accepts a log and a span payload holding every optional field", t => {
+	t.deepEqual([isOtlpPayload(fullLogPayload()), isOtlpPayload(fullSpanPayload())], [true, true], "both");
+	t.end();
+});
+
+for (const [payload, name] of [
+	[fullLogPayload({ severityText: 1 }), "a number where a string goes"],
+	[fullLogPayload({ severityNumber: "9" }), "a string where a number goes"],
+	[fullLogPayload({ severityNumber: 1.5 }), "a fraction where a whole number goes"],
+	[fullLogPayload({ timeUnixNano: 1 }), "a number where a time goes"],
+	[fullLogPayload({ timeUnixNano: "x1" }), "a time that doesn't start with a digit"],
+	[fullLogPayload({ timeUnixNano: "1x" }), "a time that doesn't end with a digit"],
+	[fullLogPayload({ attributes: [{ key: "k", value: {} }] }), "an attribute with no string value"],
+	[fullLogPayload({ body: {} }), "a body with no string"],
+	[{ resourceLogs: [{ resource: {}, scopeLogs: [] }] }, "a resource with no attributes"],
+	[{ resourceLogs: [{ resource: { attributes: [] }, scopeLogs: [{ logRecords: [], scope: {} }] }] }, "a scope with no name"],
+	[{ resourceLogs: [{ resource: { attributes: [] }, scopeLogs: [{ logRecords: [null] }] }] }, "a null log record"],
+	[{ resourceSpans: [{ resource: { attributes: [] }, scopeSpans: [] }] }, "a span resource with no dropped attributes count"],
+	[fullSpanPayload({ events: [{}] }), "a span event"],
+	[fullSpanPayload({ links: [{}] }), "a span link"],
+	[fullSpanPayload({ status: {} }), "a span status with no code"],
+] as const) {
+	test(`isOtlpPayload rejects a payload holding ${name}`, t => {
+		t.strictEqual(isOtlpPayload(payload), false, "rejected");
+		t.end();
+	});
+}
+
 test("Queue reports and discards stored JSON that is not a list", async t => {
 	const notAList = fakeStorage(false);
 	const notAListReports = reportSink();
@@ -1713,6 +1750,25 @@ test("a timer whose round the clock's clearTimeout stops hands the error to the 
 	clock.clearTimeout = () => { throw new Error("clock broke"); };
 	await clock.advance(1000);
 	t.deepEqual(failures.map(String), ["Error: clock broke"], "nothing throws out of the timer");
+	t.end();
+});
+
+test("a flush() that joined a round rejects with what the clock threw as the round ended, and the failure sink gets nothing", async t => {
+	const clock = fakeClock();
+	const failures: unknown[] = [];
+	let endRound = () => {};
+	const scheduler = new ExportScheduler({ batchDelayMs: 1000, clock, retryDelayMs: 600000 }, Promise.resolve(), () => new Promise(resolve => { endRound = resolve; }), err => failures.push(err));
+
+	scheduler.schedule();
+	await clock.advance(1000);
+
+	const joined = scheduler.flush();
+
+	clock.clearTimeout = () => { throw new Error("clock broke"); };
+	clock.setTimeout = () => { throw new Error("clock broke"); };
+	endRound();
+	t.strictEqual(await joined.then(() => "resolved", (err: unknown) => String(err)), "Error: clock broke", "the joined flush() rejects");
+	t.deepEqual(failures, [], "and the failure sink gets nothing");
 	t.end();
 });
 
