@@ -13,10 +13,11 @@ change in your code, now or before 3.0.0.
 ### Action needed
 
 - **Build a new `Queue` to change its endpoint, protocol or store, since `queue.conf` now throws on
-  a write to one.** A write to `acceptPlainHttpCredentials`, `key`, `otlpHttpBaseURI`,
-  `otlpProtocol` or `storage` changed what `queue.conf` read back but not what the queue sent with,
-  and a replaced `storage` or `key` was saved to without ever being loaded from. Each is now
-  read-only, and a write to one throws a `TypeError` in strict-mode code, such as a module.
+  a write to one.** A write to `acceptPlainHttpCredentials`, `otlpHttpBaseURI` or `otlpProtocol`
+  changed what `queue.conf` read back but not what the queue sent with. A write to `key` or `storage`
+  made the queue save where it had never loaded from. Each is now read-only, and a write to one
+  throws a `TypeError` in strict-mode code, such as a module. README → Queue exports says how to
+  retire the old queue.
 - **Pass `1` where you passed `0` for a `Queue`'s `batchDelayMs` or `retryDelayMs`.** A zero, negative or `NaN` `batchDelayMs`, `maxBatchBytes`, `maxItems` or `retryDelayMs` now warns once and uses the default. A `0` for a delay, which sent or retried at once, now waits 1000 ms. The warning goes to the queue's `report`, or to the `Log`'s `stderr` for a queue it built.
 - **Name the span of a `Log` with an OTLP queue before 3.0.0 throws without `spanName`.** The `Log` warns once now. It fires on a `Log` given `otlpQueue`, and on a child or clone of one with `otlpHttpBaseURI` or `otlpQueue`.
 - **Move `colors`, `format`, `printTraceInfo` and `stdout` to `consoleTransport`, and the `otlp*`
@@ -115,16 +116,17 @@ change in your code, now or before 3.0.0.
   redacts more: `https://[` nested nine urls deep was exported as written.
 - **`log.fetch` leaves a `Request` object untraced and passes it to the platform whole.** Before, a browser recorded a span for a url made of the page's address and `[object Request]`. Pass a `string` or a `URL` to have the call traced.
 - **Hand a `Log` the `fetch` it sends through, with the new `fetch` option.** `log.fetch` and the queue built from `otlpHttpBaseURI` send with it, and a child and a clone inherit it. A `Log` handed none still sends through the global `fetch`, read at each call, so a polyfill installed later still wins. See README → Options.
-- **A queue's `clock` whose `setTimeout` or `clearTimeout` throws no longer throws out of `log.info`, and costs no item.**
+- **A queue's `clock` whose `setTimeout` or `clearTimeout` throws no longer throws out of `log.info`, and the throw costs no item.**
   A send it stops is retried. A `flush()` whose round it stops rejects with the error instead of
-  throwing it. Otherwise the queue reports "OTLP queue clock threw, queued items wait for the next entry or
-  flush()" through `report`. Before, the throw reached the app through the level method or a timer,
+  throwing it. Otherwise the queue reports "OTLP queue clock threw, queued items are kept" through
+  `report`. A `setTimeout` that keeps throwing sends nothing, so items queue until `maxItems` drops
+  the oldest. Before, the throw reached the app through the level method or a timer,
   lost the batch being sent, and, while the queue restored its saved payloads, failed every flush.
 - **A malformed payload costs only itself, never the batch it would be sent in.** The queue checks
   each payload loaded from `storage` or handed to `enqueue` against the shape this library builds,
   drops one that doesn't match, and reports it through `report`. Before, a payload holding a broken
-  log record or span was queued, and its whole batch failed to encode and was dropped; and one
-  malformed item in `storage` discarded every stored payload.
+  log record or span was queued, and its whole batch failed to encode, or the collector rejected it,
+  and was dropped; and one malformed item in `storage` discarded every stored payload.
 - **CI runs the browser suite in Firefox and WebKit as well as Chromium.** README → Runtimes now says so; no library code changed.
 - **A `stdout`, `stderr` or `clock.now()` that throws no longer throws out of `log.info` and the
   other level methods.** A sink that throws loses its line, and a `clock` whose `now()` throws loses

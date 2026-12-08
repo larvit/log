@@ -92,8 +92,8 @@ export class Queue implements OtlpQueue {
 		// A browser's localStorage holds the origin's session tokens, so no stringify or spread may carry it.
 		Object.defineProperty(this.conf, "storage", { enumerable: false, value: conf.storage, writable: false });
 
-		// The sender reads these once, and the store is loaded once, so a write would leave conf naming an endpoint,
-		// protocol or store the queue doesn't use. Read-only, a write throws instead.
+		// The sender reads these once, and the store is loaded once, so a write would split conf from what the queue
+		// sends to or loads from. Read-only, a write throws instead.
 		for (const key of ["acceptPlainHttpCredentials", "key", "otlpHttpBaseURI", "otlpProtocol"]) {
 			Object.defineProperty(this.conf, key, { writable: false });
 		}
@@ -222,7 +222,7 @@ export class Queue implements OtlpQueue {
 	}
 
 	private clockThrew(err: unknown): void {
-		this.report("OTLP queue clock threw, queued items wait for the next entry or flush()", withoutUndefined({ error: stringField(err, "message") }));
+		this.report("OTLP queue clock threw, queued items are kept", withoutUndefined({ error: stringField(err, "message") }));
 	}
 
 	private report(msg: string, metadata: Metadata): void {
