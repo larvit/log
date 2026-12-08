@@ -14,7 +14,6 @@
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
-| 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 |  |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
 | 01a256c9-99f1-7242-b5d9-b6557a231bb9 | 2.7.0 |  |  | **Honour a collector's `Retry-After` before retrying a batch.** | 2 | 1 | 2 | 3 | 2 | 2 by 4 | 1.2 |
@@ -132,18 +131,6 @@ Touches:
 - `package.json`: lines 10-23 (small)
 - `release-tooling/test-node.mjs`
 - `README.md`: `## Audience` (small), `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b65187f53241. Name a `log.fetch` span and its errors as HTTP semconv does.
-
-That is `{method}` alone without a url template, where today it is `{method} {host}`; an unknown
-method as `_OTHER` with `http.request.method_original`; and `error.type` set to the status code on a
-4xx or 5xx.
-
-Touches:
-
-- `tracing/fetch.ts`: `sendTraced`, `requestAttributes`, `responseAttributes` (small), `tracedFetch` (small)
-- `README.md`: `` ## `log.fetch` in depth ``
-- `tests/fetch.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b652c52d30c8. Let a consumer sample by ratio.
 
