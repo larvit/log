@@ -16,7 +16,6 @@
 | 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b64ba0bf4619 | 2.7.0 |  |  | **Export resource attributes beyond `service.name`.** | 2 | 1 | 2 | 3 | 3 | 2 by 7 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b659cfdc95c7 | 2.7.0 |  |  | **Announce in the README and CHANGELOG that 3.0.0 stops `log.conf` and `queue.conf` handing back a credential, so a consumer reading one out of them moves to their own copy first.** | 1 | 2 | 1 | 2 | 1 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 |  | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
@@ -65,7 +64,7 @@
 | 01a256c9-99f1-7242-b5d9-b67a67d15e53 | 3.0.0 |  | decision | **Keep every OTLP option, type and encoding inside the OTLP transport, so no other code knows OTLP.** | 4 | 2 | 3 | 7 | 8 | 2 by 5, 4 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b67bedb1366e | 3.0.0 |  | decision | **Remove `entryFormatter`, the option and the `conf` alias of `format` beside it.** | 2 | 1 | 2 | 3 | 3 | 1 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b67ceb99c89c | 3.0.0 |  | decision | **Export OTLP metrics from instruments that aggregate for the caller.** | 3 | 2 | 2 | 5 | 8 | 2 by 7 | 0.8 |
-| 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 | 01a256c9-99f1-7242-b5d9-b659cfdc95c7 | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
+| 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 |  | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67e679e30d7 | 3.0.0 |  |  | **Send `traceparent` cross-origin only to urls the caller lists, or record why not.** | 2 | 2 | 3 | 5 | 3 | 3 by 4 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
@@ -191,12 +190,6 @@ Touches:
 
 - `release-tooling/bundle.mjs`: lines 13-15
 - `README.md`: `## Footprint` (small)
-
-### 01a256c9-99f1-7242-b5d9-b659cfdc95c7. Announce in the README and CHANGELOG that 3.0.0 stops `log.conf` and `queue.conf` handing back a credential, so a consumer reading one out of them moves to their own copy first.
-
-Touches:
-
-- `README.md`: `## Queue exports` (small), `## Options` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b65a8c0b76bb. End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.
 
@@ -637,6 +630,13 @@ before choosing which instruments ship.
 a consumer who logs their own conf puts them in their log store. Goals #7 stops at what this library
 emits, so this is a Goals #8 break. Item 01a256c9-99f1-7242-b5d9-b67a67d15e53 clears `log.conf`; `queue.conf` still needs redacting,
 or its credentials held off it.
+
+Today the queue's sender reads `otlpAdditionalHeaders` from the object `queue.conf` returns, afresh on
+every send (`otlp/send/sender.ts`, `OtlpSender.send`). So a consumer can rotate a token in two ways:
+by writing to `queue.conf.otlpAdditionalHeaders`, or by mutating the headers object they passed in.
+Keeping credentials off `queue.conf` may stop the first way working, so the item has to decide how a
+token is rotated in 3.0.0 and say so in MIGRATION.md. The product-owner review of the chunk that
+announced this change (item 01a256c9-99f1-7242-b5d9-b659cfdc95c7) found this.
 
 ### 01a256c9-99f1-7242-b5d9-b67e679e30d7. Send `traceparent` cross-origin only to urls the caller lists, or record why not.
 
