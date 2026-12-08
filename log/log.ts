@@ -191,7 +191,8 @@ export class Log implements LogInt {
 		};
 
 		for (const transport of this.transports()) {
-			transport.entry?.(entry);
+			// Its own copy, so no transport sees what another wrote.
+			transport.entry?.({ ...entry, metadata: { ...entry.metadata } });
 		}
 	}
 

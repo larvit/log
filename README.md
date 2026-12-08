@@ -413,14 +413,41 @@ const log = new Log({ transports: [consoleTransport(), sentry] });
 
 | Method | |
 |---|---|
-| `entry(entry)` | Called for each entry at or above `logLevel`. `metadata` holds the call's metadata and the instance's context, which wins where both have a key. `traceId`, `spanId` and `spanName` name the span the entry is exported under, which for a child is its parent's, and `sampled` is its trace's sampled flag, as `log.sampled` reads it. Every transport is handed the same object, so copy it before changing it. |
-| `span({ span, attributes })` | Called for each ended span of a sampled trace. `span` is the `OtlpSpan`. `attributes` holds what it is exported with: the context of the `Log` that ended it, `error.type`, and a `log.fetch` span's HTTP attributes. |
+| `entry(entry)` | Called for each entry at or above `logLevel`. `metadata` holds the call's metadata and the instance's context, which wins where both have a key. `traceId`, `spanId` and `spanName` name the span the entry is exported under, which for a child is its parent's, and `sampled` is its trace's sampled flag, as `log.sampled` reads it. Each transport is handed its own copy, so what one writes to it reaches no other. |
+| `span(span)` | Called for each ended span of a sampled trace, with its own copy of [the span](#the-span-a-transport-is-handed). |
 | `flush()` | Awaited by `log.flush()` and `log.end()`. Return a promise that settles once everything handed over is delivered. If it rejects, so do they, once every other transport has flushed, so an `end()` you don't await needs a `flush()` that never rejects. |
 
 Leave out the methods for what you don't handle. A later minor may add a method for a new kind of
 record. Each record goes to the transports in the order of the list. What a method throws is thrown
 from the call that logged, and the transports after it are not reached. `consoleTransport` doesn't
 pass on what its sinks throw, so the transports after it are still reached.
+
+#### The span a transport is handed
+
+```javascript
+{
+	name: "GET /orders",
+	traceId: "0af7651916cd43dd8448eb211c80319c",
+	spanId: "b7ad6b7169203331",
+	parentSpanId: "00f067aa0ba902b7",
+	kind: "internal",
+	startMsTimestamp: 1758150000000,
+	endMsTimestamp: 1758150000012.5,
+	status: { code: "error", message: "connect ECONNREFUSED" },
+	attributes: { "service.name": "shop", "error.type": "ECONNREFUSED" },
+	dropped: { attributes: 0, events: 0, links: 0 },
+}
+```
+
+| Key | |
+|---|---|
+| `name`, `traceId`, `spanId` | As an entry's `spanName`, `traceId` and `spanId`: lowercase hex, 32 characters for a trace and 16 for a span. |
+| `parentSpanId` | The span it is nested under. A root span has no such key. |
+| `kind` | `"internal"`, `"server"`, `"client"`, `"producer"` or `"consumer"`. A `Log`'s own span is `"internal"` and a `log.fetch` span `"client"`. |
+| `startMsTimestamp`, `endMsTimestamp` | Epoch milliseconds, as an entry's `msTimestamp`, with a fraction where the clock gave one. A time recorded finer, as OpenTelemetry instrumentation can, is rounded to about a quarter of a microsecond. |
+| `status` | `code` is `"unset"`, `"ok"` or `"error"`. `"unset"` is the normal case: nothing reported a failure. `message` is there only on an `"error"` that has one. |
+| `attributes` | What the span is exported with: the context of the `Log` that ended it, `error.type`, and a `log.fetch` span's HTTP attributes. `service.name` and the other keys the OTLP transport puts on the resource are among them. |
+| `dropped` | How many attributes, events and links the span could not record. The span itself was not dropped. |
 
 ### Deprecated options
 

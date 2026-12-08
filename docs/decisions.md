@@ -688,3 +688,31 @@ and those become warnings in 3.0.0.
 
 Serves README → Goals #8, and #6 for the severity numbers. Valid while `logging.md`'s levels and
 infrastructure rules read as they did on 2026-12-08.
+
+## A transport is handed a span in a consumer's shape, with millisecond times, and its own copy of each record
+
+2026-11-15, the maintainer: `TransportSpan` takes a consumer's shape in 2.7.0, before `transports`
+is published, and the OTLP transport converts it to an `OtlpSpan`. 2026-12-08, the implementing
+agent, after a panel of three readers seated as README → Audience, two app developers and a library
+author:
+
+- **`startMsTimestamp` and `endMsTimestamp` are epoch milliseconds.** Both app developers chose
+  them over OpenTelemetry's `[seconds, nanoseconds]` pair and OTLP's nanosecond string: they match
+  an entry's `msTimestamp`, go straight into `new Date()`, and survive `JSON.stringify`. All three
+  read `startMs` as a duration. The library author chose the pair, which is exact. A double holds
+  epoch milliseconds to about 244 ns, so a time a `clock` gave comes back as it was, and a finer
+  one that OpenTelemetry instrumentation recorded reaches the collector rounded by up to 122 ns.
+  The app developer is the first reader, and README → Goals #1 ranks first.
+- **`kind` and `status.code` are words.** All three chose them: OpenTelemetry's API numbers the
+  kinds from 0 and OTLP from 1, so a number invites an off-by-one.
+- **`dropped` groups the three counts.** Two of three chose it over OpenTelemetry's three names.
+- **`service.name` sits only in `attributes`,** as in an entry's `metadata`. All three chose one
+  place.
+- **Each transport is handed its own copy of an entry and of a span.** A frozen object would throw
+  in a transport that writes to it.
+
+`TransportSpan` sits in `primitives/`, since `otlp/payloads.ts` converts it both ways and
+`tracing/` and `log/` hand it on. `log.span` stays an `OtlpSpan`, as README documents it.
+
+Serves README → Goals #1 and #4. Valid while a `Log` keeps its own span as an `OtlpSpan`; `todo.md`
+item 01a256c9-99f1-7242-b5d9-b67a67d15e53 moves OTLP into the OTLP transport in 3.0.0.
