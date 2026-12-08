@@ -55,9 +55,11 @@ function sampledAtRatio(traceId: string, ratio: number | undefined): boolean {
 // `traceSampleRatio`. The ratio is read for every Log, so an invalid one throws wherever it is set.
 export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan } {
 	const incoming = !conf.parentLog && conf.traceparent ? parseTraceparent(conf.traceparent) : null;
+	// Read once: Stryker's instrumenting of a longer chain, `parentLog?.span.traceId`, throws without a parent.
+	const parentSpan = conf.parentLog?.span;
 	// The span id is drawn before the trace id, an order a consumer's `randomBytes` may rely on.
 	const spanId = spanIdFrom(conf.randomBytes);
-	const traceId = conf.parentLog?.span.traceId || incoming?.traceId || traceIdFrom(conf.randomBytes);
+	const traceId = parentSpan?.traceId || incoming?.traceId || traceIdFrom(conf.randomBytes);
 	const sampledByRatio = sampledAtRatio(traceId, conf.traceSampleRatio);
 
 	return {
@@ -65,7 +67,7 @@ export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan }
 		span: newSpan({
 			kind: SPAN_KIND_INTERNAL,
 			name: conf.spanName || "unnamed-span",
-			parentSpanId: conf.parentLog?.span.spanId ?? incoming?.spanId,
+			parentSpanId: parentSpan?.spanId ?? incoming?.spanId,
 			spanId,
 			traceId,
 		}, getNsTimestamp(conf.clock.now())),
