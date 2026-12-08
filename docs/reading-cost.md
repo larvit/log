@@ -895,3 +895,41 @@ Read most (opens and searches):
 - `package.json` 2
 - `tests/tap.ts` 2
 - `.dockerignore` 1
+
+## Reading cost, chunk 65860fc7d451, finished 2026-12-08T21:57:54Z
+
+78916 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `tests/otel-adapter.test.ts` 8
+- `log/otlp-transport.ts` 3
+- `otlp/protobuf.ts` 3
+- `opentelemetry-adapter/recorded-span.ts` 2
+- `tests/protobuf-decode.ts` 2
+- `tests/test-doubles.ts` 2
+- `CHANGELOG.md` 1
+- `README.md` 1
+- `index.ts` 1
+- `otlp/queue/queue-types.ts` 1
+
+## Reading cost, chunk 2ea25b14d922, finished 2026-12-08T22:03:04Z
+
+46655 new input tokens before the first commit.
+
+## Reading cost, chunk bdda951fef37, finished 2026-12-08T22:08:57Z
+
+78708 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 4
+- `AGENTS.md` 3
+- `release-tooling/build-tests.mjs` 3
+- `release-tooling/gate.mjs` 3
+- `CHANGELOG.md` 2
+- `package.json` 2
+- `release-tooling/bundle.mjs` 2
+- `e2e-tests/run-browser-tests.mjs` 1
+- `release-tooling/build.mjs` 1
+- `release-tooling/test-node.mjs` 1
