@@ -66,6 +66,11 @@ change in your code, now or before 3.0.0.
 
 ### Everything else
 
+- **Sample new traces by ratio with `traceSampleRatio`.** A number from `0` to `1`: a `Log` that
+  starts a trace exports its spans for about that share of traces, decided from the trace id. An
+  unsampled trace passes `00` on and still exports every log entry. An incoming `traceparent`'s flag
+  and a parent's decision win over the ratio, children and clones inherit it, and a value outside
+  the range throws.
 - **Group by `service.version` and `deployment.environment.name` in Grafana.** A context's
   `service.version`, `service.namespace`, `service.instance.id`, `deployment.environment.name` and
   `deployment.environment` keys now go on the exported resource too, and stay on each record and
