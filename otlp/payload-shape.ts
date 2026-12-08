@@ -6,7 +6,7 @@ type Shape = ((value: unknown) => boolean) | [Shape] | { [field: string]: Shape 
 
 const string = (value: unknown) => typeof value === "string";
 // The protobuf encoder writes these as varints, which loop forever on Infinity.
-const uint = (value: unknown) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+const uint = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0;
 // The protobuf encoder reads a time with BigInt, which throws on anything but digits.
 const nanos = (value: unknown) => typeof value === "string" && /^\d+$/.test(value);
 // This library sends no span events or links.
