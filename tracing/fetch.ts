@@ -33,7 +33,7 @@ export function capturedHeaders(trace: FetchTrace, option: "captureRequestHeader
 			try {
 				trace.warn(`@larvit/log: ${option}[${index}] is not a valid header name, so log.fetch skips it`);
 			} catch {
-				// A stderr that throws costs the warning.
+				// A formatter that throws costs the warning.
 			}
 
 			continue;
