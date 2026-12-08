@@ -599,34 +599,39 @@ stay, and an export queue's `report` defaults to `console.warn` from 3.0.0" hold
 
 ### 01a257d8-7335-7205-9db1-f9f0f923e6ff. Record `log.fetch`'s `http.request.method` and `error.type` as HTTP semconv does: `_OTHER` for an unknown method, and the status code on a 4xx or 5xx response.
 
-Today `http.request.method` records any method as written, so a misspelt or custom method lands in
-a field that HTTP semconv keeps to its known list: `CONNECT`, `DELETE`, `GET`, `HEAD`, `OPTIONS`,
-`PATCH`, `POST`, `PUT`, `QUERY` and `TRACE`. Semconv asks for `_OTHER` there, with the method as
-sent in `http.request.method_original`, and names such a span `HTTP`. Today `error.type` is set
-only on a thrown error, while semconv sets it on a 4xx or 5xx response of a client span too, as the
-status code in a string, such as `"404"`. README → `log.fetch` in depth documents both current
-values, so per Goals #8 the change waits for the major. 2.7.0 ships only the span name, `{method}`
-alone and `HTTP` for a method that isn't a string.
+Today `http.request.method` records the method upper-cased, whatever it is, so a misspelt or custom
+method lands in a field that HTTP semconv keeps to its known list: `CONNECT`, `DELETE`, `GET`,
+`HEAD`, `OPTIONS`, `PATCH`, `POST`, `PUT`, `QUERY` and `TRACE`. Semconv asks for `_OTHER` there, with
+the method as sent in `http.request.method_original`, and names such a span `HTTP`. Its methods are
+case-sensitive, and an instrumentation that records a canonical spelling, as the upper-casing does,
+MUST set `http.request.method_original` to the original, as for `patch` recorded as `PATCH`.
+
+Today `error.type` is set only on a thrown error, while semconv sets it on a 4xx or 5xx response of
+a client span too, as the status code in a string, such as `"404"`. Semconv also leaves the status
+unset and sets no `error.type` on a request the caller cancelled, where item
+01a256c9-99f1-7242-b5d9-b67656907f24 records `"AbortError"` in 3.0.0. Once both ship, README →
+`log.fetch` in depth says which semconv rule an abort departs from, or the two items agree on one.
+
+README → `log.fetch` in depth documents both current values, so per Goal 8 the change waits for the
+major. 2.7.0 ships the span name alone, and announces both changes in that section and in
+CHANGELOG.md → Unreleased → Action needed. `MIGRATION.md` needs an entry for this item.
 
 Open: the semconv registry for `http.request.method` says an instrumentation that may turn valid
 methods into `_OTHER` MUST offer a way to override the list of known methods. The override replaces
 the list rather than adding to it, and is named `OTEL_INSTRUMENTATION_HTTP_KNOWN_METHODS` where an
-environment variable sets it. Whether this library offers that override, and in what shape, weighs
-Goal 6 (Correct OTLP: leave out what cannot be done to the spec) against Goal 2's counter-signal,
-a growing number of documented options.
-
-2.7.0 already announces both changes, in README → `log.fetch` in depth (the `http.request.method`
-and `error.type` rows) and in CHANGELOG.md → Unreleased → Action needed. Item
-01a256c9-99f1-7242-b5d9-b66aa610728f, which writes `MIGRATION.md`, needs an entry for this one.
+environment variable sets it. Goal 10 (No hidden global context) rules out reading that variable,
+so an override would be an option. Whether to offer one weighs Goal 6 (Correct OTLP: leave out what
+cannot be done to the spec) against Goal 2's counter-signal, a growing number of documented options.
 
 Sources: https://github.com/open-telemetry/semantic-conventions/blob/main/model/http/registry.yaml
 and docs/http/http-spans.md in the same repo.
 
 Touches:
-- `tracing/fetch.ts`: `sendTraced`, `requestAttributes`, `responseAttributes`, `fetchFailure` (small)
-- `tracing/spans.ts`: `SpanFailure` (small), `spanEnd` (small)
+
 - `README.md`: `` ## `log.fetch` in depth `` (small)
 - `tests/fetch.test.ts`
+- `tracing/fetch.ts`: `fetchFailure` (small), `responseAttributes`, `sendTraced`
+- `tracing/spans.ts`: `SpanFailure` (small), `spanEnd` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b67ceb99c89c. Export OTLP metrics from instruments that aggregate for the caller.
 
