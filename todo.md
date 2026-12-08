@@ -258,6 +258,11 @@ Touches:
 
 Under `http/protobuf` a partially rejected batch counts as delivered.
 
+The `Retry-After` change brings `index.js` to 13205 bytes, measured with `gzip -9` in the repo's
+container image. README → Footprint budgets 13312 bytes (docs/decisions.md → "`index.js` is
+budgeted at 13 KB gzipped"). Decoding a protobuf response likely needs bytes saved elsewhere, or
+an argued change to the budget.
+
 Touches:
 
 - `otlp/send/response.ts`: `partialRejection`
@@ -478,7 +483,7 @@ that does not, so no backend shows `unnamed-span`.
 ### 01a256c9-99f1-7242-b5d9-b66b07a6e5fb. Retry only what OTLP/HTTP calls retryable: 429, 502, 503 and 504.
 
 Today 408, 500 and 501 retry too, and README → Queue exports documents that set, so narrowing it
-waits for the major. Honouring `Retry-After` was split off as item 01a256c9-99f1-7242-b5d9-b6557a231bb9, which ships in a minor.
+waits for the major. Honouring `Retry-After` was split off and ships in 2.7.0.
 
 ### 01a256c9-99f1-7242-b5d9-b66c67b3e0fe. Stop a child inheriting `spanName`.
 
