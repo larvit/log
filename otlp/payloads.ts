@@ -109,9 +109,9 @@ export function getNsTimestamp(msTimestamp: number): string {
 	return totalNanos.toString();
 }
 
-// The keys besides service.name that semconv puts on a resource, and Grafana groups by: the service attributes
-// but service.peer.*, which name the service called (https://opentelemetry.io/docs/specs/semconv/registry/attributes/service/),
-// and the environment under both its names (https://opentelemetry.io/docs/specs/semconv/registry/attributes/deployment/).
+// The resource keys besides service.name that this library takes from an entry: the service's version, namespace
+// and instance (https://opentelemetry.io/docs/specs/semconv/registry/attributes/service/), and its environment under
+// both its names (https://opentelemetry.io/docs/specs/semconv/registry/attributes/deployment/).
 // In a fixed order, so entries whose keys and values match share one resource in a batch.
 const RESOURCE_KEYS = ["deployment.environment", "deployment.environment.name", "service.instance.id", "service.namespace", "service.version"];
 

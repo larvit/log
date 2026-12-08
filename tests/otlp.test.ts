@@ -1379,7 +1379,7 @@ test("OTLP instances export independently, each with its own service.name", asyn
 	t.end();
 });
 
-test("OTLP puts semconv's resource keys of the context on the resource, and keeps them on the record and span", async t => {
+test("OTLP puts semconv's resource keys of the context on the resource, and keeps all but service.name on the record and span", async t => {
 	const { calls, fetch } = fetchRecorder();
 	const otlp = { otlpQueue: new Queue({ fetch, otlpHttpBaseURI: "http://127.0.0.1:4318" }), stderr: () => {} };
 	const described = {
