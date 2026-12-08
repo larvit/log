@@ -49,7 +49,7 @@ In [docs/decisions.md](docs/decisions.md):
 - A constructor parameter marked "Not part of the API" carries what only this library passes
 - The package publishes one bundled file per entry point, built from a module per part
 - The OpenTelemetry adapter exports a span through the `Log` handed to `runWithLog`, redacted as a `log.fetch` span is
-- CI is one `Gate` job that tests one build on every runtime, and a branch changing only Markdown skips it
+- CI is one `Gate` job that tests one build on Node 18 to 26 and in three browsers, and a branch changing only Markdown skips its tests
 
 ## Working here
 
@@ -79,8 +79,8 @@ In [docs/decisions.md](docs/decisions.md):
   doubles they share in `tests/test-doubles.ts`. Import a new test file in `tests/test.ts`, the
   entry the Node and browser runs both load. A test of `@larvit/log/otel` goes in
   `tests/otel-adapter.test.ts`, which only `npm run test-node` runs. The suite injects `stdout`, `stderr` and `fetch`, so the same tests cover console + OTLP in both runtimes.
-- `npm test` runs everything CI does, in containers: lint, the Node suite on Node 18 to 26, the
-  browser suite and the collector tests. `npm run lint` runs eslint alone on the host, after `npm ci`
+- `npm test` runs everything CI does: lint, the Node suite on Node 18 to 26, the browser suite and
+  the collector tests. `npm run lint` runs eslint alone on the host, after `npm ci`
   on Node 20+. [README](README.md) → Development has the mutation test command.
 - Don't wait on CodeRabbit: under 10 stars it reviews only when triggered by hand.
 
