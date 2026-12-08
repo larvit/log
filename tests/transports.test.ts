@@ -31,6 +31,7 @@ test("a transport is handed each entry as a plain object", t => {
 		metadata: { app: "a", user: 7 },
 		msTimestamp: 1758150000000,
 		msg: "hello",
+		sampled: true,
 		spanId: log.span.spanId,
 		spanName: "job",
 		traceId: log.span.traceId,

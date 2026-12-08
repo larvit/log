@@ -185,6 +185,7 @@ export class Log implements LogInt {
 			metadata: Object.assign(withoutUndefined(metadata), this.context),
 			msTimestamp,
 			msg,
+			sampled: this.sampled,
 			spanId: span.spanId,
 			spanName: span.name,
 			traceId: span.traceId,

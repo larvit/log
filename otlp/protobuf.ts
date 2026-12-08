@@ -6,6 +6,7 @@ import { byKind, type OtlpAttribute, type OtlpLogPayload, type OtlpPayload, type
 const WIRE_VARINT = 0;
 const WIRE_FIXED64 = 1;
 const WIRE_LEN = 2;
+const WIRE_FIXED32 = 5;
 
 class ProtoWriter {
 	private readonly buf: number[] = [];
@@ -55,6 +56,16 @@ class ProtoWriter {
 		for (let i = 0; i < 8; i++) {
 			this.buf.push(Number(rest & mask));
 			rest = rest >> eight;
+		}
+
+		return this;
+	}
+
+	// fixed32 field, such as a log record's flags. 4 bytes, LE.
+	fixed32(fieldNo: number, value: number): this {
+		this.pushTag(fieldNo, WIRE_FIXED32);
+		for (let i = 0; i < 4; i++) {
+			this.buf.push((value >>> (8 * i)) & 0xff);
 		}
 
 		return this;
@@ -131,6 +142,7 @@ function encodeOtlpLogPayload(payload: OtlpLogPayload): Uint8Array<ArrayBuffer> 
 							logRec.string(3, record.severityText); // severity_text = 3
 							logRec.message(5, body => body.string(1, record.body.stringValue)); // body = 5 (AnyValue.string_value)
 							writeAttributes(logRec, 6, record.attributes ?? []); // attributes = 6
+							if (record.flags) logRec.fixed32(8, record.flags); // flags = 8
 							if (record.traceId) logRec.bytes(9, hexToBytes(record.traceId)); // trace_id = 9
 							if (record.spanId) logRec.bytes(10, hexToBytes(record.spanId)); // span_id = 10
 						});
