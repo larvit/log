@@ -260,8 +260,8 @@ still injects `traceparent`. Attributes, privacy defaults and edge cases:
 ## Join an incoming trace
 
 Pass the incoming `traceparent` header to nest under the caller's span, and `tracestate` beside it
-to hand on what the services upstream wrote there. `log.traceHeaders()` returns the headers that
-continue the trace, for a client that is not `fetch`:
+to hand on what the services upstream wrote there. For a client that is not `fetch`,
+`log.traceHeaders()` returns the headers that continue the trace:
 
 ```javascript
 const { traceparent, tracestate } = req.headers;
@@ -270,20 +270,21 @@ const reqLog = appLog.clone({ spanName: "request", traceparent, tracestate });
 myClient.send({ headers: { ...myHeaders, ...reqLog.traceHeaders() } });
 ```
 
-`log.traceHeaders()` returns `{ traceparent }`, and `tracestate` too where the trace has one.
-`log.traceparent()` returns the one header value.
+That is `{ traceparent }`, with `tracestate` too where the trace has one. `log.traceparent()`
+returns the `traceparent` value alone.
 
-`tracestate` is handed on unchanged, by the instance, its children and `log.fetch`; this library
-doesn't add a member of its own. It is read only beside a `traceparent` the instance joins, as W3C
-Trace Context asks. A member that breaks W3C's rules for a key or a value is left out. So is each
-member past the 32nd, and each that would take the header past 512 characters.
+The instance, its children and `log.fetch` hand each `tracestate` member on as it came, in the
+same order, less the whitespace around it; this library doesn't add a member of its own. The
+option is read only beside a `traceparent` the instance joins, as W3C Trace Context asks. A member
+that breaks W3C's rules for a key or a value is left out. So is each member past the 32nd, and each
+that would take the header past 512 characters.
 
 `clone()` rather than `parentLog`: when `parentLog` is set, `traceparent` is ignored and the
 instance nests under the parent instead. Passing a well-formed `traceparent` beside `parentLog` is
 deprecated and warns once per `stderr` sink: from 3.0.0 the instance nests under `traceparent`, and
 still inherits the parent's options.
 
-A malformed header is ignored and a fresh trace starts, so an untrusted header is safe to pass.
+A malformed `traceparent` is ignored and a fresh trace starts, so an untrusted header is safe to pass.
 
 An unsampled header (flags `00`) is honoured: the instance and its children export no spans, and
 `log.traceparent()` and `log.fetch` pass `00` on; `log.sampled` is `false`. Log entries still
@@ -652,7 +653,7 @@ instead.
 | `stdout` | `(msg: string) => void` | `console.log` | Deprecated, removed in 3.0.0: pass [`transports`](#transports) with `consoleTransport({ stdout })`. Sink for the other levels. If it throws, the line is lost, and the call that logged, such as `log.info`, doesn't throw. |
 | `traceparent` | `string` | none | Incoming W3C `traceparent` to nest under; an unsampled one (`00`) drops spans, not log entries. Ignored when malformed or when `parentLog` is set. A well-formed one beside `parentLog` is deprecated and warns, since from 3.0.0 the instance nests under the `traceparent` there; see [Join an incoming trace](#join-an-incoming-trace). |
 | `traceSampleRatio` | `number` | none | The share of new traces to sample, from `0` to `1`, and any other value throws; unset, every one. Inherited by children and clones; see [Join an incoming trace](#join-an-incoming-trace). |
-| `tracestate` | `string` | none | Incoming W3C `tracestate`, handed on unchanged to children, `log.traceHeaders()` and `log.fetch`. Read only where `traceparent` is joined; see [Join an incoming trace](#join-an-incoming-trace). |
+| `tracestate` | `string` | none | Incoming W3C `tracestate`, whose valid members are handed on to children, `log.traceHeaders()` and `log.fetch`. Read only where `traceparent` is joined; see [Join an incoming trace](#join-an-incoming-trace). |
 | `transports` | `Transport[]` | the console | Every destination entries and spans go to, see [Transports](#transports). Inherited by children and clones. |
 
 ## Output formats
