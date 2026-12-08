@@ -191,19 +191,25 @@ test("an unsampled traceparent exports records but no spans, passes 00 on and st
 	t.end();
 });
 
-test("traceparent beside parentLog warns once that 3.0.0 nests under traceparent", t => {
+test("a well-formed traceparent beside parentLog warns once that 3.0.0 nests under it", t => {
+	const quiet: string[] = [];
+	const quietParent = new Log({ colors: false, stderr: line => { quiet.push(line); } });
+
+	new Log({ parentLog: quietParent });
+	new Log({ parentLog: quietParent, traceparent: "" });
+	new Log({ parentLog: quietParent, traceparent: "not-a-traceparent" });
+	t.deepEqual(quiet, [], "no traceparent, or a malformed one, which 3.0.0 ignores too, doesn't warn");
+
 	const stderr: string[] = [];
 	const parent = new Log({ colors: false, stderr: line => { stderr.push(line); } });
 	const traceparent = formatTraceparent(generateTraceId(), generateSpanId());
 
-	new Log({ parentLog: parent });
-	new Log({ parentLog: parent, traceparent: "" });
-	t.deepEqual(stderr, [], "a child with no traceparent doesn't warn");
 	new Log({ parentLog: parent, traceparent });
-	new Log({ parentLog: parent, traceparent: "not-a-traceparent" });
-	t.deepEqual(stderr.map(line => line.slice(line.indexOf("@larvit/log:"))), [
-		"@larvit/log: traceparent is ignored beside parentLog, so the span nests under the parent's, and 3.0.0 nests it under traceparent instead; to join that trace now, call clone({ traceparent }) on the parent in place of parentLog, or leave traceparent out to keep the parent's span",
-	], "one warning per stderr sink, malformed or not");
+	new Log({ parentLog: parent, traceparent });
+	t.strictEqual(stderr.length, 1, "one warning per stderr sink");
+	t.ok(stderr[0].includes("traceparent is ignored beside parentLog"), "says what happens today");
+	t.ok(stderr[0].includes("3.0.0 nests it under traceparent"), "says what 3.0.0 changes");
+	t.ok(stderr[0].includes("clone({ traceparent }) on the parent"), "names the fix that joins the trace now");
 	t.end();
 });
 

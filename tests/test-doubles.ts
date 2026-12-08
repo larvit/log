@@ -103,7 +103,6 @@ export function storedRecords(storage: { data: Map<string, string> }): string[] 
 // The OTLP nanosecond spelling of a millisecond instant; ns overflows Number, so build the string.
 export const nanos = (msTimestamp: number) => `${msTimestamp}000000`;
 
-// A Clock the test drives: `now` moves only in advance(), which fires every timer that comes due.
 // A clock that works while a Log stamps its span, and throws from now() once breakClock() is called.
 export function breakableClock() {
 	let broken = false;
@@ -120,6 +119,7 @@ export function breakableClock() {
 	return { breakClock: () => { broken = true; }, clock };
 }
 
+// A Clock the test drives: `now` moves only in advance(), which fires every timer that comes due.
 export function fakeClock(startMs = 1758150000000) {
 	const timers = new Map<number, { callback: () => void, dueAt: number }>();
 	let now = startMs;

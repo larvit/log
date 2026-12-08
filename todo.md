@@ -32,6 +32,7 @@
 | 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
+| 01a25733-1f3f-776a-bdf5-69111313bb89 | 2.7.0 |  | decision | **Keep a `clock` whose `setTimeout` or `clearTimeout` throws from escaping a level method.** | 2 | 2 | 2 | 4 | 3 | 1 by 4 | 0.9 |
 | 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b661ceefcb96 | 2.7.0 |  | principle | **Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.** | 2 | 2 | 2 | 4 | 4 | 2 by 4 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.7.0 |  |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
@@ -457,6 +458,28 @@ Touches:
 - `otlp/queue/queue.ts`: `Queue.enqueue` (small)
 - `README.md`: `## Queue exports` (small)
 - `tests/otlp.test.ts`
+
+### 01a25733-1f3f-776a-bdf5-69111313bb89. Keep a `clock` whose `setTimeout` or `clearTimeout` throws from escaping a level method.
+
+A `Log` with `otlpHttpBaseURI` hands its clock to its default `Queue`. `log.info` runs
+`queueTransport.entry` (`log/queue-transport.ts`) → `Queue.enqueue` → the export scheduler's
+`startTimer`, which calls `clock.setTimeout`; a full buffer starts a round, whose `startRound` calls
+`clock.clearTimeout`. `dispatch` rethrows what an effect throws, so a throwing timer reaches the app
+through `log.info`. Item 01a256c9-99f1-7242-b5d9-b65b1da8eb8d already keeps a throwing `clock.now()`,
+`stdout` or `stderr` from escaping a level method, and README's `clock` rows name only `now()`.
+The decision "A transport that throws, throws from the call that logged" bears on where the throw
+may stop. Decision "A clock or console sink that throws costs one record, never the call that
+logged" cites this item. Principle: Handle errors explicitly, as values. Found by the stability
+review of item 01a256c9-99f1-7242-b5d9-b65b1da8eb8d.
+
+Touches:
+
+- `otlp/queue/export-scheduler.ts`: `ExportScheduler.dispatch`, `ExportScheduler.startRound`, `ExportScheduler.startTimer`
+- `otlp/queue/queue.ts`: `Queue.enqueue` (small)
+- `log/log.ts`: `Log.log` (small)
+- `README.md`: `## Queue exports` (small), `## Options` (small)
+- `tests/otlp.test.ts`
+- `tests/transports.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b658c15ae5ef. Report a protobuf export's `partialSuccess` as the JSON transport does.
 
