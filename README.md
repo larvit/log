@@ -287,7 +287,7 @@ const appLog = new Log({ traceSampleRatio: 0.1 }); // about one new trace in ten
 ```
 
 A `Log` that starts a trace reads the decision from its trace id, so one trace id always gets the
-same decision. An unsampled trace behaves as under an unsampled header: no spans, `00` passed on,
+same decision at one ratio. An unsampled trace behaves as under an unsampled header: no spans, `00` passed on,
 and every log entry still exported. An incoming header's flag wins over the ratio, and a child takes
 its parent's decision. A clone inherits the ratio and decides again for its own trace.
 
