@@ -57,13 +57,12 @@ export function msgTextFormatter(conf: EntryFormatterConf) {
 	return str;
 }
 
-// Where neither env var decides, 3.0.0 turns colour on only for a TTY. This is the warning for a Log or a consoleTransport
-// whose colour would go off, or undefined where the env or a TTY keeps it as it is. A browser has no stdout, so it gets
-// the warning.
+// Where neither env var decides, 3.0.0 turns colour on only for a TTY. This is the warning for a Log whose colour would
+// go off, or undefined where the env or a TTY keeps it as it is. A browser has no stdout, so it gets the warning.
 export function colorsDefaultWarning(env: unknown, isTTY: unknown): string | undefined {
 	if (colorsFromEnv(env) !== undefined || isTTY === true) return undefined;
 
-	return "@larvit/log: colors is unset and stdout is no TTY or has none, so text entries carry colour codes, which 3.0.0 turns off here; to decide now, pass transports with consoleTransport({ colors }), or set NO_COLOR or FORCE_COLOR";
+	return "@larvit/log: colors is unset and stdout is no TTY or has none, so text entries carry colour codes, which 3.0.0 turns off here; to decide now, pass consoleTransport({ colors }) in transports, or set NO_COLOR or FORCE_COLOR";
 }
 
 // `colors` where the code set none: the process env's choice, or else on.

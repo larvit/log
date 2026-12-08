@@ -212,8 +212,8 @@ test("consoleTransport follows the process env for colors unset in code, default
 	const original: unknown = Reflect.get(globalThis, "process");
 	const env: Record<string, string> = { NO_COLOR: "1" };
 	const lines: string[] = [];
-	// The stand-in process has no stdout, so the transport left to the env warns of 3.0.0's colour default.
-	const logWith = (colors?: boolean) => new Log({ transports: [consoleTransport({ ...colors === undefined ? {} : { colors }, format: entry => String(entry.colors), stderr: () => {}, stdout: line => { lines.push(line); } })] });
+	// The stand-in process has no stdout, so a Log with a transport left to the env warns of 3.0.0's colour default.
+	const logWith = (colors?: boolean) => new Log({ stderr: () => {}, transports: [consoleTransport({ ...colors === undefined ? {} : { colors }, format: entry => String(entry.colors), stdout: line => { lines.push(line); } })] });
 
 	Reflect.set(globalThis, "process", { env });
 	try {
@@ -235,31 +235,15 @@ test("consoleTransport follows the process env for colors unset in code, default
 	t.end();
 });
 
-test("consoleTransport with colors unset in a text format warns once per stderr sink, before its first entry, where stdout is no TTY", t => {
+// Runs `make` with `scope` as the process global, and returns what it wrote to the stderr it was handed. Not
+// withGlobals: Node's `process` is an accessor, and putting its descriptor back would keep the stand-in.
+function withProcess(scope: object, make: (stderr: (line: string) => void) => void): string[] {
 	const lines: string[] = [];
-	const stderr = (line: string) => { lines.push(`stderr ${line}`); };
-	const stdout = (line: string) => { lines.push(`stdout ${line}`); };
-	const stamp = 1758150000000;
-	const clock = { clearTimeout: () => {}, now: () => stamp, setTimeout: () => 0 };
-	const scope = { env: {} as Record<string, string>, stdout: { isTTY: true } };
 	const original: unknown = Reflect.get(globalThis, "process");
-	let quiet: string[];
 
 	Reflect.set(globalThis, "process", scope);
 	try {
-		new Log({ transports: [consoleTransport({ stderr, stdout })] }).info("a TTY");
-		scope.stdout.isTTY = false;
-		scope.env.NO_COLOR = "1";
-		new Log({ transports: [consoleTransport({ stderr, stdout })] }).info("NO_COLOR decides");
-		delete scope.env.NO_COLOR;
-		new Log({ transports: [consoleTransport({ colors: true, stderr, stdout })] }).info("colors set");
-		new Log({ transports: [consoleTransport({ format: "json", stderr, stdout })] }).info("JSON");
-		new Log({ logLevel: "none", transports: [consoleTransport({ stderr, stdout })] }).info("none");
-		new Log({ transports: [consoleTransport({ stderr, stdout })] });
-		quiet = lines.filter(line => line.startsWith("stderr"));
-		lines.length = 0;
-		new Log({ clock, transports: [consoleTransport({ format: "text", stderr, stdout })] }).info("first");
-		new Log({ transports: [consoleTransport({ stderr, stdout })] }).info("second");
+		make(line => { lines.push(line); });
 	} finally {
 		if (original === undefined) {
 			Reflect.deleteProperty(globalThis, "process");
@@ -268,13 +252,37 @@ test("consoleTransport with colors unset in a text format warns once per stderr 
 		}
 	}
 
-	const notice = "@larvit/log: colors is unset and stdout is no TTY or has none, so text entries carry colour codes, which 3.0.0 turns off here; to decide now, pass transports with consoleTransport({ colors }), or set NO_COLOR or FORCE_COLOR";
+	return lines;
+}
 
-	t.deepEqual(quiet, [], "no warning on a TTY, where the env or colors decides, where the output is JSON, or before an entry is written");
-	t.strictEqual(lines.length, 3, "one warning for the stderr sink, and both entries");
-	t.ok(lines[0].startsWith(`stderr ${new Date(stamp).toISOString()} `), "the warning comes first, stamped as the entry it precedes");
-	t.ok(lines[0].endsWith(notice), "and says what 3.0.0 does");
-	t.ok(lines[1].startsWith("stdout") && lines[1].endsWith("first"), "then the entry");
+// Each case runs where neither env var decides and stdout is no TTY, unless it sets them.
+for (const [name, options, env, isTTY] of [
+	["stdout is a TTY", {}, {}, true],
+	["NO_COLOR decides", {}, { NO_COLOR: "1" }, false],
+	["colors is set", { colors: true }, {}, false],
+	["the format is JSON", { format: "json" }, {}, false],
+] as const) {
+	test(`a Log with consoleTransport stays quiet about the colour default where ${name}`, t => {
+		const warnings = withProcess({ env, stdout: { isTTY } }, stderr => new Log({ stderr, transports: [consoleTransport(options)] }));
+
+		t.deepEqual(warnings, [], name);
+		t.end();
+	});
+}
+
+test("a Log whose list holds a consoleTransport with colors unset warns once per stderr sink where stdout is no TTY", t => {
+	const transportLines: string[] = [];
+	const transportSinks = { stderr: (line: string) => { transportLines.push(line); }, stdout: (line: string) => { transportLines.push(line); } };
+	const atNone = withProcess({ env: {}, stdout: {} }, stderr => new Log({ logLevel: "none", stderr, transports: [consoleTransport(transportSinks)] }));
+	const warnings = withProcess({ env: {}, stdout: {} }, stderr => {
+		new Log({ stderr, transports: [consoleTransport({ format: "json" }), consoleTransport({ format: "text", ...transportSinks })] });
+		new Log({ stderr, transports: [consoleTransport(transportSinks)] });
+	});
+
+	t.deepEqual(atNone, [], "a Log at none writes no entry, so no warning");
+	t.strictEqual(warnings.length, 1, "one warning for the Log's stderr sink, from two Logs");
+	t.ok(warnings[0]?.includes("@larvit/log: colors is unset and stdout is no TTY or has none"), `and it is the colour warning, got ${warnings.join(" | ")}`);
+	t.deepEqual(transportLines, [], "the transport's own sinks get none of it");
 	t.end();
 });
 
