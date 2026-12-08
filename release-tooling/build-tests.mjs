@@ -1,5 +1,5 @@
-// Builds the package, then compiles the tests into .tmp/test, beside the built index.js and otel.js
-// they import and the source maps those name. Run it as `npm run build-tests`, which puts tsc on the PATH.
+// Builds the package, then compiles the tests into .tmp/test. Run it as `npm run build-tests`,
+// which puts tsc on the PATH.
 import { copyFileSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
