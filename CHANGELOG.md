@@ -7,7 +7,7 @@ list replaces are deprecated and keep working until 3.0.0. A string `format` oth
 `"json"` now warns, and the entry a formatter takes has a new name, `LogEntry`. A second entry
 point, `@larvit/log/otel`, exports the spans that OpenTelemetry's instrumentation packages record.
 A `Log` also warns once on `stderr` when 3.0.0 will turn its text colour off, or will need a `spanName`
-it lacks. Only `### Action needed` asks for a change in your code, now or before 3.0.0.
+it lacks, and a `consoleTransport` warns of its colour too. Only `### Action needed` asks for a change in your code, now or before 3.0.0.
 
 ### Action needed
 
@@ -38,7 +38,7 @@ it lacks. Only `### Action needed` asks for a change in your code, now or before
   `enqueue` receives, gains a third payload holding `resourceMetrics`. A queue that forwards
   payloads can pass it on unchanged; one that branches on the payload needs a `default` branch. See
   README → Queue exports.
-- **Choose your text colour before 3.0.0 turns it off.** A `Log` warns once when it writes text with `colors` unset, where neither `NO_COLOR` nor `FORCE_COLOR` is set and stdout is no TTY or there is none, as in a browser. To decide now, pass `transports` with `consoleTransport({ colors })`, or set `NO_COLOR` or `FORCE_COLOR`.
+- **Choose your text colour before 3.0.0 turns it off.** A `Log`, or a `consoleTransport`, warns once per `stderr` sink when it writes text with `colors` unset, where neither `NO_COLOR` nor `FORCE_COLOR` is set and stdout is no TTY or there is none, as in a browser. To decide now, pass `colors` to `consoleTransport`, or set `NO_COLOR` or `FORCE_COLOR`.
 
 ### Everything else
 
