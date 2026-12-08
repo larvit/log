@@ -1,8 +1,8 @@
-import { isOtlpPayload, type OtlpPayload } from "../payloads.js";
-import { type Metadata, withoutUndefined } from "../../primitives/metadata.js";
-import type { QueuedItem } from "../send/batch.js";
-import type { QueueStorage, ResolvedQueueConf } from "./queue-types.js";
-import { stringField } from "../../primitives/field-reads.js";
+import { isOtlpPayload, type OtlpPayload } from "../payloads.ts";
+import { type Metadata, withoutUndefined } from "../../primitives/metadata.ts";
+import type { QueuedItem } from "../send/batch.ts";
+import type { QueueStorage, ResolvedQueueConf } from "./queue-types.ts";
+import { stringField } from "../../primitives/field-reads.ts";
 
 // What a queue's storage holds: the payloads it saved, or why they can't be read.
 function parseStoredPayloads(raw: string): { error: string | undefined } | { payloads: OtlpPayload[] } {
@@ -55,16 +55,23 @@ export class StoredQueue {
 	// The same read: whether it reached storage. Every write waits for it.
 	private readonly readable: Promise<boolean>;
 	private state: SaveState = "idle";
+	private readonly conf: ResolvedQueueConf;
+	private readonly report: (msg: string, metadata: Metadata) => void;
+	// What a write persists. It is read as the write starts, so one write covers every change made
+	// before it.
+	private readonly items: () => readonly QueuedItem[];
 
-	// `items` is what a write persists. It is read as the write starts, so one write covers every
-	// change made before it. `restore` is handed the payloads storage holds, if it holds any that can
-	// be read. Storage is read asynchronously, so `restore` runs only after this constructor returns.
+	// `restore` is handed the payloads storage holds, if it holds any that can be read. Storage is read
+	// asynchronously, so `restore` runs only after this constructor returns.
 	constructor(
-		private readonly conf: ResolvedQueueConf,
-		private readonly report: (msg: string, metadata: Metadata) => void,
-		private readonly items: () => readonly QueuedItem[],
+		conf: ResolvedQueueConf,
+		report: (msg: string, metadata: Metadata) => void,
+		items: () => readonly QueuedItem[],
 		restore: (payloads: OtlpPayload[]) => void,
 	) {
+		this.conf = conf;
+		this.report = report;
+		this.items = items;
 		// Without storage nothing writes, so nothing reads the `true`.
 		this.readable = conf.storage ? this.read(conf.storage, restore) : Promise.resolve(true);
 		this.loaded = this.readable.then(() => undefined);

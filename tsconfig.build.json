@@ -1,5 +1,11 @@
 {
 	"compilerOptions": {
+		// Node, Deno and Bun run the source by stripping its types, so it imports each module by its
+		// .ts name and holds only syntax a stripper can erase.
+		"allowImportingTsExtensions": true,
+		"erasableSyntaxOnly": true,
+		"rewriteRelativeImportExtensions": true,
+		"verbatimModuleSyntax": true,
 		"declaration": true,
 		"declarationDir": "types",
 		"emitDeclarationOnly": true,

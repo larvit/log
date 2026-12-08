@@ -1,5 +1,5 @@
-import type { ResolvedQueueConf } from "./queue-types.js";
-import { systemClock, type TimerHandle } from "../../primitives/clock.js";
+import type { ResolvedQueueConf } from "./queue-types.ts";
+import { systemClock, type TimerHandle } from "../../primitives/clock.ts";
 
 const RETRY_DELAY_MAX_MS = 30000;
 

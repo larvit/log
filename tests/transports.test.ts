@@ -1,6 +1,6 @@
-import { breakableClock, fetchRecorder, thrown } from "./test-doubles.js";
-import { consoleTransport, Log, otlpTransport, Queue, type Transport, type TransportEntry, type TransportSpan } from "../index.js";
-import test from "./tap.js";
+import { breakableClock, fetchRecorder, thrown } from "./test-doubles.ts";
+import { consoleTransport, Log, otlpTransport, Queue, type Transport, type TransportEntry, type TransportSpan } from "../index.ts";
+import test from "./tap.ts";
 
 function spy() {
 	const entries: TransportEntry[] = [];

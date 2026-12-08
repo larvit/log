@@ -1,14 +1,14 @@
-import { attachDefaultQueue, OTLP_ENDPOINT_KEYS, rejectQueueBesideShorthand } from "./deprecated-options/default-queue.js";
-import { attachFormatter, formatterWarning, functionFormatterOf, ownFunctionFormatter } from "./deprecated-options/formatter-alias.js";
-import { DEFAULT_LOG_LEVEL, type LogLevel } from "../primitives/levels.js";
-import { defaultChangeWarnings } from "./deprecated-options/default-changes-in-3.js";
-import { defaultColors } from "./entry-format.js";
-import type { LogConf, LogOptions, ResolvedLogConf } from "./types.js";
-import { type Metadata, withoutUndefined } from "../primitives/metadata.js";
-import { platformRandomBytes } from "../tracing/traceparent.js";
-import { processEnv, stdoutIsTTY } from "../primitives/process-env.js";
-import { rejectBesideTransports, REPLACED_BY_TRANSPORTS } from "./deprecated-options/replaced-by-transports.js";
-import { systemClock } from "../primitives/clock.js";
+import { attachDefaultQueue, OTLP_ENDPOINT_KEYS, rejectQueueBesideShorthand } from "./deprecated-options/default-queue.ts";
+import { attachFormatter, formatterWarning, functionFormatterOf, ownFunctionFormatter } from "./deprecated-options/formatter-alias.ts";
+import { DEFAULT_LOG_LEVEL, type LogLevel } from "../primitives/levels.ts";
+import { defaultChangeWarnings } from "./deprecated-options/default-changes-in-3.ts";
+import { defaultColors } from "./entry-format.ts";
+import type { LogConf, LogOptions, ResolvedLogConf } from "./types.ts";
+import { type Metadata, withoutUndefined } from "../primitives/metadata.ts";
+import { platformRandomBytes } from "../tracing/traceparent.ts";
+import { processEnv, stdoutIsTTY } from "../primitives/process-env.ts";
+import { rejectBesideTransports, REPLACED_BY_TRANSPORTS } from "./deprecated-options/replaced-by-transports.ts";
+import { systemClock } from "../primitives/clock.ts";
 
 
 type Derivation = "child" | "clone";

@@ -1,5 +1,5 @@
-import type { EntryFormatter, EntryFormatterConf } from "./types.js";
-import type { Metadata } from "../primitives/metadata.js";
+import type { EntryFormatter, EntryFormatterConf } from "./types.ts";
+import type { Metadata } from "../primitives/metadata.ts";
 
 // Where a console line goes, and whether it is coloured. A Log's conf is one.
 export type ConsoleSink = { colors: boolean, stderr: (msg: string) => void, stdout: (msg: string) => void };

@@ -1,9 +1,9 @@
-import type { Clock } from "../../primitives/clock.js";
-import { encodeBatch, KEEPALIVE_MAX_BYTES, type QueuedItem, utf8Length } from "./batch.js";
-import { type EndpointConf, otlpPath, plainHttpWarnings, requestHeaders, resolveEndpoint } from "./endpoint.js";
-import { type Metadata, withoutUndefined } from "../../primitives/metadata.js";
-import { partialRejection, type SendFailure, statusFailure } from "./response.js";
-import { stringField } from "../../primitives/field-reads.js";
+import type { Clock } from "../../primitives/clock.ts";
+import { encodeBatch, KEEPALIVE_MAX_BYTES, type QueuedItem, utf8Length } from "./batch.ts";
+import { type EndpointConf, otlpPath, plainHttpWarnings, requestHeaders, resolveEndpoint } from "./endpoint.ts";
+import { type Metadata, withoutUndefined } from "../../primitives/metadata.ts";
+import { partialRejection, type SendFailure, statusFailure } from "./response.ts";
+import { stringField } from "../../primitives/field-reads.ts";
 
 const OTLP_EXPORT_TIMEOUT_MS = 3000;
 

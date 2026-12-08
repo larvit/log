@@ -1,11 +1,11 @@
 import type { Attributes, AttributeValue, Span, SpanContext, SpanOptions, SpanStatus, TimeInput } from "@opentelemetry/api";
-import { attributesOf, getNsTimestamp, type OtlpSpan, STATUS_CODE_ERROR, STATUS_CODE_OK, STATUS_CODE_UNSET } from "../otlp/payloads.js";
-import { exportSpan, newSpan } from "../tracing/spans.js";
-import type { Log } from "../log/log.js";
-import type { Metadata } from "../primitives/metadata.js";
-import { redactedRecordedAttribute, redactedRecordedValue } from "../credentials/span-values.js";
-import { spanIdFrom, traceIdFrom } from "../tracing/traceparent.js";
-import { transportsOf } from "../log/transport.js";
+import { attributesOf, getNsTimestamp, type OtlpSpan, STATUS_CODE_ERROR, STATUS_CODE_OK, STATUS_CODE_UNSET } from "../otlp/payloads.ts";
+import { exportSpan, newSpan } from "../tracing/spans.ts";
+import type { Log } from "../log/log.ts";
+import type { Metadata } from "../primitives/metadata.ts";
+import { redactedRecordedAttribute, redactedRecordedValue } from "../credentials/span-values.ts";
+import { spanIdFrom, traceIdFrom } from "../tracing/traceparent.ts";
+import { transportsOf } from "../log/transport.ts";
 
 // A number below the process's start counts from it, as performance.now() does: the rule of
 // `timeInputToHrTime` in @opentelemetry/core, which instrumentation written against the SDK relies on.
@@ -36,9 +36,11 @@ const OTLP_KINDS = [1, 2, 3, 4, 5] as const;
 export class RecordedSpan implements Span {
 	private readonly attributes: Metadata;
 	private ended = false;
+	private readonly log: Log;
 	private readonly span: OtlpSpan;
 
-	constructor(private readonly log: Log, scope: Metadata, name: string, options: SpanOptions, parent: SpanContext | undefined) {
+	constructor(log: Log, scope: Metadata, name: string, options: SpanOptions, parent: SpanContext | undefined) {
+		this.log = log;
 		this.attributes = { ...scope };
 		this.span = newSpan({
 			kind: OTLP_KINDS[options.kind ?? 0] ?? 1,

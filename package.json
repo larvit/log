@@ -10,7 +10,7 @@
   "scripts": {
     "build": "node release-tooling/build.mjs",
     "build-tests": "node release-tooling/build-tests.mjs",
-    "ci": "npm run build-tests && npm run test-node",
+    "ci": "npm run build-tests && node release-tooling/test-node.mjs --source",
     "lint": "eslint eslint.config.js index.ts otel.ts credentials e2e-tests log opentelemetry-adapter otlp primitives release-tooling tracing tests",
     "lint-fix": "eslint --fix eslint.config.js index.ts otel.ts credentials e2e-tests log opentelemetry-adapter otlp primitives release-tooling tracing tests",
     "measure-queue-save": "node release-tooling/measure-queue-save-in-playwright.mjs",

@@ -1,7 +1,7 @@
-import { formDecoded, withoutDropped } from "./decodings.js";
-import { holdsListedKeyInAnyDecoding, holdsUserinfoInAnyDecoding, opensUserinfoInAnyDecoding, SCHEME_LED } from "./text.js";
-import { isListedQueryKey } from "./query-key.js";
-import { pairsInUserinfoRunsOfAnyReading } from "./query-userinfo-runs.js";
+import { formDecoded, withoutDropped } from "./decodings.ts";
+import { holdsListedKeyInAnyDecoding, holdsUserinfoInAnyDecoding, opensUserinfoInAnyDecoding, SCHEME_LED } from "./text.ts";
+import { isListedQueryKey } from "./query-key.ts";
+import { pairsInUserinfoRunsOfAnyReading } from "./query-userinfo-runs.ts";
 
 // A part is a key, a value, or a key joined to its value by its `=`. A query is read level by level:
 // a part that opens with a url's scheme is read as that url, whose own query is read the same way, one

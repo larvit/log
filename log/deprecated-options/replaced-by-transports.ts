@@ -1,4 +1,4 @@
-import type { LogConf } from "../types.js";
+import type { LogConf } from "../types.ts";
 
 // Each option `transports` replaces, with where its value goes instead.
 export const REPLACED_BY_TRANSPORTS: readonly (readonly [keyof LogConf, string])[] = [

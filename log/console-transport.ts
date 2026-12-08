@@ -1,7 +1,7 @@
-import { defaultColors, formatterOf } from "./entry-format.js";
-import type { EntryFormatter } from "./types.js";
-import type { Transport } from "./transport.js";
-import { withTraceInfo, writeConsoleLine } from "./console-output.js";
+import { defaultColors, formatterOf } from "./entry-format.ts";
+import type { EntryFormatter } from "./types.ts";
+import type { Transport } from "./transport.ts";
+import { withTraceInfo, writeConsoleLine } from "./console-output.ts";
 
 export type ConsoleTransportOptions = {
 	colors?: boolean;

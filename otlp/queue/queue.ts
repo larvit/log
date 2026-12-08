@@ -1,12 +1,12 @@
-import { DEFAULT_OTLP_PROTOCOL, type OtlpQueue, type QueueConf, type ResolvedQueueConf } from "./queue-types.js";
-import { ExportScheduler } from "./export-scheduler.js";
-import { isOtlpPayload, type OtlpPayload, payloadKind } from "../payloads.js";
-import { KEEPALIVE_MAX_BYTES, type QueuedItem, withBytes } from "../send/batch.js";
-import type { Metadata } from "../../primitives/metadata.js";
-import { OtlpSender } from "../send/sender.js";
-import { StoredQueue } from "./queue-storage.js";
-import { systemClock } from "../../primitives/clock.js";
-import { writeOnce } from "../../primitives/once-per-sink.js";
+import { DEFAULT_OTLP_PROTOCOL, type OtlpQueue, type QueueConf, type ResolvedQueueConf } from "./queue-types.ts";
+import { ExportScheduler } from "./export-scheduler.ts";
+import { isOtlpPayload, type OtlpPayload, payloadKind } from "../payloads.ts";
+import { KEEPALIVE_MAX_BYTES, type QueuedItem, withBytes } from "../send/batch.ts";
+import type { Metadata } from "../../primitives/metadata.ts";
+import { OtlpSender } from "../send/sender.ts";
+import { StoredQueue } from "./queue-storage.ts";
+import { systemClock } from "../../primitives/clock.ts";
+import { writeOnce } from "../../primitives/once-per-sink.ts";
 
 function sumBytes(items: readonly QueuedItem[]): number {
 	let sum = 0;
@@ -59,6 +59,7 @@ export class Queue implements OtlpQueue {
 	private readonly scheduler: ExportScheduler;
 	private readonly sender: OtlpSender;
 	private readonly stored: StoredQueue;
+	private readonly warn: ((msg: string) => void) | undefined;
 
 	private readonly buffer = new ItemBuffer();
 	private dropped = 0;
@@ -71,7 +72,8 @@ export class Queue implements OtlpQueue {
 	 * @param warn Not part of the API: a `Log` passes the queue it builds the function that writes its
 	 * warnings through its own `stderr`, at warn. Set `report` instead.
 	 */
-	constructor(conf: QueueConf, private readonly warn?: (msg: string) => void) {
+	constructor(conf: QueueConf, warn?: (msg: string) => void) {
+		this.warn = warn;
 		this.conf = {
 			...conf,
 			acceptPlainHttpCredentials: conf.acceptPlainHttpCredentials === true,

@@ -1,5 +1,5 @@
-import { changesInAnyDecoding, decodings, inAnyDecoding, withoutDropped } from "./decodings.js";
-import { isListedQueryKey } from "./query-key.js";
+import { changesInAnyDecoding, decodings, inAnyDecoding, withoutDropped } from "./decodings.ts";
+import { isListedQueryKey } from "./query-key.ts";
 
 // Userinfo after `//`, and the same after `\\`, `/\` or `\/`: the patterns match a url among other text, or one
 // the runtime cannot parse. After an opener holding a `\`, userinfo may not hold a `\`, so matching a

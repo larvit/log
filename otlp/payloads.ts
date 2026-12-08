@@ -1,6 +1,6 @@
-import { type LogLevel, LogLevels } from "../primitives/levels.js";
-import type { Metadata } from "../primitives/metadata.js";
-import { sdkLanguage } from "../primitives/process-env.js";
+import { type LogLevel, LogLevels } from "../primitives/levels.ts";
+import type { Metadata } from "../primitives/metadata.ts";
+import { sdkLanguage } from "../primitives/process-env.ts";
 
 export type OtlpAttribute = {
 	key: string,

@@ -1,9 +1,9 @@
-import { buildUrlFull, parseHttpUrl } from "../credentials/url-full.js";
-import { childSpan, exportSpan, fetchErrorType, spanEnd, type SpanFailure, type SpanHost } from "./spans.js";
-import { formatTraceparent } from "./traceparent.js";
-import type { Metadata } from "../primitives/metadata.js";
-import { type OtlpSpan, SPAN_KIND_CLIENT, STATUS_CODE_ERROR, STATUS_CODE_UNSET } from "../otlp/payloads.js";
-import { redactHeaderCredential } from "../credentials/span-values.js";
+import { buildUrlFull, parseHttpUrl } from "../credentials/url-full.ts";
+import { childSpan, exportSpan, fetchErrorType, spanEnd, type SpanFailure, type SpanHost } from "./spans.ts";
+import { formatTraceparent } from "./traceparent.ts";
+import type { Metadata } from "../primitives/metadata.ts";
+import { type OtlpSpan, SPAN_KIND_CLIENT, STATUS_CODE_ERROR, STATUS_CODE_UNSET } from "../otlp/payloads.ts";
+import { redactHeaderCredential } from "../credentials/span-values.ts";
 
 // What log.fetch reads of its Log, as plain values a test can hand it.
 export type FetchTrace = SpanHost & {

@@ -1,5 +1,5 @@
-import { builtInFormatter } from "../entry-format.js";
-import type { EntryFormatter, LogConf, LogOptions, ResolvedLogConf } from "../types.js";
+import { builtInFormatter } from "../entry-format.ts";
+import type { EntryFormatter, LogConf, LogOptions, ResolvedLogConf } from "../types.ts";
 
 // 2.x documents the formatter under two keys: `format`, "json" or "text", and `entryFormatter`, a
 // function, which wins over format. A function passed as `format` moves to entryFormatter, so that

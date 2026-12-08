@@ -1,8 +1,8 @@
-import { DEFAULT_OTLP_PROTOCOL, type OtlpQueue } from "../../otlp/queue/queue-types.js";
-import type { LogConf, ResolvedLogConf } from "../types.js";
-import type { Metadata } from "../../primitives/metadata.js";
-import { Queue } from "../../otlp/queue/queue.js";
-import { warnOnceToStderr, writeStderr } from "../stderr-lines.js";
+import { DEFAULT_OTLP_PROTOCOL, type OtlpQueue } from "../../otlp/queue/queue-types.ts";
+import type { LogConf, ResolvedLogConf } from "../types.ts";
+import type { Metadata } from "../../primitives/metadata.ts";
+import { Queue } from "../../otlp/queue/queue.ts";
+import { warnOnceToStderr, writeStderr } from "../stderr-lines.ts";
 
 // The default queue: the Queue a Log builds from its otlp* shorthand. attachDefaultQueue builds it into
 // conf.otlpQueue, beside that shorthand, so a child, a clone or a spread of the conf carries the pair.

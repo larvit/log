@@ -1,5 +1,5 @@
-import { redactedPath } from "./path.js";
-import { redactedQuery } from "./query.js";
+import { redactedPath } from "./path.ts";
+import { redactedQuery } from "./query.ts";
 
 // The url log.fetch traces: an `http:` or `https:` one, the only kind buildUrlFull below can rebuild
 // without a credential. A scheme written without "//" parses to an opaque path, where userinfo, or a

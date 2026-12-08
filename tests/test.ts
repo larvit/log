@@ -1,7 +1,7 @@
-import "./console.test.js";
-import "./credentials.test.js";
-import "./cross-origin.test.js";
-import "./fetch.test.js";
-import "./otlp.test.js";
-import "./trace-context.test.js";
-import "./transports.test.js";
+import "./console.test.ts";
+import "./credentials.test.ts";
+import "./cross-origin.test.ts";
+import "./fetch.test.ts";
+import "./otlp.test.ts";
+import "./trace-context.test.ts";
+import "./transports.test.ts";

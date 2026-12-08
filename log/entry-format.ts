@@ -1,6 +1,6 @@
-import type { EntryFormatter, EntryFormatterConf, LogConf } from "./types.js";
-import type { LogLevel } from "../primitives/levels.js";
-import { processEnv } from "../primitives/process-env.js";
+import type { EntryFormatter, EntryFormatterConf, LogConf } from "./types.ts";
+import type { LogLevel } from "../primitives/levels.ts";
+import { processEnv } from "../primitives/process-env.ts";
 
 export function msgJsonFormatter(conf: EntryFormatterConf) {
 	// New object: never mutate the caller's metadata. Framework keys win over metadata.

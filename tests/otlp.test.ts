@@ -1,14 +1,14 @@
-import { callHeader, exportedRecords, exportedSpans, fakeClock, fakeStorage, fetchRecorder, nanos, nextTurn, reportSink, response, storedRecords, thrown, waitFor, withGlobals } from "./test-doubles.js";
-import { type Clock, Log, type Metadata, type OtlpPayload, type OtlpQueue, Queue, type QueueStorage, type TimerHandle } from "../index.js";
-import { encodeBatch } from "../otlp/send/batch.js";
-import { ExportScheduler, transition, unref } from "../otlp/queue/export-scheduler.js";
-import { partialRejection, statusFailure } from "../otlp/send/response.js";
-import { pbDecode, pbDecodeLogs, pbDecodeSpans, pbMsg } from "./protobuf-decode.js";
-import { plainHttpWarnings } from "../otlp/send/endpoint.js";
-import { saveTransition } from "../otlp/queue/queue-storage.js";
-import { sdkLanguage } from "../primitives/process-env.js";
-import { systemClock } from "../primitives/clock.js";
-import test from "./tap.js";
+import { callHeader, exportedRecords, exportedSpans, fakeClock, fakeStorage, fetchRecorder, nanos, nextTurn, reportSink, response, storedRecords, thrown, waitFor, withGlobals } from "./test-doubles.ts";
+import { type Clock, Log, type Metadata, type OtlpPayload, type OtlpQueue, Queue, type QueueStorage, type TimerHandle } from "../index.ts";
+import { encodeBatch } from "../otlp/send/batch.ts";
+import { ExportScheduler, transition, unref } from "../otlp/queue/export-scheduler.ts";
+import { partialRejection, statusFailure } from "../otlp/send/response.ts";
+import { pbDecode, pbDecodeLogs, pbDecodeSpans, pbMsg } from "./protobuf-decode.ts";
+import { plainHttpWarnings } from "../otlp/send/endpoint.ts";
+import { saveTransition } from "../otlp/queue/queue-storage.ts";
+import { sdkLanguage } from "../primitives/process-env.ts";
+import { systemClock } from "../primitives/clock.ts";
+import test from "./tap.ts";
 
 test("a transient export failure keeps the batch queued, reports one line and the retry delivers it", async t => {
 	const refused = fetchRecorder(() => { throw new Error("connection refused"); });
@@ -1186,11 +1186,13 @@ test("OTLP/JSON batches the records into one POST and exports one span sharing t
 	t.strictEqual(resourceAttr(traceResource.resource.attributes, "service.name"), "eva-bosse", "service.name on span resource");
 	t.ok(["nodejs", "webjs"].includes(resourceAttr(traceResource.resource.attributes, "telemetry.sdk.language")), "telemetry.sdk.language is a semconv value");
 	t.strictEqual(resourceAttr(traceResource.resource.attributes, "telemetry.sdk.name"), "@larvit/log", "telemetry.sdk.name");
-	t.ok(/^\d+\.\d+\.\d+/.test(resourceAttr(traceResource.resource.attributes, "telemetry.sdk.version")), "telemetry.sdk.version is a real semver (build replaced __version__)");
 
 	const span = traceResource.scopeSpans[0].spans[0];
 
 	const sdkVersion = resourceAttr(traceResource.resource.attributes, "telemetry.sdk.version");
+
+	// tests/bundle.test.ts checks that the build replaced the source's placeholder version.
+	t.ok(typeof sdkVersion === "string" && sdkVersion !== "", "telemetry.sdk.version");
 
 	t.deepEqual(traceResource.scopeSpans[0].scope, { name: "@larvit/log", version: sdkVersion }, "the span's scope is this library at its version");
 	t.deepEqual(logsBody.resourceLogs[0].scopeLogs[0].scope, { name: "@larvit/log", version: sdkVersion }, "and so is the records'");
@@ -1340,7 +1342,7 @@ test("OTLP protobuf encodes logs and spans on the wire", async t => {
 	t.strictEqual(logRecord.timeUnixNano, nanos(startedAt), "decoded log timeUnixNano is the instant the entry was written");
 
 	t.strictEqual(spanScope.name, "@larvit/log", "the span's scope is this library on the wire");
-	t.ok(/^\d+\.\d+\.\d+/.test(spanScope.version), "at its version");
+	t.ok(typeof spanScope.version === "string" && spanScope.version !== "", "at its version");
 	t.deepEqual(logScope, spanScope, "and so is the records'");
 	t.strictEqual(span.name, "proto-span", "decoded span name matches");
 	t.strictEqual(span.kind, 1, "decoded span kind is 1");

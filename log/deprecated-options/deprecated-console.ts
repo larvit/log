@@ -1,7 +1,7 @@
-import type { ResolvedLogConf } from "../types.js";
-import { resolveFormatter } from "../entry-format.js";
-import type { Transport } from "../transport.js";
-import { withTraceInfo, writeConsoleLine } from "../console-output.js";
+import type { ResolvedLogConf } from "../types.ts";
+import { resolveFormatter } from "../entry-format.ts";
+import type { Transport } from "../transport.ts";
+import { withTraceInfo, writeConsoleLine } from "../console-output.ts";
 
 // The console the deprecated options make. Unlike consoleTransport it reads the conf at each entry,
 // and its printTraceInfo prints `ownSpan`, the span of the Log that logged, as 2.x does, even where
