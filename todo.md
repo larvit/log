@@ -485,11 +485,12 @@ A `Log` with `otlpHttpBaseURI` hands its clock to its default `Queue`. `log.info
 `startTimer`, which calls `clock.setTimeout`; a full buffer starts a round, whose `startRound` calls
 `clock.clearTimeout`. `dispatch` rethrows what an effect throws, so a throwing timer reaches the app
 through `log.info`. Item 01a256c9-99f1-7242-b5d9-b65b1da8eb8d already keeps a throwing `clock.now()`,
-`stdout` or `stderr` from escaping a level method, and README's `clock` rows name only `now()`.
-The decision "A transport that throws, throws from the call that logged" bears on where the throw
-may stop. Decision "A clock or console sink that throws costs one record, never the call that
-logged" cites this item. Principle: Handle errors explicitly, as values. Found by the stability
-review of item 01a256c9-99f1-7242-b5d9-b65b1da8eb8d.
+`stdout` or `stderr` from escaping a level method. Of README's two `clock` rows, only the `Log` row
+says what a throwing `now()` costs, and neither says what a throwing `setTimeout` or `clearTimeout`
+costs. The decision "A `Log` sends through a list of transports" bears on where the throw may stop.
+Decision "A clock or console sink that throws costs one record, never the call that logged" cites
+this item. Principle: Handle errors explicitly, as values. Found by the stability review of item
+01a256c9-99f1-7242-b5d9-b65b1da8eb8d.
 
 Touches:
 
