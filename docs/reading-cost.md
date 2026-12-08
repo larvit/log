@@ -1016,3 +1016,87 @@ Read most (opens and searches):
 - `e2e-tests/run-browser-tests.mjs` 1
 - `e2e-tests/run-otlp-tests.mjs` 1
 - `otlp/send/batch.ts` 1
+
+## Reading cost, chunk d5277d957b66, finished 2026-12-08T23:05:00Z
+
+79437 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `tests/otlp.test.ts` 7
+- `tests/test-doubles.ts` 3
+- `README.md` 2
+- `e2e-tests/cross-origin-server.mjs` 2
+- `otlp/send/sender.ts` 2
+- `CHANGELOG.md` 1
+- `docs/decisions.md` 1
+- `otlp/queue/queue.ts` 1
+- `otlp/send/batch.ts` 1
+- `package.json` 1
+
+## Reading cost, chunk e77a9e117fa5, finished 2026-12-08T23:13:10Z
+
+169872 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `CHANGELOG.md` 6
+- `README.md` 6
+- `otlp/payloads.ts` 6
+- `tests/otel-adapter.test.ts` 6
+- `log/log.ts` 4
+- `tests/transports.test.ts` 4
+- `opentelemetry-adapter/recorded-span.ts` 3
+- `AGENTS.md` 2
+- `docs/decisions.md` 2
+- `tests/test-doubles.ts` 2
+
+## Reading cost, chunk ae9e635bd405, finished 2026-12-08T23:16:32Z
+
+134794 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 9
+- `tests/fetch.test.ts` 7
+- `tracing/fetch.ts` 5
+- `CHANGELOG.md` 4
+- `tracing/spans.ts` 3
+- `docs/decisions.md` 2
+- `todo.md` 2
+- `package.json` 1
+- `tests/test-doubles.ts` 1
+
+## Reading cost, chunk d693c9f886e3, finished 2026-12-08T23:22:24Z
+
+107955 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `tests/otlp.test.ts` 6
+- `README.md` 4
+- `otlp/queue/export-scheduler.ts` 4
+- `otlp/send/response.ts` 3
+- `otlp/send/sender.ts` 3
+- `otlp/queue/queue.ts` 2
+- `tests/test-doubles.ts` 2
+- `CHANGELOG.md` 1
+- `docs/decisions.md` 1
+- `package.json` 1
+
+## Reading cost, chunk 323ed79359ca, finished 2026-12-08T23:27:03Z
+
+153200 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 6
+- `tests/trace-context.test.ts` 4
+- `log/conf.ts` 3
+- `log/types.ts` 3
+- `.github/workflows/push.yaml` 1
+- `log/log.ts` 1
+- `package.json` 1
+- `tests/test-doubles.ts` 1
+- `tracing/spans.ts` 1
+- `tracing/traceparent.ts` 1
