@@ -25,7 +25,9 @@ it lacks. Only `### Action needed` asks for a change in your code, now or before
   3.0.0 stops handing one back.** `queue.conf` hands back the endpoint's `user:pass@` and each
   `otlpAdditionalHeaders` header as you passed them. So does `log.conf` on a `Log` using the
   deprecated `otlp*` options, or a child or clone of one. From 3.0.0 neither hands back the
-  `user:pass@` or a credential header, as README → Queue exports defines one.
+  `user:pass@` or a credential header, as README → Queue exports defines one. A library handed a
+  `LogInt` needs no credential to export: a child, `new Log({ parentLog })`, sends through the
+  consumer's queue or transports.
 - **Import `LogEntry`, and stop using `EntryFormatterConf`, which 3.0.0 removes.** Both name the same
   type, so switching now changes nothing at runtime and leaves nothing to do in 3.0.0.
 - **Match both values of `log.fetch`'s `error.type` until every sender runs 3.0.0.** 3.0.0 records
