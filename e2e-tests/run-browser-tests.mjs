@@ -54,9 +54,9 @@ async function runSuite(engine) {
 
 	await page.addInitScript(url => { globalThis.crossOriginServer = url; }, crossOriginServer.url);
 	const pageErrors = [];
-	// WebKit logs each fetch it refuses as a script error, even one the page catches, such as a keepalive request over
-	// the page's 64 KiB, and Playwright reports that as a page error, its name cut at the url's colon. A test the
-	// refusal breaks still fails.
+	// WebKit logs a fetch it refuses as a script error, even where the page catches the rejection, as the sender does
+	// with a keepalive request the browser refuses. Playwright reports each such log as a page error, its text split
+	// into name and message at the first colon, the url's. A test the refusal breaks still fails on its own.
 	const onPageError = handle => page.on("pageerror", err => {
 		if (!`${err.name}: ${err.message}`.includes("Fetch API cannot load")) handle(err);
 	});
