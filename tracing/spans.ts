@@ -3,7 +3,7 @@ import type { Clock } from "../primitives/clock.ts";
 import { failureMessage } from "../credentials/span-values.ts";
 import type { Metadata } from "../primitives/metadata.ts";
 import { numberFieldAsString, stringField } from "../primitives/field-reads.ts";
-import { parseTraceparent, spanIdFrom, traceIdFrom } from "./traceparent.ts";
+import { parseTraceparent, parseTracestate, spanIdFrom, traceIdFrom } from "./traceparent.ts";
 import type { TransportSpan } from "../primitives/transport-span.ts";
 
 // A span just opened: it starts and ends at `startedAt`, in nanoseconds, and doesn't carry any attributes, events or links yet.
@@ -26,11 +26,12 @@ export function newSpan(fields: Pick<OtlpSpan, "kind" | "name" | "parentSpanId" 
 // What openSpan reads of a Log's settings.
 export type SpanOrigin = {
 	clock: Clock,
-	parentLog?: { sampled?: boolean, span: OtlpSpan },
+	parentLog?: { sampled?: boolean, span: OtlpSpan, traceHeaders?: () => { tracestate?: string } },
 	randomBytes: (size: number) => Uint8Array,
 	spanName?: string,
 	traceparent?: string,
 	traceSampleRatio?: number,
+	tracestate?: string,
 };
 
 // What childSpan, spanEnd and exportSpan read of a Log: the Log's clock, randomness, transports, sampled flag and own span.
@@ -53,7 +54,7 @@ function sampledAtRatio(traceId: string, ratio: number | undefined): boolean {
 
 // The ratio is read for every Log, though it decides only a new trace, so an invalid one throws
 // wherever it is set. The check sits in sampledAtRatio, beside the one rule that reads the value.
-export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan } {
+export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan, tracestate: string } {
 	const incoming = !conf.parentLog && conf.traceparent ? parseTraceparent(conf.traceparent) : null;
 	// Read once: Stryker's instrumenting of a longer chain, `parentLog?.span.traceId`, throws without a parent.
 	const parentSpan = conf.parentLog?.span;
@@ -72,6 +73,9 @@ export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan }
 			spanId,
 			traceId,
 		}, getNsTimestamp(conf.clock.now())),
+		// The trace's own: a parent's, or else what came in beside the traceparent this Log joins.
+		// A parent without `traceHeaders`, as a Log before v2.7.0 is, has none.
+		tracestate: (conf.parentLog ? conf.parentLog.traceHeaders?.().tracestate : incoming && conf.tracestate && parseTracestate(conf.tracestate)) || "",
 	};
 }
 

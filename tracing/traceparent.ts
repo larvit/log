@@ -58,3 +58,23 @@ export function parseTraceparent(header: string): { flags: string, sampled: bool
 
 	return { flags, sampled: (parseInt(flags, 16) & 1) === 1, spanId, traceId };
 }
+
+// W3C Trace Context's `list-member`: a key, or a tenant@system key, then a value of printable ASCII
+// without `,` or `=` that doesn't end in a space.
+const TRACESTATE_MEMBER = /^([a-z][_0-9a-z\-*/]{0,255}|[a-z0-9][_0-9a-z\-*/]{0,240}@[a-z][_0-9a-z\-*/]{0,13})=[ -+\--<>-~]{0,255}[!-+\--<>-~]$/;
+
+// The members of a W3C `tracestate` to hand on, unchanged and in their order; "" where none is valid.
+// Untrusted input, so it never throws. docs/decisions.md says where the two limits come from.
+export function parseTracestate(header: string): string {
+	const kept: string[] = [];
+
+	for (const part of header.split(",")) {
+		const member = part.trim();
+
+		if (kept.length < 32 && TRACESTATE_MEMBER.test(member) && [...kept, member].join(",").length <= 512) {
+			kept.push(member);
+		}
+	}
+
+	return kept.join(",");
+}

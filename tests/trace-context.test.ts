@@ -339,3 +339,55 @@ test("a traceSampleRatio outside 0 to 1 throws", t => {
 	t.ok(/traceSampleRatio.*string 0\.5\b/.test(messageFor("0.5" as unknown as number)), "and says a string is a string");
 	t.end();
 });
+
+test("tracestate: an incoming one is handed on, by a child too, and only beside a traceparent that is joined", t => {
+	const traceparent = formatTraceparent(generateTraceId(), generateSpanId());
+	const tracestate = "congo=t61rcWkgMzE,rojo=00f067aa0ba902b7";
+	const joined = new Log({ traceparent, tracestate });
+
+	t.deepEqual(joined.traceHeaders(), { traceparent: joined.traceparent(), tracestate }, "the instance hands on both headers");
+	t.strictEqual(joined.conf.tracestate, tracestate, "the instance given it reads it back");
+
+	const child = new Log({ parentLog: joined });
+	const grandchild = new Log({ parentLog: child });
+
+	t.deepEqual(child.traceHeaders(), { traceparent: child.traceparent(), tracestate }, "a child hands on its parent's");
+	t.deepEqual(grandchild.traceHeaders(), { traceparent: grandchild.traceparent(), tracestate }, "and so does a child's child");
+	t.strictEqual(child.conf.tracestate, undefined, "a child does not inherit the option");
+
+	const fresh = new Log();
+
+	t.deepEqual(fresh.traceHeaders(), { traceparent: fresh.traceparent() }, "a new trace has no tracestate key");
+	t.deepEqual(Object.keys(new Log({ tracestate }).traceHeaders()), ["traceparent"], "without a traceparent it is ignored");
+	t.deepEqual(Object.keys(new Log({ traceparent: "not-a-traceparent", tracestate }).traceHeaders()), ["traceparent"], "beside a malformed traceparent it is ignored");
+	t.deepEqual(Object.keys(new Log({ parentLog: fresh, traceparent, tracestate }).traceHeaders()), ["traceparent"], "beside a parentLog it is ignored, as traceparent is");
+	t.deepEqual(Object.keys(joined.clone().traceHeaders()), ["traceparent"], "a clone starts a new trace without it");
+
+	// A LogInt of an older minor has no traceHeaders.
+	const older = Object.assign(Object.create(joined) as LogInt, { traceHeaders: undefined });
+
+	t.deepEqual(Object.keys(new Log({ parentLog: older }).traceHeaders()), ["traceparent"], "a parent without traceHeaders hands on none");
+	t.end();
+});
+
+test("tracestate: W3C's list-member rules and OpenTelemetry's limits decide what is handed on", t => {
+	const traceparent = formatTraceparent(generateTraceId(), generateSpanId());
+	const handedOn = (tracestate: string) => new Log({ traceparent, tracestate }).traceHeaders().tracestate;
+	const members = (count: number) => Array.from({ length: count }, (_, index) => `k${index}=v`);
+
+	t.strictEqual(handedOn("a=1 , \tb=2"), "a=1,b=2", "whitespace around a member is dropped");
+	t.strictEqual(handedOn("a=1,,b=2"), "a=1,b=2", "an empty member is dropped");
+	t.strictEqual(handedOn("a=1,B=2,c,d=,=5,e=x=y,f=é,g=2\r\nx: y"), "a=1", "an invalid member is dropped and the valid ones kept");
+	t.strictEqual(handedOn("fw529a3039@dt=x,1a@b=y,a_-*/=z y!"), "fw529a3039@dt=x,1a@b=y,a_-*/=z y!", "a tenant key and every key character are kept");
+	t.strictEqual(handedOn("1a=x,a@1b=y,@a=z"), undefined, "a key starts with a letter, or with a digit only before @");
+	t.strictEqual(handedOn(`a=${"v".repeat(256)}`), `a=${"v".repeat(256)}`, "a 256-character value is kept");
+	t.strictEqual(handedOn(`${"k".repeat(256)}=1`), `${"k".repeat(256)}=1`, "a 256-character key is kept");
+	t.strictEqual(handedOn(`${"t".repeat(241)}@${"s".repeat(14)}=1`), `${"t".repeat(241)}@${"s".repeat(14)}=1`, "and so is one with a 241-character tenant and a 14-character system");
+	t.strictEqual(handedOn(`a=${"v".repeat(257)},${"k".repeat(257)}=1,${"t".repeat(242)}@s=1,t@${"s".repeat(15)}=1`), undefined, "a longer key or value is dropped");
+	t.strictEqual(handedOn("a=1,b=2 "), "a=1,b=2", "a value doesn't end in a space");
+	t.strictEqual(handedOn(members(33).join(",")), members(32).join(","), "the first 32 members are kept");
+	t.strictEqual(handedOn(`a=${"v".repeat(250)},b=${"v".repeat(250)},c=${"v".repeat(4)},d=1`)?.length, 512, "members are kept up to 512 characters");
+	t.strictEqual(handedOn(`a=${"v".repeat(250)},b=${"v".repeat(250)},c=${"v".repeat(5)},d=1`), `a=${"v".repeat(250)},b=${"v".repeat(250)},d=1`, "one that passes 512 is skipped and a later, shorter one kept");
+	t.strictEqual(handedOn(" , "), undefined, "nothing valid leaves no tracestate");
+	t.end();
+});

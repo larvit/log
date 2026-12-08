@@ -44,6 +44,9 @@ export class Log implements LogInt {
 
 	span: OtlpSpan;
 
+	// The trace's W3C `tracestate`, "" where it has none.
+	private readonly tracestate: string;
+
 	/**
 	 * @param cloneOf Not part of the API, so leave it out: `clone()` passes the Log it clones.
 	 */
@@ -67,10 +70,11 @@ export class Log implements LogInt {
 			}
 		}
 
-		const { sampled, span } = openSpan(conf);
+		const { sampled, span, tracestate } = openSpan(conf);
 
 		this.sampled = sampled;
 		this.span = span;
+		this.tracestate = tracestate;
 	}
 
 	public clone(options?: LogOptions | LogLevel | "none") {
@@ -117,6 +121,11 @@ export class Log implements LogInt {
 
 	public traceparent(): string {
 		return formatTraceparent(this.span.traceId, this.span.spanId, this.sampled);
+	}
+
+	// The W3C headers that continue this trace downstream. An empty `tracestate` is left out, since W3C asks senders to avoid one.
+	public traceHeaders(): { traceparent: string, tracestate?: string } {
+		return { traceparent: this.traceparent(), ...this.tracestate ? { tracestate: this.tracestate } : {} };
 	}
 
 	public fetch(input: string | URL, init?: RequestInit): Promise<Response> {
@@ -221,6 +230,7 @@ export class Log implements LogInt {
 
 				return fetch ? fetch(...args) : globalThis.fetch(...args);
 			},
+			tracestate: this.tracestate,
 			warn: msg => warnOnceToStderr(this.conf, this.context, msg),
 		};
 	}

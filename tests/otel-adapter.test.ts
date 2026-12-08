@@ -155,6 +155,23 @@ test("a span started while another is active nests under it, as does a later sib
 	t.deepEqual(spans.map(({ span }) => span.kind), [1, 1, 1]);
 });
 
+test("the Log's tracestate is in the span context an instrumentation propagates, of each span under it", t => {
+	const { log } = requestLog({ traceparent: "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01", tracestate: "congo=t61rcWkgMzE,rojo=1" });
+	const serialized: (string | undefined)[] = [];
+
+	runWithLog(log, () => {
+		serialized.push(trace.getSpanContext(context.active())?.traceState?.serialize());
+		pgTracer.startActiveSpan("transaction", outer => {
+			serialized.push(outer.spanContext().traceState?.serialize(), pgTracer.startSpan("INSERT").spanContext().traceState?.serialize());
+		});
+	});
+	runWithLog(requestLog().log, () => {
+		serialized.push(trace.getSpanContext(context.active())?.traceState?.serialize(), pgTracer.startSpan("SELECT").spanContext().traceState?.serialize());
+	});
+
+	t.deepEqual(serialized, ["congo=t61rcWkgMzE,rojo=1", "congo=t61rcWkgMzE,rojo=1", "congo=t61rcWkgMzE,rojo=1", undefined, undefined]);
+});
+
 test("each of the four other span kinds maps to its OTLP number", t => {
 	const { log, spans } = requestLog();
 
