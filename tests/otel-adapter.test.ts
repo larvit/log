@@ -1,6 +1,7 @@
+import { buildSpanPayload } from "../otlp/payloads.ts";
 import { type Context, context, type ContextManager, ROOT_CONTEXT, SpanKind, SpanStatusCode, type TimeInput, trace } from "@opentelemetry/api";
 import { fakeClock, fetchRecorder, nanos, thrown, withGlobals } from "./test-doubles.ts";
-import { Log, type LogOptions, type OtlpPayload, otlpTransport, type TransportSpan } from "../index.ts";
+import { Log, type LogOptions, type OtlpPayload, type OtlpSpan, otlpTransport, type TransportSpan } from "../index.ts";
 import { logTracerProvider, runWithLog } from "../otel.ts";
 import { pbDecodeSpans } from "./protobuf-decode.ts";
 import test from "./tap.ts";
@@ -49,10 +50,18 @@ trace.setGlobalTracerProvider(logTracerProvider());
 const pgTracer = trace.getTracer("@opentelemetry/instrumentation-pg", "0.61.0");
 
 function requestLog(options: LogOptions = {}) {
-	const spans: TransportSpan[] = [];
+	// Each span's attributes as a transport is handed them, beside the span the OTLP transport exports for it.
+	const spans: { attributes: TransportSpan["attributes"], span: OtlpSpan }[] = [];
 	const stderr: string[] = [];
 	const clock = fakeClock();
-	const log = new Log({ clock, context: { "service.name": "shop" }, spanName: "GET /orders", stderr: line => { stderr.push(line); }, transports: [{ span: span => { spans.push(span); } }], ...options });
+	const log = new Log({
+		clock,
+		context: { "service.name": "shop" },
+		spanName: "GET /orders",
+		stderr: line => { stderr.push(line); },
+		transports: [{ span: span => { spans.push({ attributes: span.attributes, span: buildSpanPayload(span).resourceSpans[0].scopeSpans[0].spans[0] }); } }],
+		...options,
+	});
 
 	return { clock, log, spans, stderr };
 }
@@ -251,7 +260,8 @@ test("a start or end time the caller gives is exported, as a Date, an epoch numb
 	t.deepEqual(spans.map(({ span }) => [span.startTimeUnixNano, span.endTimeUnixNano]), [
 		["1758150000001000000", "1758150000002000000"],
 		[`${epochMs}000000`, `${epochMs + 1}500000`],
-		["1758150000005000001", "1758150000006000000"],
+		// A transport is handed milliseconds, which hold a time to about a quarter of a microsecond.
+		["1758150000005000000", "1758150000006000000"],
 	]);
 });
 
@@ -296,7 +306,7 @@ test("on a runtime with no performance global, every number is an epoch", t => {
 test("a time that is no time reads as now", t => {
 	const { clock, log, spans } = requestLog();
 	const now = `${clock.now()}000000`;
-	const noTimes: TimeInput[] = [Number.NaN, Number.POSITIVE_INFINITY, new Date("no date"), [1758150000, 1234.5], [1758150000.5, 0], [5] as unknown as TimeInput];
+	const noTimes: TimeInput[] = [Number.NaN, Number.POSITIVE_INFINITY, new Date("no date"), [1758150000, 1234.5], [1758150000.5, 0], [1e306, 0], [5] as unknown as TimeInput];
 
 	runWithLog(log, () => {
 		for (const noTime of noTimes) {

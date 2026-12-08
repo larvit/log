@@ -1,9 +1,10 @@
-import { attributesOf, getNsTimestamp, type OtlpSpan, SPAN_KIND_INTERNAL, STATUS_CODE_ERROR, STATUS_CODE_UNSET } from "../otlp/payloads.ts";
+import { attributesOf, getNsTimestamp, type OtlpSpan, SPAN_KIND_INTERNAL, STATUS_CODE_ERROR, STATUS_CODE_UNSET, transportSpanOf } from "../otlp/payloads.ts";
 import type { Clock } from "../primitives/clock.ts";
 import { failureMessage } from "../credentials/span-values.ts";
 import type { Metadata } from "../primitives/metadata.ts";
 import { numberFieldAsString, stringField } from "../primitives/field-reads.ts";
 import { parseTraceparent, spanIdFrom, traceIdFrom } from "./traceparent.ts";
+import type { TransportSpan } from "../primitives/transport-span.ts";
 
 // A span just opened: it starts and ends at `startedAt`, in nanoseconds, and doesn't carry any attributes, events or links yet.
 export function newSpan(fields: Pick<OtlpSpan, "kind" | "name" | "parentSpanId" | "spanId" | "traceId">, startedAt: string): OtlpSpan {
@@ -30,11 +31,6 @@ export type SpanOrigin = {
 	spanName?: string,
 	traceparent?: string,
 };
-
-// An ended span of a sampled trace, as a transport is handed it. `attributes` holds what the span is
-// exported with: the context of the Log that ended it, with `error.type` and, on a log.fetch span,
-// its HTTP attributes.
-export type TransportSpan = { attributes: Metadata, span: OtlpSpan };
 
 // What childSpan, spanEnd and exportSpan read of a Log: the Log's clock, randomness, transports, sampled flag and own span.
 // Of each transport, only its `span` method: the Transport contract sits in log/transport.ts, and
@@ -101,7 +97,7 @@ export function spanEnd(host: Pick<SpanHost, "clock" | "sampled">, attributes: M
 export function exportSpan(host: Pick<SpanHost, "sampled" | "transports">, span: OtlpSpan, attributes: Metadata): void {
 	if (host.sampled) {
 		for (const transport of host.transports) {
-			transport.span?.({ attributes, span });
+			transport.span?.(transportSpanOf(span, attributes));
 		}
 	}
 }

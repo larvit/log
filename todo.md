@@ -17,7 +17,6 @@
 | 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 |  |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
 | 01a256c9-99f1-7242-b5d9-b6557a231bb9 | 2.7.0 |  |  | **Honour a collector's `Retry-After` before retrying a batch.** | 2 | 1 | 2 | 3 | 2 | 2 by 4 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b64838e8ff78 | 2.7.0 |  |  | **Hand a custom transport's `span` method a span in a consumer's shape, and each transport its own copy of an entry and a span.** | 3 | 2 | 3 | 6 | 5 | 1 by 4, 4 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
@@ -175,32 +174,6 @@ Touches:
 - `otlp/queue/queue.ts`: `Queue.round` (small)
 - `README.md`: `## Queue exports` (small)
 - `tests/otlp.test.ts`
-
-### 01a256c9-99f1-7242-b5d9-b64838e8ff78. Hand a custom transport's `span` method a span in a consumer's shape, and each transport its own copy of an entry and a span.
-
-Today `TransportSpan` is `{ attributes: Metadata, span: OtlpSpan }`, and README → Transports documents it. Nothing is published yet, so 2.7.0 can still change it. Three problems:
-
-- A custom transport gets the OTLP wire form: nanosecond strings, numeric kind and status codes.
-- The attributes travel twice. `span.attributes` is the wire list without `service.name`; `attributes` is the `Metadata`, which `buildSpanPayload` reads only to find `service.name`.
-- After item 01a256c9-99f1-7242-b5d9-b67a67d15e53 (3.0.0), only the OTLP transport knows OTLP, so the shape would break one major after it ships.
-
-The maintainer chose, on 2026-11-15: give `TransportSpan` a consumer's shape in 2.7.0, and convert to `OtlpSpan` inside the OTLP transport. A shape such as `{ name, traceId, spanId, parentSpanId?, kind, startMs, endMs, status, attributes, serviceName? }` is a starting point. The shape is a spelling consumers read, so a panel seated as README → Audience picks it before it ships. The decision "A `Log` sends through a list of transports" and README → Transports follow the shape.
-
-`Log.end` hands every transport the `Log`'s own `this.span` object, and `log/log.ts` → `Log`'s entry hand-off gives every transport one `entry` object, so a transport that writes to either changes what the next one gets. README → Transports only asks a transport to copy before changing. Hand each transport its own copy of both. The implementing agent chose a copy over a frozen object, since a frozen one fails at runtime in a transport that writes to it; the maintainer was told and did not object.
-
-Touches:
-
-- `tracing/spans.ts`: `TransportSpan`, `exportSpan`, `spanEnd`
-- `log/log.ts`: `Log.log`, `Log.end`
-- `log/queue-transport.ts`: `queueTransport`
-- `otlp/payloads.ts`: `buildSpanPayload`
-- `log/transport.ts`: `TransportEntry` (small)
-- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan.end` (small)
-- `tracing/fetch.ts`: `tracedFetch` (small)
-- `README.md`: `## Transports`, `### Write your own`, `## Exports` (small)
-- `tests/transports.test.ts`
-- `tests/otel-adapter.test.ts`
-- `tests/test-doubles.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b65f66db288c. Make `queue.conf` read back what the queue sends with.
 

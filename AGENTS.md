@@ -54,6 +54,7 @@ In [docs/decisions.md](docs/decisions.md):
 - `index.js` is budgeted at 13 KB gzipped
 - A retried batch may deliver a log record twice
 - The six levels and the console's `stderr` stay, and an export queue's `report` defaults to `console.warn` from 3.0.0
+- A transport is handed a span in a consumer's shape, with millisecond times, and its own copy of each record
 
 ## Working here
 
