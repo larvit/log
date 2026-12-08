@@ -224,7 +224,7 @@ export function buildSpanPayload(span: TransportSpan): OtlpSpanPayload {
 					kind: KIND_NUMBERS[span.kind],
 					links: [],
 					name: span.name,
-					...span.parentSpanId === undefined ? {} : { parentSpanId: span.parentSpanId },
+					parentSpanId: span.parentSpanId,
 					spanId: span.spanId,
 					startTimeUnixNano: getNsTimestamp(span.startMsTimestamp),
 					status: { code: STATUS_CODES.indexOf(span.status.code), ...span.status.message === undefined ? {} : { message: span.status.message } },
