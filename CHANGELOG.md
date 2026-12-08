@@ -35,6 +35,15 @@ change in your code, now or before 3.0.0.
   a string `code`, else `name`, else `"_OTHER"`, as `end({ error })` does. An abort then records
   `"AbortError"` instead of `"20"`, a timeout `"TimeoutError"` instead of `"23"`, and an error with
   no `code` or `name` `"_OTHER"` instead of `"fetch_error"`. See README → `log.fetch` in depth.
+- **Group `log.fetch` spans by `server.address` where you grouped them by a span name holding the
+  host.** A `log.fetch` span is now named by its method alone, `GET` where it was
+  `GET api.example.com`, as the OpenTelemetry HTTP semantic conventions name a client span with no
+  url template. A method that isn't a string names it `HTTP`. See README → `log.fetch` in depth.
+- **Expect `log.fetch`'s `http.request.method` and `error.type` to follow the HTTP semantic
+  conventions from 3.0.0.** A method the conventions don't know, such as `PURGE`, then records
+  `_OTHER`, with the method in `http.request.method_original`, and names the span `HTTP`. A 4xx or
+  5xx response records its status code as `error.type`, such as `"404"`, so a query that finds a
+  thrown error by `error.type` alone starts matching those responses too.
 - **Make an `OtlpQueue` of your own accept a metrics payload before 3.0.0.** `OtlpPayload`, what
   `enqueue` receives, gains a third payload holding `resourceMetrics`. A queue that forwards
   payloads can pass it on unchanged; one that branches on the payload needs a `default` branch. See
