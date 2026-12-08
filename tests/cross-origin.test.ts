@@ -1,5 +1,5 @@
 import { Log, otlpTransport, parseTraceparent } from "../index.ts";
-import test from "./tap.ts";
+import test, { type Assertions } from "./tap.ts";
 
 type Received = { body?: string, bytes: number, contentType?: string, method: string, path: string, traceparent?: string };
 
@@ -55,32 +55,56 @@ for (const [name, message, bodyBytes] of keepaliveCases) {
 	});
 }
 
-// A browser caps the keepalive requests in flight on a page at 64 KiB together. Each case: its name, then what
-// takes part of that 64 KiB before the batch is sent, handing back a request it leaves in flight.
-const heldKeepaliveCases: [string, () => Promise<{ inFlight?: Promise<Response> }>][] = [
-	["after a protobuf export", async () => {
-		const { log } = exportingLog("http/protobuf");
+// Each case: its name, then what runs before the batch, handing back any request it leaves in flight.
+const heldKeepaliveCases: [string, (t: Assertions) => Promise<{ inFlight?: Promise<Response> }>][] = [
+	["after a protobuf export", async t => {
+		const { log, reports } = exportingLog("http/protobuf");
 
 		log.info("first");
 		await log.flush();
-		await takeReceived();
+
+		const posts = (await takeReceived()).filter(request => request.path === "/v1/logs");
+
+		t.deepEqual([reports, posts.map(post => post.contentType)], [[], ["application/x-protobuf"]], "the protobuf export arrives first");
 
 		return {};
 	}],
-	// The server answers /hold after a second, so this request is in flight while the batch is sent.
+	// The server answers /hold once the test fetches /release, so this request is in flight while the batch is sent.
 	["while the app's own keepalive request is in flight", () => Promise.resolve({ inFlight: fetch(`${serverUrl}/hold`, { body: "x".repeat(1000), keepalive: true, method: "POST" }) })],
 ];
 
-for (const [name, holdPart] of heldKeepaliveCases) {
+for (const [name, runBefore] of heldKeepaliveCases) {
 	test(`a batch of exactly 64 KiB, ${name}, arrives`, async t => {
 		await takeReceived();
 
 		const [emptyMessageBytes = 0] = (await exportedBytes("")).bytes;
-		const { inFlight } = await holdPart();
+		const { inFlight } = await runBefore(t);
 
 		t.deepEqual(await exportedBytes("x".repeat(65536 - emptyMessageBytes)), { bytes: [65536], reports: [] }, "it arrives whole, and the queue doesn't report a failure");
-		// Read, so the request stops holding part of the 64 KiB in the tests after this one.
-		await (await inFlight)?.arrayBuffer();
+
+		if (inFlight) {
+			await fetch(`${serverUrl}/release`);
+			// Its body read, the request stops holding part of the 64 KiB in the tests after this one.
+			await (await inFlight).arrayBuffer();
+		}
+
+		t.end();
+	});
+}
+
+for (const [protocol, contentType] of [["http/json", "application/json"], ["http/protobuf", "application/x-protobuf"]] as const) {
+	test(`an ${protocol} export reaches a cross-origin server that allows only Content-Type`, async t => {
+		await takeReceived();
+
+		const { log, reports } = exportingLog(protocol);
+
+		log.info("across origins");
+		await log.flush();
+
+		const posts = (await takeReceived()).filter(request => request.path === "/v1/logs");
+
+		t.deepEqual(reports, [], "the queue doesn't report a failure");
+		t.deepEqual(posts.map(post => post.contentType), [contentType], "the entry arrives, in its own encoding");
 		t.end();
 	});
 }
