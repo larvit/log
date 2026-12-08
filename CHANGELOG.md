@@ -49,6 +49,9 @@ change in your code, now or before 3.0.0.
   options. To join the incoming trace now, call `clone({ traceparent })` on the parent in place of
   `parentLog`, as README → Join an incoming trace shows; to keep the parent's span, leave
   `traceparent` out.
+- **Pass `report: console.error` to keep the export queue's failure lines as errors after 3.0.0.**
+  From 3.0.0 an `otlpTransport`'s or a `Queue`'s `report` defaults to `console.warn`, since a failed
+  export leaves the app working. See README → Queue exports, the `report` row.
 
 ### Everything else
 
