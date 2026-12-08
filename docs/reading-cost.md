@@ -1016,4 +1016,3 @@ Read most (opens and searches):
 - `e2e-tests/run-browser-tests.mjs` 1
 - `e2e-tests/run-otlp-tests.mjs` 1
 - `otlp/send/batch.ts` 1
-
