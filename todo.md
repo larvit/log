@@ -286,7 +286,7 @@ Touches:
 
 - `e2e-tests/run-browser-tests.mjs`
 - `tests/browser-server.test.ts`
-- `release-tooling/test-browser.mjs`: lines 10-11 (small)
+- `release-tooling/run-in-playwright-image.mjs`: lines 15-16 (small)
 - `README.md`: `## Development` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b6557a231bb9. Honour a collector's `Retry-After` before retrying a batch.
