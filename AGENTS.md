@@ -49,6 +49,7 @@ In [docs/decisions.md](docs/decisions.md):
 - A constructor parameter marked "Not part of the API" carries what only this library passes
 - The package publishes one bundled file per entry point, built from a module per part
 - The OpenTelemetry adapter exports a span through the `Log` handed to `runWithLog`, redacted as a `log.fetch` span is
+- `index.js` is budgeted at 13 KB gzipped
 - CI is one `Gate` job that tests one build on Node 18 to 26 and in three browsers, and a branch changing only Markdown skips its tests
 - A clock or console sink that throws costs one record, never the call that logged
 
@@ -79,7 +80,9 @@ In [docs/decisions.md](docs/decisions.md):
 - Tests-first. Tests sit in one file per part of the library, as `tests/otlp.test.ts`, beside the
   doubles they share in `tests/test-doubles.ts`. Import a new test file in `tests/test.ts`, the
   entry the Node and browser runs both load. A test of `@larvit/log/otel` goes in
-  `tests/otel-adapter.test.ts`, which only `npm run test-node` runs. The suite injects `stdout`, `stderr` and `fetch`, so the same tests cover console + OTLP in both runtimes.
+  `tests/otel-adapter.test.ts`, which only `npm run test-node` runs. A test that reads a built
+  file's text, such as its source map, goes in `tests/bundle.test.ts`, which likewise only
+  `npm run test-node` runs. The suite injects `stdout`, `stderr` and `fetch`, so the same tests cover console + OTLP in both runtimes.
 - `npm test` runs everything CI does: lint, the Node suite on Node 18 to 26, the browser suite and
   the collector tests. `npm run lint` runs eslint alone on the host, after `npm ci`
   on Node 20+. [README](README.md) → Development has the mutation test command.

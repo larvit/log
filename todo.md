@@ -711,7 +711,7 @@ The caller records measurements, and this library aggregates them and sends a me
 `OtlpPayload`, batched through `Queue` and POSTed to `/v1/metrics`. The decision "Metrics will come
 with instruments that aggregate for the caller" says what aggregating covers. Collecting must never
 hold a process open (Goals #9). It waits for the major because an `OtlpQueue` implementer receives
-the wider union. Measure what the metrics messages and the instruments add against the 10 KB budget
+the wider union. Measure what the metrics messages and the instruments add against README → Footprint's gzipped budget for `index.js`
 before choosing which instruments ship.
 
 ### 01a256c9-99f1-7242-b5d9-b67da23b655c. Keep credentials off `log.conf` and `queue.conf`.
