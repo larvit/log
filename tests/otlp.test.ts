@@ -1908,8 +1908,6 @@ test("keepalive is true for a protobuf body under 64 KiB", async t => {
 	t.end();
 });
 
-// A browser refuses a keepalive request when the keepalive requests in flight on its page would hold over 64 KiB
-// together, and its fetch throws as it does on a network error.
 test("a keepalive send that throws goes again at once without keepalive, and nothing is reported", async t => {
 	const recorder = fetchRecorder(() => {
 		if (recorder.calls[recorder.calls.length - 1].keepalive) throw new TypeError("Failed to fetch");
@@ -1948,7 +1946,6 @@ test("a send without keepalive that throws isn't sent again at once", async t =>
 	t.end();
 });
 
-// Chromium counts a keepalive request against its page's 64 KiB until the response's body is read.
 for (const [protocol, status, reader] of [["http/protobuf", 200, "arrayBuffer"], ["http/protobuf", 400, "arrayBuffer"], ["http/json", 503, "json"]] as const) {
 	test(`an ${protocol} export answered ${status} reads its response's body`, async t => {
 		let read = false;

@@ -72,17 +72,17 @@ export class OtlpSender {
 
 		try {
 			const keepalive = bytes <= KEEPALIVE_MAX_BYTES;
-			// A browser refuses a keepalive request, throwing as on a network error, while the keepalive requests in
-			// flight on its page, the app's own included, would hold over 64 KiB together. So a keepalive send that
-			// throws goes again at once without keepalive, which a page that unloads meanwhile cancels. On a real
-			// network error, that second send fails too.
+			// A browser refuses a keepalive request, throwing as on a network error, when the keepalive requests in
+			// flight on its page, the app's own included, would then hold over 64 KiB together. So a keepalive send
+			// that throws goes again at once without keepalive. If the page unloads before that send ends, the browser
+			// cancels it. On a real network error, the second send fails too.
 			const res = await post(keepalive).catch(async (err: unknown) => {
 				if (!keepalive || controller.signal.aborted) throw err;
 
 				return await post(false);
 			});
-			// Chromium counts a keepalive request against its page's 64 KiB until its response's body is read, so
-			// every body is read, even one only a JSON export's partialSuccess check uses.
+			// Chromium counts a keepalive request against its page's 64 KiB until its response's body is read, so the
+			// body is read even where nothing uses it: a protobuf one, or a failed status's.
 			const answer: unknown = await (this.protobuf ? res.arrayBuffer() : res.json()).catch(() => undefined);
 			const rejected = statusFailure(res.status);
 
