@@ -1,5 +1,5 @@
 import { consoleTransport, Log, otlpTransport, Queue, type Transport, type TransportEntry, type TransportSpan } from "../index.js";
-import { fetchRecorder, thrown } from "./test-doubles.js";
+import { breakableClock, fetchRecorder, thrown } from "./test-doubles.js";
 import test from "./tap.js";
 
 function spy() {
@@ -383,13 +383,12 @@ test("two otlpTransports sharing a report write the plain-http credential warnin
 
 test("a throwing stdout costs the console line, and a throwing clock the entry, never the call that logged", t => {
 	const { entries, transport } = spy();
-	let clockThrows = false;
-	const clock = { clearTimeout: () => {}, now: () => { if (clockThrows) throw new Error("clock broke"); return 1758150000000; }, setTimeout: () => 0 };
+	const { breakClock, clock } = breakableClock();
 	const log = new Log({ clock, transports: [consoleTransport({ stdout: () => { throw new Error("stdout broke"); } }), transport] });
 
 	t.strictEqual(thrown(() => { log.info("written"); }), "", "a throwing stdout");
 	t.deepEqual(entries.map(entry => entry.msg), ["written"], "the transports after the console one still get the entry");
-	clockThrows = true;
+	breakClock();
 	t.strictEqual(thrown(() => { log.info("unstamped"); }), "", "a throwing clock");
 	t.deepEqual(entries.map(entry => entry.msg), ["written"], "no transport gets an entry the clock could not stamp");
 	t.end();

@@ -1,4 +1,4 @@
-import { capture, clientSpan, fakeClock, fetchRecorder, thrown } from "./test-doubles.js";
+import { breakableClock, capture, clientSpan, fakeClock, fetchRecorder, thrown } from "./test-doubles.js";
 import { colorsDefaultWarning, colorsFromEnv } from "../log/entry-format.js";
 import { type EntryFormatter, type EntryFormatterConf, generateSpanId, generateTraceId, Log, type LogConf, type LogEntry, type Logger, type LogInt, type LogLevel, LogLevels, type LogOptions, type Metadata, msgJsonFormatter, msgTextFormatter, Queue, type ResolvedLogConf, resolveFormatter } from "../index.js";
 import { stdoutIsTTY } from "../primitives/process-env.js";
@@ -815,14 +815,13 @@ test("a level method on an ended log throws", async t => {
 });
 
 test("a stdout, stderr or clock that throws costs the line, never the call that logged", t => {
-	let clockThrows = false;
-	const clock = { clearTimeout: () => {}, now: () => { if (clockThrows) throw new Error("clock broke"); return 1758150000000; }, setTimeout: () => 0 };
+	const { breakClock, clock } = breakableClock();
 	const broken = () => { throw new Error("sink broke"); };
 	const log = new Log({ clock, colors: false, logLevel: "trace" as LogLevel, stderr: broken, stdout: broken });
 
 	t.strictEqual(thrown(() => { log.info("x"); }), "", "a throwing stdout, and a throwing stderr for the unknown logLevel's warning");
 	t.strictEqual(thrown(() => { log.error("x"); }), "", "a throwing stderr");
-	clockThrows = true;
+	breakClock();
 	log.conf.logLevel = "loud" as LogLevel;
 	t.strictEqual(thrown(() => { log.info("x"); }), "", "a throwing clock, for the entry and for the warning");
 	t.end();
