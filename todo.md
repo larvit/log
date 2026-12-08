@@ -11,8 +11,10 @@
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 01a256c9-99f1-7242-b5d9-b649833bc1ca | 2.7.0 |  | owner | **Reach the comprehension floor: score the project against 7.0, and while any score is under it, file items lifting the lowest dimension, with this item's successor.** | 1 | 1 | 1 | 1 | 2 | code health by 3 | 6.2 |
+| 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a256c9-99f1-7242-b5d9-b64afcffe63a | 2.7.0 |  |  | **Warn once when `consoleTransport` leaves `colors` unset where 3.0.0 turns colour off.** | 1 | 1 | 1 | 1 | 2 | 1 by 5 | 2.5 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.7.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
+| 01a256c9-99f1-7242-b5d9-b68027850480 | 2.7.0 |  | owner | **Make the source run under Node's type stripping, and keep it so.** | 2 | 1 | 1 | 2 | 4 | code health by 2 | 2.1 |
 | 01a256c9-99f1-7242-b5d9-b64ba0bf4619 | 2.7.0 |  |  | **Export resource attributes beyond `service.name`.** | 2 | 1 | 2 | 3 | 3 | 2 by 7 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
@@ -88,6 +90,35 @@ Touches:
 
 - `docs/decisions.md`: `## The comprehension baseline` (small)
 
+### 01a256c9-99f1-7242-b5d9-b680b714e2aa. Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.
+
+PR #194, Renovate's bump to `typescript` 7.0.2, fails only its Lint job: `@typescript-eslint/eslint-plugin`
+8.61.1, which `@larvit/eslint-config-typescript-esm` pulls in, takes `typescript` `>=4.8.4 <6.1.0`.
+typescript-eslint is built on the compiler's JavaScript API, which the Go port in TypeScript 7 does
+not offer the same way, so the block lasts until typescript-eslint catches up. Oxlint runs its
+type-aware rules through `tsgolint`, built on typescript-go, the compiler TypeScript 7 is.
+
+The maintainer chose oxlint on 2026-12-08, and asked that the rules come as a package other projects
+use the way they use `@larvit/eslint-config-typescript-esm` today: a sibling package in its own repo,
+say `@larvit/oxlint-config-typescript-esm`, carrying every rule the eslint config sets. A rule oxlint
+has no equivalent for is listed in that package's README, with what replaces it or why none does.
+
+This repo's own additions move too: the two `perfectionist/sort-imports` settings in
+`eslint.config.js`, by oxlint's JS plugin support or an equivalent rule, so an import still sorts on
+its first binding. The item is done when `npm run lint` runs oxlint from the new package, eslint and
+its plugins leave `package.json`, the same files lint clean, and PR #194's Lint job passes.
+
+The new package's repo and this repo's oxlint config file name are not predictable; `.oxlintrc.json` stands in for the latter.
+Touches:
+
+- `.oxlintrc.json`
+- `eslint.config.js` (deleted)
+- `package.json`: lines 10-23 (small), devDependencies (small)
+- `package-lock.json`
+- `.github/workflows/push.yaml`: `Lint` (small)
+- `README.md`: `## Development` (small)
+- `AGENTS.md`: `## Working here` (small)
+
 ### 01a256c9-99f1-7242-b5d9-b64afcffe63a. Warn once when `consoleTransport` leaves `colors` unset where 3.0.0 turns colour off.
 
 `transports: [consoleTransport()]` is the shape the transports release asks everyone to move to, and it
@@ -116,6 +147,33 @@ review.
 Touches:
 
 - `docs/decisions.md`: `` ## A `Log` and a `Queue` default their clock, and a `Log` its randomness ``
+
+### 01a256c9-99f1-7242-b5d9-b68027850480. Make the source run under Node's type stripping, and keep it so.
+
+Node 22.18 and later run a `.ts` file by stripping its types, and so do Deno and Bun, but not this
+source: two constructors declare parameter properties, which need TypeScript to rewrite them, and
+206 relative imports name a `.js` file that only exists after a compile. So every run of the suite
+compiles first, through `npm run build-tests` into `.tmp/test`, and nothing stops new code from
+adding syntax a stripper can't erase.
+
+The maintainer asked for it on 2026-12-08. CI still runs Node 18 and 20, which strip no types, so
+those keep a compiled run while README → Runtimes supports them. Today the tests import the bundled
+`index.js` and `otel.js`; a run straight from source tests the modules instead, and the item settles
+which of the two each run covers.
+
+Touches:
+
+- `tsconfig.build.json` (small)
+- `tsconfig.test.json` (small)
+- `otlp/queue/queue.ts`: `Queue` constructor (small)
+- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan` constructor (small)
+- every `.ts` file with a relative import, in `index.ts`, `otel.ts`, `credentials/`, `log/`,
+  `opentelemetry-adapter/`, `otlp/`, `primitives/`, `tracing/` and `tests/` (small each)
+- `release-tooling/build-tests.mjs`
+- `release-tooling/test-node.mjs`
+- `package.json`: lines 10-23 (small)
+- `README.md`: `## Development` (small)
+- `AGENTS.md`: `## Working here` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b64ba0bf4619. Export resource attributes beyond `service.name`.
 
