@@ -75,7 +75,7 @@ test("parseTraceparent rejects malformed headers", t => {
 	t.strictEqual(parseTraceparent(`00-${"A".repeat(32)}-${"b".repeat(16)}-01`), null, "an uppercase traceId is rejected");
 	t.strictEqual(parseTraceparent(`00-${"a".repeat(32)}-${"B".repeat(16)}-01`), null, "an uppercase spanId is rejected");
 	t.strictEqual(parseTraceparent(`00-${"a".repeat(32)}-${"b".repeat(16)}-0A`), null, "uppercase flags are rejected");
-	t.strictEqual(parseTraceparent(`00-${"a".repeat(32)}-${"b".repeat(16)}-01-future`), null, "version 00 takes nothing after its flags");
+	t.strictEqual(parseTraceparent(`00-${"a".repeat(32)}-${"b".repeat(16)}-01-future`), null, "version 00 rejects anything after its flags");
 	t.strictEqual(parseTraceparent(`x00-${"a".repeat(32)}-${"b".repeat(16)}-01`), null, "nothing may come before the version");
 	t.end();
 });
@@ -94,8 +94,8 @@ test("parseTraceparent reads a higher version by its first four fields", t => {
 	const expected = { flags: "01", sampled: true, spanId, traceId };
 
 	t.deepEqual(parseTraceparent(`01-${traceId}-${spanId}-01`), expected, "a header of exactly four fields is read");
-	t.deepEqual(parseTraceparent(`cc-${traceId}-${spanId}-01-future-fields`), expected, "fields after a dash are ignored");
-	t.strictEqual(parseTraceparent(`01-${traceId}-${spanId}-01future`), null, "the flags must end the header or meet a dash");
+	t.deepEqual(parseTraceparent(`cc-${traceId}-${spanId}-01-future-fields`), expected, "fields after the flags are ignored");
+	t.strictEqual(parseTraceparent(`01-${traceId}-${spanId}-01future`), null, "the flags must end the header or be followed by a dash");
 	t.strictEqual(parseTraceparent(`01-${traceId}-${spanId}-0`), null, "a header under 55 characters is rejected");
 	t.strictEqual(parseTraceparent(`01-${"A".repeat(32)}-${spanId}-01-future`), null, "uppercase hex is rejected in a higher version too");
 	t.end();

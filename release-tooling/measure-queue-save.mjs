@@ -1,9 +1,3 @@
-// Measures what one save of a full queue costs the main thread in Chromium: the JSON.stringify of
-// every queued payload and the synchronous localStorage.setItem, at full speed and at 10x CPU
-// slowdown. 10x is what Lighthouse's throttling guide recommends for emulating a low-end phone,
-// a Samsung Galaxy J2, from a high-end desktop:
-// https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md
-// Runs inside the Playwright image; `npm run measure-queue-save` starts it there.
 import { cpus } from "node:os";
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
@@ -34,17 +28,16 @@ const page = await browser.newPage();
 
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 
-// Fills a queue past its 1000 items through a Log, as an app would, with a send that never
-// settles, and keeps the payloads its last save wrote. The entries are sized so a full queue holds
-// about the 1.1 MiB README → Audience states.
+// A send that never settles keeps every entry queued. The entries are sized so a full queue holds
+// about 1 MiB, near the 1.1 MiB README → Audience states.
 const full = await page.evaluate(async () => {
 	const { Log, otlpTransport } = await import("/index.js");
-	let saved = "";
+	let saved = { key: "", value: "" };
 	const storage = {
 		getItem: key => localStorage.getItem(key),
 		removeItem: key => localStorage.removeItem(key),
 		setItem: (key, value) => {
-			saved = value;
+			saved = { key, value };
 			localStorage.setItem(key, value);
 		},
 	};
@@ -64,9 +57,9 @@ const full = await page.evaluate(async () => {
 	}
 
 	await new Promise(settled => setTimeout(settled, 1000));
-	globalThis.payloads = JSON.parse(saved);
+	globalThis.saved = { key: saved.key, payloads: JSON.parse(saved.value) };
 
-	return { chars: saved.length, items: globalThis.payloads.length };
+	return { chars: saved.value.length, items: globalThis.saved.payloads.length };
 });
 
 const cdp = await page.context().newCDPSession(page);
@@ -81,10 +74,10 @@ for (const rate of RATES) {
 		const durations = [];
 
 		for (let i = 0; i < saves; i++) {
-			localStorage.removeItem("measure-queue-save");
 			const start = performance.now();
 
-			localStorage.setItem("measure-queue-save", JSON.stringify(globalThis.payloads));
+			// Overwrites the full queue its last save stored, as each save does.
+			localStorage.setItem(globalThis.saved.key, JSON.stringify(globalThis.saved.payloads));
 			durations.push(performance.now() - start);
 		}
 
