@@ -12,8 +12,8 @@
     "build-tests": "node release-tooling/build-tests.mjs",
     "ci": "npm run build-tests && npm run test-node",
     "lint": "eslint eslint.config.js index.ts otel.ts credentials e2e-tests log opentelemetry-adapter otlp primitives release-tooling tracing tests",
-    "measure-queue-save": "node release-tooling/test-browser.mjs node release-tooling/measure-queue-save.mjs",
     "lint-fix": "eslint --fix eslint.config.js index.ts otel.ts credentials e2e-tests log opentelemetry-adapter otlp primitives release-tooling tracing tests",
+    "measure-queue-save": "node release-tooling/measure-queue-save-in-playwright.mjs",
     "test": "node release-tooling/gate.mjs",
     "test-mutation": "docker run --rm --memory 4g --memory-swap 4g \"$(docker build -q .)\" npx stryker run",
     "test-node": "node release-tooling/test-node.mjs"
