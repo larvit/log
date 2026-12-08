@@ -686,7 +686,7 @@ test("log.fetch with an invalid header rejects but never hangs end()", async t =
 	t.end();
 });
 
-test("log.fetch keeps the log's context and the url on the error span of a request whose method is not a string", async t => {
+test("log.fetch keeps the log's context and the url on the error span of a request whose method it can't upper-case", async t => {
 	const { calls, logFetch } = testFetchTrace({ context: { tenant: "acme" } });
 
 	await logFetch("https://api.test:8443/x", { method: 5 as unknown as string }).catch(() => {});
