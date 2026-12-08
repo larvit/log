@@ -538,6 +538,10 @@ negative or `NaN` warns once and takes its default, so `batchDelayMs: 0` and `re
 sent and retried at once, now wait 1000 ms. The warning goes to `report`, or to `stderr` for a queue a
 `Log` built.
 
+The queue reads `acceptPlainHttpCredentials`, `key`, `otlpHttpBaseURI`, `otlpProtocol` and `storage`
+only when it is built, so they are read-only on `queue.conf`: a write to one throws a `TypeError` in
+strict-mode code, such as a module. Build a new `Queue` to change one.
+
 | Option | Type | Default | |
 |---|---|---|---|
 | `acceptPlainHttpCredentials` | `boolean` | `false` | Silences the line a credential header over plain `http:` writes, for a collector on a network you trust. |
