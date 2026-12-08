@@ -24,6 +24,7 @@
 | 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
+| 01a257b6-b572-7743-8545-4f0d3d8d0019 | 2.7.0 |  | defect | **Keep a browser export's `keepalive` requests within the page's shared 64 KiB, so a batch near 64 KiB never fails as a network error.** | 2 | 2 | 2 | 4 | 2 | 3 by 4 | 1.0 |
 | 01a25733-1f3f-776a-bdf5-69111313bb89 | 2.7.0 |  | decision | **Keep a `clock` whose `setTimeout` or `clearTimeout` throws from escaping a level method.** | 2 | 2 | 2 | 4 | 3 | 1 by 4 | 0.9 |
 | 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.7.0 |  |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
@@ -343,6 +344,20 @@ Touches:
 - `otlp/queue/queue.ts`: `Queue.enqueue` (small)
 - `README.md`: `## Queue exports` (small)
 - `tests/otlp.test.ts`
+
+### 01a257b6-b572-7743-8545-4f0d3d8d0019. Keep a browser export's `keepalive` requests within the page's shared 64 KiB, so a batch near 64 KiB never fails as a network error.
+
+Browsers cap the bytes of all keepalive requests in flight on a page together at 64 KiB. `OtlpSender.send` sets `keepalive` whenever its own body is at most 64 KiB, so the quota others hold makes a browser refuse the batch, which the queue then retries. Two holders, measured on 2026-12-08 in Playwright 1.65.2's Chromium, Firefox and WebKit, against a cross-origin server:
+
+- The sender never reads a protobuf export's response body. Chromium keeps a keepalive request counted until its response is read: after a 227-byte protobuf export, it refused the next JSON batch of 65536 bytes with `Failed to fetch`. Firefox and WebKit sent it.
+- Any other keepalive request in flight, such as the app's own beacons or another transport's queue. With a 1000-byte keepalive request pending, all three refused a 64537-byte one.
+
+Each retry can fail the same way while the quota stays held. Item 01a256c9-99f1-7242-b5d9-b6542c9e9f04's `tests/cross-origin.test.ts` found it, and runs its 64 KiB case before its protobuf case for this reason; this item adds the case of a protobuf export followed by a 64 KiB batch, and drops that ordering note.
+
+Touches:
+
+- `otlp/send/sender.ts`: `OtlpSender.send` (small)
+- `tests/cross-origin.test.ts`
 
 ### 01a25733-1f3f-776a-bdf5-69111313bb89. Keep a `clock` whose `setTimeout` or `clearTimeout` throws from escaping a level method.
 
