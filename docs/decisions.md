@@ -56,9 +56,10 @@ The implementing agent, same day, on what that leaves open:
   `Log` with no list writes text to the console.
 - Beside a list, `log.conf.colors` and `log.conf.stdout` are not enumerable. `ResolvedLogConf`
   requires both until 3.0.0, and `new Log({ ...log.conf })` would otherwise throw for holding them.
-- A transport that throws, throws from the call that logged; `consoleTransport` alone keeps what its
-  sinks throw. A `flush()` that rejects, rejects `log.flush()` and `log.end()` once every
-  transport has flushed, as a failed `Queue` flush does in 2.x.
+- A transport that throws, throws from the call that logged; a console sink that throws is the
+  exception, as "A clock or console sink that throws costs one record, never the call that logged"
+  says. A `flush()` that rejects, rejects `log.flush()` and `log.end()` once every transport has
+  flushed, as a failed `Queue` flush does in 2.x.
 - `otlpTransport` rewrites the option names in what its `Queue` throws and reports to `baseUrl` and
   `headers`, the names its caller wrote. The rewrite goes when item 01a256c9-99f1-7242-b5d9-b67a67d15e53 leaves one set of names.
 - The `Transport` types sit in `tracing/`, the lowest folder that hands a record over, and both
@@ -606,12 +607,12 @@ build or lint step reads a Markdown file: one that does ends the skip.
 ## A clock or console sink that throws costs one record, never the call that logged
 
 2026-12-08, the implementing agent: where an injected `clock.now()`, `stdout` or `stderr` throws
-during a call the app made, the record that call was writing is lost and the call returns as usual.
-A level method loses its entry, `consoleTransport` and the console its line, the library's own
-warning its line, and `log.fetch` its span. A log call that throws turns a broken sink into a broken
-app, which a reader of a call that only logs wouldn't guess. Serves README → Goals #1, and applies the
-technical principle "Handle errors explicitly, as values". A transport that throws still throws, as
-"A `Log` sends through a list of transports" says. Until `todo.md` item 01a25733-1f3f-776a-bdf5-69111313bb89
-lands, a clock whose `setTimeout` or `clearTimeout` throws
-still throws out of a level method through the default `Queue`. Valid while the clock and the
-console sinks are injectable.
+during a level method, a library warning or `log.fetch`, the record being written is lost and the
+call returns as usual. A level method loses its entry, `consoleTransport` and the console its line,
+the library's own warning its line, and `log.fetch` its span. A log call that throws turns a broken
+sink into a broken app, which a reader of a call that only logs wouldn't guess. Serves README →
+Goals #1, and applies the technical principle "Handle errors explicitly, as values". A transport
+that throws still throws, as "A `Log` sends through a list of transports" says.
+Until `todo.md` item 01a25733-1f3f-776a-bdf5-69111313bb89 lands, a clock whose `setTimeout` or
+`clearTimeout` throws still throws out of a level method through the default `Queue`. Valid while
+the clock and the console sinks are injectable.
