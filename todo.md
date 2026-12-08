@@ -467,14 +467,15 @@ full save.
 
 Evidence, from measuring for README → Footprint on 2026-12-08: `npm run measure-queue-save`
 (`release-tooling/measure-queue-save.mjs`) timed one save of a full 1000-item queue
-(0.99 Mi characters) in Chromium. Median 6-8 ms at full speed; median 70-73 ms, max up to
-105 ms, at 10x CPU slowdown, which Lighthouse's throttling guide recommends for emulating a
-low-end phone. README → Footprint budgets one save at ≤100 ms (median), but doesn't budget how
+(0.99 Mi characters) in Chromium on a host that scores about 2,550 on Lighthouse's benchmark
+index. Median 6-7 ms at full speed; median about 151 ms, max up to 177 ms, at 20x CPU slowdown,
+the top of the range Lighthouse's throttling guide gives for emulating a low-end phone on a
+high-end desktop. README → Footprint budgets one save at ≤200 ms (median), but doesn't budget how
 often a save runs.
 
 So an app offline with a full queue that logs, say, 10 entries a second, each in its own task,
-spends tens of percent of a low-end phone's main thread on saves, and each save is over the 50 ms
-long-task threshold. README → Audience names a mobile app on cellular with offline periods as a
+asks for more of a low-end phone's main thread than there is, and each save is three times the
+50 ms long-task threshold. README → Audience names a mobile app on cellular with offline periods as a
 primary target.
 
 Working out how is part of this item. Whatever the change, it keeps what README → Queue exports
