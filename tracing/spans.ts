@@ -62,6 +62,8 @@ export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan, 
 	const spanId = spanIdFrom(conf.randomBytes);
 	const traceId = parentSpan?.traceId || incoming?.traceId || traceIdFrom(conf.randomBytes);
 	const sampledByRatio = sampledAtRatio(traceId, conf.traceSampleRatio);
+	// Read once, as parentSpan is. A parent without `traceHeaders`, as a Log before v2.7.0 is, has no tracestate.
+	const parentHeaders = conf.parentLog?.traceHeaders?.();
 
 	return {
 		// A parent without `sampled`, as a Log of v2.3.0 is, counts as sampled.
@@ -74,8 +76,7 @@ export function openSpan(conf: SpanOrigin): { sampled: boolean, span: OtlpSpan, 
 			traceId,
 		}, getNsTimestamp(conf.clock.now())),
 		// The trace's own: a parent's, or else what came in beside the traceparent this Log joins.
-		// A parent without `traceHeaders`, as a Log before v2.7.0 is, has none.
-		tracestate: (conf.parentLog ? conf.parentLog.traceHeaders?.().tracestate : incoming && conf.tracestate && parseTracestate(conf.tracestate)) || "",
+		tracestate: (conf.parentLog ? parentHeaders?.tracestate : incoming && conf.tracestate && parseTracestate(conf.tracestate)) || "",
 	};
 }
 
