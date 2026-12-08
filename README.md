@@ -529,13 +529,19 @@ sent and retried at once, now wait 1000 ms. The warning goes to `report`, or to 
 | `otlpHttpBaseURI` | `string` | required | OTLP/HTTP endpoint, e.g. `http://127.0.0.1:4318`. Logs go to `/v1/logs`, spans to `/v1/traces` under it; a base path is kept. `user:pass@` in it becomes an `Authorization: Basic` header, percent-decoded, and never rides in the request url — percent-encode any `/ ? #` in the password, and a literal `%` as `%25`. `queue.conf` and `log.conf` keep the URI as you gave it, so don't log either. From 3.0.0 neither hands back its `user:pass@`, so keep your own copy of one you read there. A malformed URI, or one that is not `http:`/`https:`, throws in the constructor. |
 | `otlpProtocol` | `"http/json" \| "http/protobuf"` | `"http/json"` | Wire format. Both use the same endpoint; use protobuf for collectors that reject JSON. |
 | `report` | `(msg, metadata) => void` | `console.error` | Sink for one line per failed attempt, dropped batch, drop round, partially rejected batch, storage failure or failed restore of the saved payloads, once per host, header and credential source for a credential header over plain `http:`, and once for a number option not above zero. The `Log`-built queue writes through the instance's `stderr` and formatter, that last line at `warn` and the rest at `error`. From 3.0.0 the default is `console.warn`, since a failed export leaves the app working. |
-| `retryDelayMs` | `number` | `1000` | Delay before the first retry; doubles per consecutive failure, capped at 30 s. |
+| `retryDelayMs` | `number` | `1000` | Delay before the first retry; doubles per consecutive failure, capped at 30 s. A collector's longer `Retry-After` replaces it, see below. |
 | `storage` | `QueueStorage` | none | Persists the queue, see above. |
 
 A send has a 3 s timeout. Any 2xx is success; a JSON response whose `partialSuccess` has a rejected
 count is reported with the count and the collector's message, and the batch is not resent. A network
 error, timeout, 408, 429 or 5xx keeps the batch for retry; any other non-2xx drops it, a 401 or 403
 reported as `OTLP export unauthorized, batch dropped`.
+
+A 429 or 503 whose `Retry-After` asks for longer than the backoff waits that long instead, up to
+about 24.8 days, the longest a timer waits. `Retry-After` is read in seconds or as a date in the form
+`Tue, 08 Dec 2026 12:01:30 GMT`; another value leaves the backoff. Each `OTLP export failed, will
+retry` line's `retryInMs` names the wait. A queue created afresh, as after an app restart, doesn't
+keep the wait.
 
 A batch can reach the collector twice. After a network error, a timeout or a 5xx, the collector may
 have stored the batch already, and the retry sends it again. With `storage`, a restart sends a

@@ -2,7 +2,7 @@ import { callHeader, exportedRecords, exportedSpans, fakeClock, fakeStorage, fet
 import { type Clock, Log, type Metadata, type OtlpPayload, type OtlpQueue, Queue, type QueueStorage, type TimerHandle } from "../index.ts";
 import { encodeBatch } from "../otlp/send/batch.ts";
 import { ExportScheduler, transition, unref } from "../otlp/queue/export-scheduler.ts";
-import { partialRejection, statusFailure } from "../otlp/send/response.ts";
+import { partialRejection, retryAfter, statusFailure } from "../otlp/send/response.ts";
 import { pbDecode, pbDecodeLogs, pbDecodeSpans, pbMsg } from "./protobuf-decode.ts";
 import { plainHttpWarnings } from "../otlp/send/endpoint.ts";
 import { saveTransition } from "../otlp/queue/queue-storage.ts";
@@ -375,6 +375,32 @@ test("Queue retries a failed batch with doubling backoff, capped at 30 s, until 
 	t.strictEqual(reports.lines[0].status, 503, "the status is in the metadata");
 	t.strictEqual(reports.lines[0].items, 1, "the batch size is in the metadata");
 	t.strictEqual(clock.pending.size, 0, "no timer is left pending once the batch is delivered");
+	t.end();
+});
+
+test("Queue waits as long as a 429's or 503's Retry-After asks before a retry, or its own backoff where that is longer", async t => {
+	const clock = fakeClock();
+	const retryAfters = ["5", new Date(clock.now() + 5000 + 3000).toUTCString(), "0"];
+	let attempts = 0;
+	const { fetch } = fetchRecorder(() => {
+		attempts++;
+
+		return attempts <= retryAfters.length ? response({ headers: new Headers({ "Retry-After": retryAfters[attempts - 1] }), status: attempts === 1 ? 429 : 503 }) : undefined;
+	});
+	const reports = reportSink();
+	const log = new Log({ clock, otlpQueue: new Queue({ clock, fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: reports.report }), stderr: () => {} });
+
+	log.warn("keep me");
+	await log.flush();
+
+	for (const [index, delay] of [5000, 3000, 4000].entries()) {
+		await clock.advance(delay - 1);
+		t.strictEqual(attempts, index + 1, `no retry before ${delay} ms have passed`);
+		await clock.advance(1);
+	}
+
+	t.strictEqual(attempts, 4, "the retry after the last wait is accepted");
+	t.deepEqual(reports.lines.map(line => line.retryInMs), [5000, 3000, 4000], "seconds, a date 3 s ahead, and a 0 the doubled backoff outlasts");
 	t.end();
 });
 
@@ -1595,6 +1621,17 @@ for (const [state, event, expected, name] of [
 	});
 }
 
+test("the scheduler's transition waits as long as a Retry-After asks, where that is longer than its backoff", t => {
+	const delays = { batchDelayMs: 1000, retryDelayMs: 20 };
+	const running = { batchDue: false, failures: 0, name: "running" } as const;
+	const retryIn = (retryAfterMs: number) => transition(running, { retryAfterMs, type: "sendFailed" }, delays, false).state;
+
+	t.deepEqual(retryIn(5000), { batchDue: false, failures: 1, name: "running", retryInMs: 5000 }, "a longer Retry-After sets the retry delay");
+	t.deepEqual(retryIn(5), { batchDue: false, failures: 1, name: "running", retryInMs: 20 }, "a shorter one keeps the backoff");
+	t.deepEqual(retryIn(2 ** 40), { batchDue: false, failures: 1, name: "running", retryInMs: 2147483647 }, "one past the longest delay a timer keeps waits that longest delay");
+	t.end();
+});
+
 test("resetBackoff makes the next failed send's retry wait retryDelayMs again", t => {
 	const scheduler = new ExportScheduler({ batchDelayMs: 600000, clock: fakeClock(), retryDelayMs: 20 }, Promise.resolve(), async () => {});
 	const delays = [scheduler.backoff(), scheduler.backoff()];
@@ -1775,6 +1812,35 @@ for (const status of [401, 403]) {
 		t.end();
 	});
 }
+
+test("retryAfter waits as long as a 429's or 503's Retry-After asks", t => {
+	const nowMs = Date.UTC(2026, 11, 8, 12, 0, 0);
+	const waitFor = (status: number, value: string) => retryAfter({ headers: new Headers({ "Retry-After": value }), status }, nowMs);
+
+	t.deepEqual(waitFor(429, "120"), { retryAfterMs: 120000 }, "delay-seconds, in milliseconds");
+	t.deepEqual(waitFor(503, "Tue, 08 Dec 2026 12:01:30 GMT"), { retryAfterMs: 90000 }, "an HTTP-date, counted from now");
+	t.deepEqual(waitFor(503, "Tue, 08 Dec 2026 11:59:00 GMT"), { retryAfterMs: 0 }, "a date already past asks for no wait");
+	t.end();
+});
+
+for (const [status, value, name] of [
+	[500, "120", "a status other than 429 or 503"],
+	[429, "soon", "a value that is neither seconds nor a date"],
+	[429, "-5", "negative seconds"],
+	[429, "1.5", "fractional seconds"],
+	[503, "Tuesday, 08-Dec-26 12:01:30 GMT", "the obsolete RFC 850 date form"],
+	[503, "Tue, 31 Feb 2026 12:01:30 GMT", "a date that doesn't exist"],
+] as const) {
+	test(`retryAfter ignores Retry-After on ${name}`, t => {
+		t.deepEqual(retryAfter({ headers: new Headers({ "Retry-After": value }), status }, 0), {}, "the queue's own backoff applies");
+		t.end();
+	});
+}
+
+test("retryAfter asks for no wait from a 429 without Retry-After", t => {
+	t.deepEqual(retryAfter({ headers: new Headers(), status: 429 }, 0), {}, "the queue's own backoff applies");
+	t.end();
+});
 
 test("plainHttpWarnings names each credential header and never its value", t => {
 	const warnings = plainHttpWarnings(new Headers({ Authorization: "Basic c2VjcmV0", "Content-Type": "application/json", "X-Api-Key": "k-123" }), "collector.test", { "X-Api-Key": "k-123" });
