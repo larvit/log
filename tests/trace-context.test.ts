@@ -75,8 +75,6 @@ test("parseTraceparent rejects malformed headers", t => {
 	t.end();
 });
 
-// W3C Trace Context, "Versioning of traceparent": ids and flags are lowercase hex, version 00 is
-// exactly four fields, and a higher version is read by its first four, then a dash or the end.
 test("parseTraceparent follows W3C Trace Context on case and versions", t => {
 	const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
 	const spanId = "00f067aa0ba902b7";
