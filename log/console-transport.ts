@@ -1,8 +1,8 @@
 import { colorsDefaultWarning, defaultColors, formatterOf } from "./entry-format.js";
-import { processEnv, stdoutIsTTY } from "../primitives/process-env.js";
-import { withTraceInfo, writeConsoleLine } from "./console-output.js";
 import type { EntryFormatter } from "./types.js";
+import { processEnv, stdoutIsTTY } from "../primitives/process-env.js";
 import type { Transport } from "./transport.js";
+import { withTraceInfo, writeConsoleLine } from "./console-output.js";
 import { writeOnce } from "../primitives/once-per-sink.js";
 
 export type ConsoleTransportOptions = {
