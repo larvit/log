@@ -77,6 +77,18 @@ test("a transport skips a kind by leaving its method out, and end() hands span()
 	t.end();
 });
 
+test("a span whose kind or status code OTLP doesn't name is handed over as internal and unset", async t => {
+	const { spans, transport } = spy();
+	const log = new Log({ transports: [transport] });
+
+	log.span.kind = 0;
+	log.span.status = { code: 9 };
+	await log.end();
+	t.strictEqual(spans[0].kind, "internal");
+	t.deepEqual(spans[0].status, { code: "unset" });
+	t.end();
+});
+
 test("each transport is handed its own copy of an entry and of a span", async t => {
 	const second = spy();
 	const first: Transport = {
