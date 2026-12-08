@@ -654,6 +654,13 @@ a consumer who logs their own conf puts them in their log store. Goals #7 stops 
 emits, so this is a Goals #8 break. Item 01a256c9-99f1-7242-b5d9-b67a67d15e53 clears `log.conf`; `queue.conf` still needs redacting,
 or its credentials held off it.
 
+Today the queue's sender reads `otlpAdditionalHeaders` from the object `queue.conf` returns, afresh on
+every send (`otlp/send/sender.ts`, `OtlpSender.send`). So a consumer can rotate a token in two ways:
+by writing to `queue.conf.otlpAdditionalHeaders`, or by mutating the headers object they passed in.
+Keeping credentials off `queue.conf` may stop the first way working, so the item has to decide how a
+token is rotated in 3.0.0 and say so in MIGRATION.md. The product-owner review of the chunk that
+announced this change (item 01a256c9-99f1-7242-b5d9-b659cfdc95c7) found this.
+
 ### 01a256c9-99f1-7242-b5d9-b67e679e30d7. Send `traceparent` cross-origin only to urls the caller lists, or record why not.
 
 OTel's browser fetch instrumentation defaults that way (`propagateTraceHeaderCorsUrls`), because the
