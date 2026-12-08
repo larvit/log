@@ -6,40 +6,38 @@
 
 `Bar = 0.5`
 
-`Next ID = 166`
-
 ## Items
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 01a256c9-99f1-7242-b5d9-b649833bc1ca | 2.7.0 |  | owner | **Reach the comprehension floor: score the project against 7.0, and while any score is under it, file items lifting the lowest dimension, with this item's successor.** | 1 | 1 | 1 | 1 | 2 | code health by 3 | 6.2 |
+| 01a256c9-99f1-7242-b5d9-b64afcffe63a | 2.7.0 |  |  | **Warn once when `consoleTransport` leaves `colors` unset where 3.0.0 turns colour off.** | 1 | 1 | 1 | 1 | 2 | 1 by 5 | 2.5 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.7.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
+| 01a256c9-99f1-7242-b5d9-b64ba0bf4619 | 2.7.0 |  |  | **Export resource attributes beyond `service.name`.** | 2 | 1 | 2 | 3 | 3 | 2 by 7 | 1.7 |
+| 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.7.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b659cfdc95c7 | 2.7.0 |  |  | **Announce in the README and CHANGELOG that 3.0.0 stops `log.conf` and `queue.conf` handing back a credential, so a consumer reading one out of them moves to their own copy first.** | 1 | 2 | 1 | 2 | 1 | 1 by 3 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.7.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.7.0 |  | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.7.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.7.0 |  |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64fd4bfbd51 | 2.7.0 |  |  | **Set a log record's `flags` to the W3C trace flags.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
+| 01a256c9-99f1-7242-b5d9-b65debe9bc67 | 2.7.0 |  |  | **Deprecate `parentLog` together with `traceparent`.** | 1 | 1 | 2 | 2 | 2 | 4 by 4 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.7.0 |  |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.7.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.7.0 |  |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
+| 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
+| 01a256c9-99f1-7242-b5d9-b6542c9e9f04 | 2.7.0 |  | principle | **Test export and `log.fetch` against a real server in a browser.** | 2 | 1 | 1 | 2 | 5 | 3.1 by 6 | 1.2 |
+| 01a256c9-99f1-7242-b5d9-b6557a231bb9 | 2.7.0 |  |  | **Honour a collector's `Retry-After` before retrying a batch.** | 2 | 1 | 2 | 3 | 2 | 2 by 4 | 1.2 |
+| 01a256c9-99f1-7242-b5d9-b656348515c3 | 2.7.0 |  |  | **Set `telemetry.sdk.language` to a semconv value, `nodejs` or `webjs`.** | 1 | 1 | 2 | 2 | 2 | 2 by 3 | 1.1 |
 | 01a256c9-99f1-7242-b5d9-b64838e8ff78 | 2.7.0 |  |  | **Hand a custom transport's `span` method a span in a consumer's shape, and each transport its own copy of an entry and a span.** | 3 | 2 | 3 | 6 | 5 | 1 by 4, 4 by 4 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b649833bc1ca | 2.8.0 |  | owner | **Reach the comprehension floor: score the project against 7.0, and while any score is under it, file items lifting the lowest dimension, with this item's successor.** | 1 | 1 | 1 | 1 | 2 | code health by 3 | 6.2 |
-| 01a256c9-99f1-7242-b5d9-b64afcffe63a | 2.8.0 |  |  | **Warn once when `consoleTransport` leaves `colors` unset where 3.0.0 turns colour off.** | 1 | 1 | 1 | 1 | 2 | 1 by 5 | 2.5 |
-| 01a256c9-99f1-7242-b5d9-b64ba0bf4619 | 2.8.0 |  |  | **Export resource attributes beyond `service.name`.** | 2 | 1 | 2 | 3 | 3 | 2 by 7 | 1.7 |
-| 01a256c9-99f1-7242-b5d9-b64c0098646f | 2.8.0 |  |  | **Bring the built `index.js` within README → Footprint's 10 KB gzipped budget.** | 2 | 1 | 2 | 3 | 3 | 5 by 7 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.8.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64e3531ed59 | 2.8.0 |  |  | **Parse `traceparent` as W3C Trace Context does: ignore uppercase hex, and read a higher version by its first four fields.** | 1 | 1 | 1 | 1 | 2 | 2 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b64fd4bfbd51 | 2.8.0 |  |  | **Set a log record's `flags` to the W3C trace flags.** | 1 | 1 | 2 | 2 | 2 | 2 by 4 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.8.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
-| 01a256c9-99f1-7242-b5d9-b65187f53241 | 2.8.0 |  |  | **Name a `log.fetch` span and its errors as HTTP semconv does.** | 2 | 1 | 3 | 4 | 3 | 2 by 6 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b652c52d30c8 | 2.8.0 |  |  | **Let a consumer sample by ratio.** | 3 | 2 | 2 | 5 | 5 | 2 by 5, 5 by 4 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.8.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b6542c9e9f04 | 2.8.0 |  | principle | **Test export and `log.fetch` against a real server in a browser.** | 2 | 1 | 1 | 2 | 5 | 3.1 by 6 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b6557a231bb9 | 2.8.0 |  |  | **Honour a collector's `Retry-After` before retrying a batch.** | 2 | 1 | 2 | 3 | 2 | 2 by 4 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b656348515c3 | 2.8.0 |  |  | **Set `telemetry.sdk.language` to a semconv value, `nodejs` or `webjs`.** | 1 | 1 | 2 | 2 | 2 | 2 by 3 | 1.1 |
-| 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.8.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.8.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
-| 01a256c9-99f1-7242-b5d9-b659cfdc95c7 | 2.9.0 |  |  | **Announce in the README and CHANGELOG that 3.0.0 stops `log.conf` and `queue.conf` handing back a credential, so a consumer reading one out of them moves to their own copy first.** | 1 | 2 | 1 | 2 | 1 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65a8c0b76bb | 2.9.0 |  |  | **End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65b1da8eb8d | 2.9.0 |  | principle | **Keep an injected `clock` or `stdout` that throws from escaping a level method.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65cf9bc06cc | 2.9.0 |  | principle | **Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.** | 1 | 1 | 1 | 1 | 2 | 1 by 3 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b65debe9bc67 | 2.9.0 |  |  | **Deprecate `parentLog` together with `traceparent`.** | 1 | 1 | 2 | 2 | 2 | 4 by 4 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b65e251d21b2 | 2.9.0 |  |  | **Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.** | 1 | 2 | 1 | 2 | 3 | 5 by 5 | 1.3 |
-| 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.9.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.9.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b661ceefcb96 | 2.9.0 |  | principle | **Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.** | 2 | 2 | 2 | 4 | 4 | 2 by 4 | 0.7 |
-| 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.9.0 |  |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
+| 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
+| 01a256c9-99f1-7242-b5d9-b661ceefcb96 | 2.7.0 |  | principle | **Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.** | 2 | 2 | 2 | 4 | 4 | 2 by 4 | 0.7 |
+| 01a256c9-99f1-7242-b5d9-b662a90f03ff | 2.7.0 |  |  | **Propagate `tracestate`.** | 3 | 2 | 2 | 5 | 5 | 2 by 4 | 0.6 |
 | 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
 | 01a256c9-99f1-7242-b5d9-b664ab31e07b | 3.0.0 |  | principle | **Take `cloneOf` off `Log`'s published constructor and `warn` off `Queue`'s.** | 2 | 1 | 2 | 3 | 3 | code health by 3 | 3.1 |
 | 01a256c9-99f1-7242-b5d9-b665ae7043ca | 3.0.0 |  | decision | **Remove the level-string shorthand from `Log` and `clone`.** | 1 | 1 | 2 | 2 | 1 | 1 by 4 | 2.0 |
@@ -72,41 +70,6 @@
 
 ## Details
 
-### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
-
-`docs/decisions.md` → "A `Log` and a `Queue` default their clock, and a `Log` its randomness"
-departs from the technical principle "Sane defaults", which still has a library ask for its clock
-and randomness. The exception is planned where the technical principles are kept, outside this
-repo. When it lands, reword the decision to cite the principle as applied, and finish this item.
-Until then the code stays: README → Goals #1 and #2 need the defaults. The item waits on
-claude-config's item 291. Found by the principles pass of 2.6.0's release review.
-
-### 01a256c9-99f1-7242-b5d9-b64838e8ff78. Hand a custom transport's `span` method a span in a consumer's shape, and each transport its own copy of an entry and a span.
-
-Today `TransportSpan` is `{ attributes: Metadata, span: OtlpSpan }`, and README → Transports documents it. Nothing is published yet, so 2.7.0 can still change it. Three problems:
-
-- A custom transport gets the OTLP wire form: nanosecond strings, numeric kind and status codes.
-- The attributes travel twice. `span.attributes` is the wire list without `service.name`; `attributes` is the `Metadata`, which `buildSpanPayload` reads only to find `service.name`.
-- After item 01a256c9-99f1-7242-b5d9-b67a67d15e53 (3.0.0), only the OTLP transport knows OTLP, so the shape would break one major after it ships.
-
-The maintainer chose, on 2026-11-15: give `TransportSpan` a consumer's shape in 2.7.0, and convert to `OtlpSpan` inside the OTLP transport. A shape such as `{ name, traceId, spanId, parentSpanId?, kind, startMs, endMs, status, attributes, serviceName? }` is a starting point. The shape is a spelling consumers read, so a panel seated as README → Audience picks it before it ships. The decision "A `Log` sends through a list of transports" and README → Transports follow the shape.
-
-`Log.end` hands every transport the `Log`'s own `this.span` object, and `log/log.ts` → `Log`'s entry hand-off gives every transport one `entry` object, so a transport that writes to either changes what the next one gets. README → Transports only asks a transport to copy before changing. Hand each transport its own copy of both. The implementing agent chose a copy over a frozen object, since a frozen one fails at runtime in a transport that writes to it; the maintainer was told and did not object.
-
-Touches:
-
-- `tracing/spans.ts`: `TransportSpan`, `exportSpan`, `spanEnd`
-- `log/log.ts`: `Log.log`, `Log.end`
-- `log/queue-transport.ts`: `queueTransport`
-- `otlp/payloads.ts`: `buildSpanPayload`
-- `log/transport.ts`: `TransportEntry` (small)
-- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan.end` (small)
-- `tracing/fetch.ts`: `tracedFetch` (small)
-- `README.md`: `## Transports`, `### Write your own`, `## Exports` (small)
-- `tests/transports.test.ts`
-- `tests/otel-adapter.test.ts`
-- `tests/test-doubles.ts`
-
 ### 01a256c9-99f1-7242-b5d9-b649833bc1ca. Reach the comprehension floor: score the project against 7.0, and while any score is under it, file items lifting the lowest dimension, with this item's successor.
 
 The latest run, at 4f96af8 on 2026-11-15 (PR #391), scored Navigation 7.38, Locality 5.88, Shape
@@ -128,6 +91,15 @@ takes its colour from `defaultColors()`, which item 01a256c9-99f1-7242-b5d9-b673
 list is exempt from the colour warning on the `Log`'s `colors` option, so that consumer gets no notice.
 Found in the product-owner and stability reviews of 2.7.0's items 15 and 158.
 
+### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
+
+`docs/decisions.md` → "A `Log` and a `Queue` default their clock, and a `Log` its randomness"
+departs from the technical principle "Sane defaults", which still has a library ask for its clock
+and randomness. The exception is planned where the technical principles are kept, outside this
+repo. When it lands, reword the decision to cite the principle as applied, and finish this item.
+Until then the code stays: README → Goals #1 and #2 need the defaults. The item waits on
+claude-config's item 291. Found by the principles pass of 2.6.0's release review.
+
 ### 01a256c9-99f1-7242-b5d9-b64ba0bf4619. Export resource attributes beyond `service.name`.
 
 `service.version` and `deployment.environment` are what the telemetry reader groups on in Grafana,
@@ -148,6 +120,24 @@ On 2026-11-15 `transports`, with `consoleTransport` and `otlpTransport`, took th
 The maintainer approved merging `transports` over the budget the same day; this item brings the build
 back under it.
 
+### 01a256c9-99f1-7242-b5d9-b65a8c0b76bb. End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.
+
+The map matches `index.js` since the module split of 2026-11-13, yet `index.js` doesn't name it, so
+Node's `--enable-source-maps` and a browser's devtools don't load it. The comment adds about 40
+bytes to a file over README → Footprint's budget (item 01a256c9-99f1-7242-b5d9-b64c0098646f).
+
+### 01a256c9-99f1-7242-b5d9-b65b1da8eb8d. Keep an injected `clock` or `stdout` that throws from escaping a level method.
+
+`log.fetch` guards the same failure; `log.info` lets it through to the app. Principle: Handle errors
+explicitly, as values.
+
+### 01a256c9-99f1-7242-b5d9-b65cf9bc06cc. Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.
+
+It names five levels where this has six, `verbose` exports in `debug`'s severity band, the queue's
+own failures log at `error` where the app still works, `error` and `warn` go to `stderr` where the
+principle says OTLP or stdout, and nothing turns the console off beside OTLP. Principle:
+`~/.claude/principles/logging.md`, levels and where each goes.
+
 ### 01a256c9-99f1-7242-b5d9-b64dea94bf2d. Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.
 
 Bundle size is the easy half; the per-operation figures need a stable enough harness to not flake.
@@ -164,6 +154,15 @@ span will never arrive.
 ### 01a256c9-99f1-7242-b5d9-b6500c91a39f. Run the suite on Deno and Bun in CI.
 
 README → Runtimes says Deno and Bun meet the rule and are not in CI; CI proving more runtimes is Goals #3's signal. Found by the goals principles audit on 2026-10-26.
+
+### 01a256c9-99f1-7242-b5d9-b65debe9bc67. Deprecate `parentLog` together with `traceparent`.
+
+Today `traceparent` is silently ignored.
+
+### 01a256c9-99f1-7242-b5d9-b65e251d21b2. Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.
+
+Each save stringifies the whole queue, about 1.1 MiB when full, and `localStorage` writes
+synchronously on the main thread.
 
 ### 01a256c9-99f1-7242-b5d9-b65187f53241. Name a `log.fetch` span and its errors as HTTP semconv does.
 
@@ -198,41 +197,31 @@ what the queue does, so it ships in a minor.
 
 Today it is `"ecmascript"`, which a backend keying on the language does not recognise.
 
-### 01a256c9-99f1-7242-b5d9-b6578e161d5a. Export span events.
+### 01a256c9-99f1-7242-b5d9-b64838e8ff78. Hand a custom transport's `span` method a span in a consumer's shape, and each transport its own copy of an entry and a span.
 
-A reader expects to find the exception on an errored span, and the OTLP shape carries a
-dropped-count we would owe them.
+Today `TransportSpan` is `{ attributes: Metadata, span: OtlpSpan }`, and README → Transports documents it. Nothing is published yet, so 2.7.0 can still change it. Three problems:
 
-### 01a256c9-99f1-7242-b5d9-b658c15ae5ef. Report a protobuf export's `partialSuccess` as the JSON transport does.
+- A custom transport gets the OTLP wire form: nanosecond strings, numeric kind and status codes.
+- The attributes travel twice. `span.attributes` is the wire list without `service.name`; `attributes` is the `Metadata`, which `buildSpanPayload` reads only to find `service.name`.
+- After item 01a256c9-99f1-7242-b5d9-b67a67d15e53 (3.0.0), only the OTLP transport knows OTLP, so the shape would break one major after it ships.
 
-Under `http/protobuf` a partially rejected batch counts as delivered.
+The maintainer chose, on 2026-11-15: give `TransportSpan` a consumer's shape in 2.7.0, and convert to `OtlpSpan` inside the OTLP transport. A shape such as `{ name, traceId, spanId, parentSpanId?, kind, startMs, endMs, status, attributes, serviceName? }` is a starting point. The shape is a spelling consumers read, so a panel seated as README → Audience picks it before it ships. The decision "A `Log` sends through a list of transports" and README → Transports follow the shape.
 
-### 01a256c9-99f1-7242-b5d9-b65a8c0b76bb. End the published `index.js` with a `sourceMappingURL` comment, so a runtime loads `index.js.map` unasked.
+`Log.end` hands every transport the `Log`'s own `this.span` object, and `log/log.ts` → `Log`'s entry hand-off gives every transport one `entry` object, so a transport that writes to either changes what the next one gets. README → Transports only asks a transport to copy before changing. Hand each transport its own copy of both. The implementing agent chose a copy over a frozen object, since a frozen one fails at runtime in a transport that writes to it; the maintainer was told and did not object.
 
-The map matches `index.js` since the module split of 2026-11-13, yet `index.js` doesn't name it, so
-Node's `--enable-source-maps` and a browser's devtools don't load it. The comment adds about 40
-bytes to a file over README → Footprint's budget (item 01a256c9-99f1-7242-b5d9-b64c0098646f).
+Touches:
 
-### 01a256c9-99f1-7242-b5d9-b65b1da8eb8d. Keep an injected `clock` or `stdout` that throws from escaping a level method.
-
-`log.fetch` guards the same failure; `log.info` lets it through to the app. Principle: Handle errors
-explicitly, as values.
-
-### 01a256c9-99f1-7242-b5d9-b65cf9bc06cc. Match the level set and where this library's own lines go to `~/.claude/principles/logging.md`, or record why not.
-
-It names five levels where this has six, `verbose` exports in `debug`'s severity band, the queue's
-own failures log at `error` where the app still works, `error` and `warn` go to `stderr` where the
-principle says OTLP or stdout, and nothing turns the console off beside OTLP. Principle:
-`~/.claude/principles/logging.md`, levels and where each goes.
-
-### 01a256c9-99f1-7242-b5d9-b65debe9bc67. Deprecate `parentLog` together with `traceparent`.
-
-Today `traceparent` is silently ignored.
-
-### 01a256c9-99f1-7242-b5d9-b65e251d21b2. Measure a full persisted queue's save to `localStorage` on a low-end phone, and budget it in README → Footprint.
-
-Each save stringifies the whole queue, about 1.1 MiB when full, and `localStorage` writes
-synchronously on the main thread.
+- `tracing/spans.ts`: `TransportSpan`, `exportSpan`, `spanEnd`
+- `log/log.ts`: `Log.log`, `Log.end`
+- `log/queue-transport.ts`: `queueTransport`
+- `otlp/payloads.ts`: `buildSpanPayload`
+- `log/transport.ts`: `TransportEntry` (small)
+- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan.end` (small)
+- `tracing/fetch.ts`: `tracedFetch` (small)
+- `README.md`: `## Transports`, `### Write your own`, `## Exports` (small)
+- `tests/transports.test.ts`
+- `tests/otel-adapter.test.ts`
+- `tests/test-doubles.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b65f66db288c. Make `queue.conf` read back what the queue sends with.
 
@@ -240,11 +229,20 @@ A write to `otlpHttpBaseURI`, `otlpProtocol` or `acceptPlainHttpCredentials` doe
 sender froze, and a replaced `storage` is saved to a store it was never loaded from. Principle:
 Don't Repeat Yourself (two spellings that can disagree).
 
+### 01a256c9-99f1-7242-b5d9-b6578e161d5a. Export span events.
+
+A reader expects to find the exception on an errored span, and the OTLP shape carries a
+dropped-count we would owe them.
+
 ### 01a256c9-99f1-7242-b5d9-b66043067f7d. Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.
 
 `isOtlpPayload` checks the top-level array only; `mergePayloads` then throws and every valid record
 merged with it is lost, on the offline phone path. Principle: Validate data and build DTOs as early
 as possible.
+
+### 01a256c9-99f1-7242-b5d9-b658c15ae5ef. Report a protobuf export's `partialSuccess` as the JSON transport does.
+
+Under `http/protobuf` a partially rejected batch counts as delivered.
 
 ### 01a256c9-99f1-7242-b5d9-b661ceefcb96. Keep a retried export from duplicating log records, or record in `docs/decisions.md` why duplicates stand.
 
