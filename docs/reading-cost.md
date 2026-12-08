@@ -878,3 +878,20 @@ Read most (opens and searches):
 - `package.json` 1
 - `release-tooling/test-in-docker.py` 1
 - `tracing/spans.ts` 1
+
+## Reading cost, chunk 03822622c362, finished 2026-12-08T21:50:54Z
+
+103117 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `tests/otlp.test.ts` 7
+- `README.md` 4
+- `docs/decisions.md` 3
+- `e2e-tests/run-browser-tests.mjs` 3
+- `.github/workflows/push.yaml` 2
+- `AGENTS.md` 2
+- `e2e-tests/run-otlp-tests.mjs` 2
+- `package.json` 2
+- `tests/tap.ts` 2
+- `.dockerignore` 1
