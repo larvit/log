@@ -85,7 +85,7 @@ export class OtlpSender {
 				return await post(false);
 			});
 			// Chromium counts a keepalive request against its page's 64 KiB until its response's body is read, so the
-			// body is read even where nothing uses it: a protobuf one, or a failed status's.
+			// body is read even where nothing uses it, such as a failed status's.
 			const answer: unknown = await (this.protobuf ? res.arrayBuffer() : res.json()).catch(() => undefined);
 			const rejected = statusFailure(res.status);
 
