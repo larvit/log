@@ -1134,3 +1134,20 @@ Read most (opens and searches):
 - `otlp/queue/export-scheduler.ts` 1
 - `otlp/queue/queue-storage.ts` 1
 - `otlp/queue/queue-types.ts` 1
+
+## Reading cost, chunk 34d548c2ced1, finished 2026-12-09T06:34:06Z
+
+58402 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 5
+- `docs/decisions.md` 4
+- `opentelemetry-adapter/recorded-span.ts` 2
+- `otlp/payloads.ts` 2
+- `todo.md` 2
+- `tracing/spans.ts` 2
+- `CHANGELOG.md` 1
+- `log/log.ts` 1
+- `otlp/payload-shape.ts` 1
+- `otlp/protobuf.ts` 1
