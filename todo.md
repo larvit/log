@@ -10,7 +10,6 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
@@ -52,21 +51,6 @@
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
 ## Details
-
-### 01a25764-fa5d-764a-b786-53fb7e8b633b. Lower the reading cost of the files a chunk reads most before its first commit.
-
-`reading-cost` reported a rise on 2026-12-08: the last 5 chunks' median is 98929 new input tokens before their first commit, the 5 before them 60224.
-
-Read most over the last 5 (opens and searches): `README.md` 29, `todo.md` 11, `docs/decisions.md` 7, `log/log.ts` 6, `tests/transports.test.ts` 6, `log/conf.ts` 4, `otlp/payloads.ts` 4, `log/entry-format.ts` 3, `otlp/protobuf.ts` 3, `package.json` 3. `docs/reading-cost.md` holds the figures.
-
-`larv-review places` names `log/conf.ts` `resolveConf` as hard to read; where the change touches it, make it easier to read. The chunk that ships this runs `reading-cost --reset`.
-
-Touches:
-
-- `README.md`
-- `AGENTS.md`
-
-Which part of either file the change touches is not predictable before the chunk measures what its readers look up.
 
 ### 01a256c9-99f1-7242-b5d9-b64dea94bf2d. Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.
 
