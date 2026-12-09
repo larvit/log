@@ -96,11 +96,15 @@ In [docs/decisions.md](docs/decisions.md):
 - `npm test` runs everything CI does: lint, the Node suite on Node 18 to 26, the browser suite and
   the collector tests. [README](README.md) → Development has the lint and mutation test commands.
 - Print one README section with `markdown-section README.md <fragment of its heading>` instead of
-  opening the file, which runs to about 900 lines. An option's name or default is under Options; a
-  transport or the span it is handed under Transports; retries, storage and the queue's limits under
-  Queue exports; what a captured url, header or value records under `log.fetch` in depth, with its
-  Credentials in a captured value; the budgets under Footprint; the supported runtimes and what
-  semver covers under Audience; the commands under Development.
+  opening the file, which runs to about 900 lines. The fragment for `log.fetch` in depth is
+  `log.fetch`, since the heading's backticks count. Where to look, in the README's order:
+  - Audience: the supported runtimes and what semver covers.
+  - Transports: a transport and the span it is handed, with that transport's options.
+  - Queue exports: retries, storage, the limits and the queue's options.
+  - Options: the `Log` options, and each one's default.
+  - `log.fetch` in depth: what `log.fetch` records, and under it Credentials in a captured value,
+    what a captured url, header or value records.
+  - Footprint: the budgets.
 - Don't wait on CodeRabbit: under 10 stars it reviews only when triggered by hand.
 
 ## Words
