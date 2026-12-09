@@ -20,8 +20,8 @@ export default defineConfig({
 			},
 		},
 		{
-			// The e2e scripts group host modules, packages and our own code by kind, as the principle allows.
-			files: ["**/*.js", "**/*.mjs"],
+			// The .mjs scripts group imports by kind, host modules first.
+			files: ["**/*.mjs"],
 			rules: {
 				"perfectionist/sort-imports": ["error", { ...sortImports, groups: ["builtin", "external", ["internal", "parent", "sibling", "index"]], newlinesBetween: 1 }],
 			},
