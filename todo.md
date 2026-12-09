@@ -15,7 +15,6 @@
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b65f66db288c | 2.7.0 |  | principle | **Make `queue.conf` read back what the queue sends with.** | 2 | 1 | 1 | 2 | 4 | 1 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
 | 01a25733-1f3f-776a-bdf5-69111313bb89 | 2.7.0 |  |  | **Keep a `clock` whose `setTimeout` or `clearTimeout` throws from escaping a level method.** | 2 | 2 | 2 | 4 | 3 | 1 by 4 | 0.9 |
@@ -143,19 +142,6 @@ Touches:
 - `release-tooling/test-hermes.mjs`
 - `e2e-tests/run-hermes-tests.mjs`
 - `README.md`: `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b65f66db288c. Make `queue.conf` read back what the queue sends with.
-
-A write to `otlpHttpBaseURI`, `otlpProtocol` or `acceptPlainHttpCredentials` doesn't change anything the
-sender froze, and a replaced `storage` is saved to a store it was never loaded from. Principle:
-Don't Repeat Yourself (two spellings that can disagree).
-
-Touches:
-
-- `otlp/queue/queue.ts`: `Queue.constructor`
-- `otlp/queue/queue-types.ts`: `ResolvedQueueConf` (small)
-- `README.md`: `## Queue exports` (small)
-- `tests/otlp.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b6578e161d5a. Export span events.
 
