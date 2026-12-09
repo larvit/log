@@ -102,8 +102,9 @@ In [docs/decisions.md](docs/decisions.md):
   - Transports: a transport and the span it is handed, with that transport's options.
   - Queue exports: retries, storage, the limits and the queue's options.
   - Options: the `Log` options, and each one's default.
-  - `log.fetch` in depth: what `log.fetch` records, and under it Credentials in a captured value,
-    what a captured url, header or value records.
+  - `log.fetch` in depth: the span a `log.fetch` call records.
+  - Credentials in a captured value, under `log.fetch` in depth: what a captured url, header or
+    value is redacted to.
   - Footprint: the budgets.
 - Don't wait on CodeRabbit: under 10 stars it reviews only when triggered by hand.
 
