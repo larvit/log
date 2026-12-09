@@ -93,7 +93,7 @@ export class Queue implements OtlpQueue {
 		Object.defineProperty(this.conf, "storage", { enumerable: false, value: conf.storage, writable: false });
 
 		// The sender reads these once, and the store is loaded once, so a write would split conf from what the queue
-		// sends to or loads from. Read-only, a write throws instead.
+		// sends to or loads from. So each key is read-only, and a write throws instead.
 		for (const key of ["acceptPlainHttpCredentials", "key", "otlpHttpBaseURI", "otlpProtocol"]) {
 			Object.defineProperty(this.conf, key, { writable: false });
 		}

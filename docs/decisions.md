@@ -625,7 +625,7 @@ Goals #1, and applies the technical principle "Handle errors explicitly, as valu
 that throws still throws, as "A `Log` sends through a list of transports" says.
 
 2026-12-09, the implementing agent: a throw from a queue's clock's `setTimeout` or `clearTimeout`
-costs no item. The error goes to a `flush()` waiting on the round it stops, or else to the queue's
+doesn't cost an item. The error goes to a `flush()` waiting on the round it stops, or else to the queue's
 `report`, and the items stay queued.
 
 Valid while the clock and the console sinks are injectable.

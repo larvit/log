@@ -541,15 +541,15 @@ sent and retried at once, now wait 1000 ms. The warning goes to `report`, or to 
 
 `acceptPlainHttpCredentials`, `key`, `otlpHttpBaseURI`, `otlpProtocol` and `storage` are read-only
 on `queue.conf`, since the queue keeps the ones it was built with: a write to one throws a `TypeError`
-in strict-mode code, such as a module. To change one, `await` the old queue's `flush()`, stop handing
-it entries, and build a new `Queue`. Give the new one its own `key` while the old one may still hold
-items, since two queues on one `key` overwrite each other.
+in strict-mode code, such as a module. To change one, stop handing the old queue entries, `await` its
+`flush()`, and build a new `Queue`. Give the new one its own `key` while the old one may still hold
+items.
 
 | Option | Type | Default | |
 |---|---|---|---|
 | `acceptPlainHttpCredentials` | `boolean` | `false` | Silences the line a credential header over plain `http:` writes, for a collector on a network you trust. |
 | `batchDelayMs` | `number` | `1000` | How long a queued item waits for company before a send. |
-| `clock` | `Clock` | system clock | `{ now, setTimeout, clearTimeout }` behind the batch, retry and send-timeout timers. Supply one to control time: a deterministic test, or a corrected `now()`. If `setTimeout` or `clearTimeout` throws, the throw costs no item and the call that queued doesn't throw: a send it stops is retried, a `flush()` whose round it stops rejects with the error, and otherwise `report` gets one line and the items stay queued. A `setTimeout` that keeps throwing sends nothing, so items queue until `maxItems` drops the oldest. |
+| `clock` | `Clock` | system clock | `{ now, setTimeout, clearTimeout }` behind the batch, retry and send-timeout timers. Supply one to control time: a deterministic test, or a corrected `now()`. If `setTimeout` or `clearTimeout` throws, the throw doesn't cost an item and the call that queued doesn't throw: a send it stops is retried, a `flush()` whose round it stops rejects with the error, and otherwise `report` gets one line and the items stay queued. A `setTimeout` that keeps throwing stops every send, so items queue until `maxItems` drops the oldest. |
 | `fetch` | `typeof fetch` | the global `fetch` | What the queue sends with. Unset, the global `fetch` is read at each send. |
 | `key` | `string` | `"@larvit/log:otlp-queue"` | The `storage` key. |
 | `maxBatchBytes` | `number` | `65536` | Items per POST are cut here, measured as their JSON size. The default is the browser `keepalive` limit; a batch over 64 KiB is sent without `keepalive`. |
@@ -557,7 +557,7 @@ items, since two queues on one `key` overwrite each other.
 | `otlpAdditionalHeaders` | `Record<string, string>` | none | Extra headers on every request, e.g. `{ Authorization: "Bearer …" }`, read afresh each send so a rotated token takes effect. The queue sets `Content-Type`, and `Authorization` when the endpoint carries `user:pass@`; a name here replaces it, matched case-insensitively. A name or value the runtime rejects drops that batch with one report line naming the header, or its position, counting from 1, where the name isn't a valid header name, since that may be a whole pasted header line. `queue.conf` and `log.conf` keep the headers as you gave them, so don't log either. From 3.0.0 neither hands back a credential header, so keep your own copy of a token you read there. |
 | `otlpHttpBaseURI` | `string` | required | OTLP/HTTP endpoint, e.g. `http://127.0.0.1:4318`. Logs go to `/v1/logs`, spans to `/v1/traces` under it; a base path is kept. `user:pass@` in it becomes an `Authorization: Basic` header, percent-decoded, and never rides in the request url — percent-encode any `/ ? #` in the password, and a literal `%` as `%25`. `queue.conf` and `log.conf` keep the URI as you gave it, so don't log either. From 3.0.0 neither hands back its `user:pass@`, so keep your own copy of one you read there. A malformed URI, or one that is not `http:`/`https:`, throws in the constructor. |
 | `otlpProtocol` | `"http/json" \| "http/protobuf"` | `"http/json"` | Wire format. Both use the same endpoint; use protobuf for collectors that reject JSON. |
-| `report` | `(msg, metadata) => void` | `console.error` | Sink for one line per clock throw, drop round, dropped batch, failed attempt, malformed payload, partially rejected batch, storage failure, once per host, header and credential source for a credential header over plain `http:`, and once for a number option not above zero. The `Log`-built queue writes through the instance's `stderr` and formatter, that last line at `warn` and the rest at `error`. From 3.0.0 the default is `console.warn`, since a failed export leaves the app working. |
+| `report` | `(msg, metadata) => void` | `console.error` | Sink for one line per clock throw, drop round, dropped batch, enqueued malformed payload, failed attempt, load of malformed stored payloads, partially rejected batch, storage failure, once per host, header and credential source for a credential header over plain `http:`, and once for a number option not above zero. The `Log`-built queue writes through the instance's `stderr` and formatter, that last line at `warn` and the rest at `error`. From 3.0.0 the default is `console.warn`, since a failed export leaves the app working. |
 | `retryDelayMs` | `number` | `1000` | Delay before the first retry; doubles per consecutive failure, capped at 30 s. After a 429 or 503, the queue waits a longer `Retry-After` instead, up to the same 30 s; see below. |
 | `storage` | `QueueStorage` | none | Persists the queue, see above. |
 
