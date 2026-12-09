@@ -649,6 +649,7 @@ over the budget. With it, `index.js` went from 13938 to 14428 bytes, and most of
 A lighter check lets a malformed payload reach the encoder or the collector, and then its whole batch
 is dropped. Goals #2 outranks #5: a logger that loses good entries beside a bad one isn't the one
 you reach for first.
+
 ## A retried batch may deliver a log record twice
 
 2026-12-08, the implementing agent: a batch the collector stored before the send failed with a
