@@ -1100,3 +1100,37 @@ Read most (opens and searches):
 - `tests/test-doubles.ts` 1
 - `tracing/spans.ts` 1
 - `tracing/traceparent.ts` 1
+
+## Reading cost, chunk 2607ffa2154b, finished 2026-12-08T23:48:20Z
+
+204375 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 12
+- `tests/fetch.test.ts` 5
+- `tests/otel-adapter.test.ts` 5
+- `docs/decisions.md` 4
+- `log/log.ts` 3
+- `tests/test-doubles.ts` 3
+- `AGENTS.md` 2
+- `opentelemetry-adapter/recorded-span.ts` 2
+- `opentelemetry-adapter/tracer-provider.ts` 2
+- `package.json` 2
+
+## Reading cost, chunk c063531bef50, finished 2026-12-09T00:17:16Z
+
+96649 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 10
+- `tests/otlp.test.ts` 8
+- `CHANGELOG.md` 6
+- `otlp/queue/queue.ts` 5
+- `docs/decisions.md` 3
+- `otlp/send/sender.ts` 2
+- `tests/test-doubles.ts` 2
+- `otlp/queue/export-scheduler.ts` 1
+- `otlp/queue/queue-storage.ts` 1
+- `otlp/queue/queue-types.ts` 1

@@ -10,12 +10,12 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  | question | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
@@ -54,6 +54,42 @@
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
 ## Details
+
+### 01a256c9-99f1-7242-b5d9-b6578e161d5a. Export span events.
+
+Question for the maintainer, 2026-12-09: does this item move to 3.0.0?
+
+Exporting an event puts it in `OtlpSpan.events`, which is typed `[]`. That type is read on
+`log.span` and handed to a custom `OtlpQueue` inside an `OtlpSpanPayload`, and README → Audience
+lets only a major widen what such a key holds. docs/decisions.md → "The OpenTelemetry adapter
+exports a span through the `Log` handed to `runWithLog`, redacted as a `log.fetch` span is" rules
+on that ground that an event is left out and counted until a major. A second field that carries
+events beside the empty `events` would be the worse shape README → Audience makes wait for the major.
+
+The bytes need a ruling too: `index.js` measures 14428 bytes against its 13312 budget
+(docs/decisions.md → "`index.js` is budgeted at 13 KB gzipped"), and events add a payload shape,
+a shape check and a protobuf message to it.
+
+Recommended: move it to 3.0.0, blocked by 01a256c9-99f1-7242-b5d9-b67a67d15e53, which moves the OTLP
+types inside the OTLP transport.
+
+A reader expects to find the exception on an errored span, and the OTLP shape carries a
+dropped-count we would owe them.
+
+The change also touches `primitives/transport-span.ts` and `otlp/payload-shape.ts`, which the list
+below lacks.
+
+Touches:
+
+- `otlp/payloads.ts`: `OtlpSpan` (small)
+- `otlp/protobuf.ts`: `encodeOtlpSpanPayload`
+- `tracing/spans.ts`: `SpanEnd` (small), `spanEnd`
+- `log/log.ts`: `Log.end` (small)
+- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan.addEvent`, `RecordedSpan.recordException`
+- `README.md`: `## Group logs into a trace` (small), `## Export what OpenTelemetry instrumentation records` (small)
+- `tests/otlp.test.ts`
+- `tests/otel-adapter.test.ts`
+- `tests/protobuf-decode.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b680b714e2aa. Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.
 
@@ -140,23 +176,6 @@ Touches:
 - `release-tooling/test-hermes.mjs`
 - `e2e-tests/run-hermes-tests.mjs`
 - `README.md`: `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b6578e161d5a. Export span events.
-
-A reader expects to find the exception on an errored span, and the OTLP shape carries a
-dropped-count we would owe them.
-
-Touches:
-
-- `otlp/payloads.ts`: `OtlpSpan` (small)
-- `otlp/protobuf.ts`: `encodeOtlpSpanPayload`
-- `tracing/spans.ts`: `SpanEnd` (small), `spanEnd`
-- `log/log.ts`: `Log.end` (small)
-- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan.addEvent`, `RecordedSpan.recordException`
-- `README.md`: `## Group logs into a trace` (small), `## Export what OpenTelemetry instrumentation records` (small)
-- `tests/otlp.test.ts`
-- `tests/otel-adapter.test.ts`
-- `tests/protobuf-decode.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b658c15ae5ef. Report a protobuf export's `partialSuccess` as the JSON transport does.
 
