@@ -14,7 +14,6 @@
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
@@ -109,23 +108,6 @@ Touches:
 - `release-tooling/test-hermes.mjs`
 - `e2e-tests/run-hermes-tests.mjs`
 - `README.md`: `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b658c15ae5ef. Report a protobuf export's `partialSuccess` as the JSON transport does.
-
-Under `http/protobuf` a partially rejected batch counts as delivered.
-
-Decoding a protobuf response likely needs bytes saved elsewhere, or an argued change to the
-budget: `index.js` measures 13248 of its 13312 bytes after the `Retry-After` change (`npm run
-build`, then `gzip -9 -c index.js | wc -c`, in the repo's container image; docs/decisions.md →
-"`index.js` is budgeted at 13 KB gzipped").
-
-Touches:
-
-- `otlp/send/response.ts`: `partialRejection`
-- `otlp/send/sender.ts`: `OtlpSender.send` (small)
-- `README.md`: `## Queue exports` (small)
-- `tests/otlp.test.ts`
-- `tests/test-doubles.ts`: `response` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
 
