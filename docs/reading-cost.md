@@ -1151,3 +1151,22 @@ Read most (opens and searches):
 - `log/log.ts` 1
 - `otlp/payload-shape.ts` 1
 - `otlp/protobuf.ts` 1
+
+## Reading cost, chunk 26a53f6408f5, finished 2026-12-09T06:56:45Z
+
+85106 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 5
+- `tests/otlp.test.ts` 4
+- `CHANGELOG.md` 3
+- `otlp/send/response.ts` 3
+- `otlp/protobuf.ts` 2
+- `otlp/send/sender.ts` 2
+- `tests/test-doubles.ts` 2
+- `docs/decisions.md` 1
+- `package.json` 1
+- `release-tooling/build-tests.mjs` 1
+
+## Reading cost reset, 2026-12-09T06:57:25Z
