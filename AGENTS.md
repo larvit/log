@@ -56,6 +56,7 @@ In [docs/decisions.md](docs/decisions.md):
 - The six levels and the console's `stderr` stay, and an export queue's `report` defaults to `console.warn` from 3.0.0
 - A transport is handed a span in a consumer's shape, with millisecond times, and its own copy of each record
 - `log.traceHeaders()` hands on a `tracestate`, each member held to W3C's grammar and to OpenTelemetry JS's two limits
+- A protobuf response's `partialSuccess` is read by a small decoder that skips what it doesn't know
 
 ## Working here
 

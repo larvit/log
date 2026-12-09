@@ -176,9 +176,9 @@ export function capture(conf?: ConstructorParameters<typeof Log>[0]) {
 
 // A minimal fetch Response stand-in. Its defaults satisfy the OTLP transport; log.fetch tests override status/headers
 // — log.fetch never reads the body.
-export function response({ headers, json = { partialSuccess: {} }, status = 200 }: { headers?: Headers, json?: unknown, status?: number } = {}) {
+export function response({ bytes = new ArrayBuffer(0), headers, json = { partialSuccess: {} }, status = 200 }: { bytes?: ArrayBuffer, headers?: Headers, json?: unknown, status?: number } = {}) {
 	// eslint-disable-next-line id-length -- "ok" mirrors the fetch Response shape
-	return { arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)), headers: headers ?? new Headers(), json: () => Promise.resolve(json), ok: status < 400, status };
+	return { arrayBuffer: () => Promise.resolve(bytes), headers: headers ?? new Headers(), json: () => Promise.resolve(json), ok: status < 400, status };
 }
 
 export type StubResponse = ReturnType<typeof response>;

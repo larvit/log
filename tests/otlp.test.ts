@@ -3,7 +3,7 @@ import { type Clock, Log, type Metadata, type OtlpPayload, type OtlpQueue, otlpT
 import { encodeBatch } from "../otlp/send/batch.ts";
 import { ExportScheduler, transition, unref } from "../otlp/queue/export-scheduler.ts";
 import { isOtlpPayload } from "../otlp/payload-shape.ts";
-import { partialRejection, retryAfter, statusFailure } from "../otlp/send/response.ts";
+import { partialRejection, protobufPartialRejection, retryAfter, statusFailure } from "../otlp/send/response.ts";
 import { pbDecode, pbDecodeLogs, pbDecodeSpans, pbLogBodies, pbMsg } from "./protobuf-decode.ts";
 import { plainHttpWarnings } from "../otlp/send/endpoint.ts";
 import { saveTransition } from "../otlp/queue/queue-storage.ts";
@@ -2254,14 +2254,66 @@ test("Queue posts each batch", async t => {
 	t.end();
 });
 
-test("a protobuf Queue doesn't read a partialSuccess from the response", async t => {
+// An ExportLogsServiceResponse or ExportTraceServiceResponse: field 1, the partial success, holding field 1's
+// varint count and field 2's message, as the OTLP proto defs lay them out. The tag bytes are 0x0a, 0x08 and 0x12.
+const TOO_OLD = [0x74, 0x6f, 0x6f, 0x20, 0x6f, 0x6c, 0x64];
+const rejectedTooOld = (count: number) => Uint8Array.from([0x0a, 0x0b, 0x08, count, 0x12, 0x07, ...TOO_OLD]).buffer;
+
+for (const [name, bytes, expected] of [
+	["a count and a message", rejectedTooOld(3), { message: "too old", rejected: 3 }],
+	["a count with no message", Uint8Array.from([0x0a, 0x02, 0x08, 0x01]).buffer, { message: undefined, rejected: 1 }],
+	["a count over one varint byte", Uint8Array.from([0x0a, 0x03, 0x08, 0xac, 0x02]).buffer, { message: undefined, rejected: 300 }],
+	["a message in two-byte characters", Uint8Array.from([0x0a, 0x07, 0x08, 0x02, 0x12, 0x03, 0xc3, 0xa5, 0x21]).buffer, { message: "å!", rejected: 2 }],
+	["a length past the end, as far as it goes", Uint8Array.from([0x0a, 0x7f, 0x08, 0x01]).buffer, { message: undefined, rejected: 1 }],
+	["a message that is not UTF-8", Uint8Array.from([0x0a, 0x06, 0x08, 0x02, 0x12, 0x02, 0xc3, 0x28]).buffer, { message: undefined, rejected: 2 }],
+	["fields it doesn't know, of each wire type, among the ones it does", Uint8Array.from([
+		0x10, 0x01, 0x0a, 0x1b, 0x18, 0x05, 0x21, 1, 2, 3, 4, 5, 6, 7, 8, 0x08, 0x04, 0x2d, 1, 2, 3, 4, 0x12, 0x01, 0x78, 0x32, 0x02, 0x01, 0x02, 0x40, 0x07,
+	]).buffer, { message: "x", rejected: 4 }],
+] as const) {
+	test(`protobufPartialRejection reads ${name}`, t => {
+		t.deepEqual(protobufPartialRejection(bytes), expected, "the count and the message");
+		t.end();
+	});
+}
+
+for (const [name, bytes] of [
+	["a body with no bytes", new ArrayBuffer(0)],
+	["a partial success of zero rejected", Uint8Array.from([0x0a, 0x02, 0x08, 0x00]).buffer],
+	["a partial success with no count", Uint8Array.from([0x0a, 0x03, 0x12, 0x01, 0x78]).buffer],
+	["a message cut short", Uint8Array.from([0x0a, 0x0b, 0x08]).buffer],
+	["a wire type that doesn't exist", Uint8Array.from([0x0a, 0x02, 0x0b, 0x01]).buffer],
+	["something that is not bytes", undefined],
+] as const) {
+	test(`protobufPartialRejection finds no rejection in ${name}`, t => {
+		t.strictEqual(protobufPartialRejection(bytes), undefined, "nothing rejected");
+		t.end();
+	});
+}
+
+test("a protobuf Queue reports a partial success of each signal from the response, and never resends the batch", async t => {
+	const { calls, fetch } = fetchRecorder(path => response({ bytes: path === "/v1/logs" ? rejectedTooOld(2) : Uint8Array.from([0x0a, 0x02, 0x08, 0x01]).buffer }));
+	const sink = reportSink();
+	const queue = new Queue({ clock: fakeClock(), fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: "http/protobuf", report: sink.report });
+
+	queue.enqueue(resourceLogsOf("a"));
+	queue.enqueue(resourceSpansOf("b"));
+	await queue.flush();
+	t.strictEqual(calls.length, 2, "one send each");
+	t.deepEqual(sink.lines, [
+		{ error: "too old", items: 1, msg: "OTLP export partially rejected", path: "/v1/logs", rejected: 2, status: 200, url: "http://127.0.0.1:4318/v1/logs" },
+		{ items: 1, msg: "OTLP export partially rejected", path: "/v1/traces", rejected: 1, status: 200, url: "http://127.0.0.1:4318/v1/traces" },
+	], "the count and the collector's message");
+	t.end();
+});
+
+test("a protobuf Queue doesn't read a partialSuccess from a JSON-shaped response", async t => {
 	const { fetch } = fetchRecorder(() => response({ json: { partialSuccess: { errorMessage: "bad record", rejectedLogRecords: 1 } } }));
 	const sink = reportSink();
 	const queue = new Queue({ clock: fakeClock(), fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: "http/protobuf", report: sink.report });
 
 	queue.enqueue(resourceLogsOf("a"));
 	await queue.flush();
-	t.deepEqual(sink.lines, [], "a protobuf response is binary, so nothing is reported");
+	t.deepEqual(sink.lines, [], "a protobuf response is read as bytes, so nothing is reported");
 	t.end();
 });
 

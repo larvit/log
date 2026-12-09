@@ -2,7 +2,7 @@ import type { Clock, TimerHandle } from "../../primitives/clock.ts";
 import { encodeBatch, KEEPALIVE_MAX_BYTES, type QueuedItem, utf8Length } from "./batch.ts";
 import { type EndpointConf, otlpPath, plainHttpWarnings, requestHeaders, resolveEndpoint } from "./endpoint.ts";
 import { type Metadata, withoutUndefined } from "../../primitives/metadata.ts";
-import { partialRejection, retryAfter, type SendFailure, statusFailure } from "./response.ts";
+import { partialRejection, protobufPartialRejection, retryAfter, type SendFailure, statusFailure } from "./response.ts";
 import { stringField } from "../../primitives/field-reads.ts";
 
 const OTLP_EXPORT_TIMEOUT_MS = 3000;
@@ -93,7 +93,7 @@ export class OtlpSender {
 				return { ...rejected, ...retryAfter(res, this.conf.clock.now()) };
 			}
 
-			const rejection = this.protobuf ? undefined : partialRejection(answer);
+			const rejection = (this.protobuf ? protobufPartialRejection : partialRejection)(answer);
 
 			if (rejection) {
 				this.report("OTLP export partially rejected", { ...this.describe(batch, { message: rejection.message, status: res.status }), rejected: rejection.rejected });

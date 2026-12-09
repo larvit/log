@@ -160,6 +160,10 @@ change in your code, now or before 3.0.0.
   Collector's own exporters do. The `retryInMs` of each `OTLP export failed, will retry` line names
   the wait. A browser app reads the header only where the collector lists `Retry-After` in its
   CORS `exposed_headers`.
+- **Report a partially rejected batch under `http/protobuf` as under `http/json`.** The export queue
+  now reads a protobuf response's `partialSuccess`, where it counted such a batch as delivered, and
+  writes `OTLP export partially rejected` with `rejected` and the collector's message as `error`. The
+  batch is not resent.
 
 ## v2.6.1
 

@@ -757,3 +757,23 @@ readers seated from README → Audience chose the method's name and shape.
 
 Serves README → Goals #4 and #6. Valid while this library writes no `tracestate` member of its own,
 such as OpenTelemetry's `ot=th:` sampling threshold.
+
+## A protobuf response's `partialSuccess` is read by a small decoder that skips what it doesn't know
+
+2026-12-09, the implementing agent, under the plan item that reports a protobuf export's
+`partialSuccess`: `otlp/send/response.ts` reads field 1 of the response, then its rejected count
+(field 1) and message (field 2), which are the same numbers in `ExportLogsPartialSuccess` and
+`ExportTracePartialSuccess` in the OTLP proto defs (v1). It skips a field it doesn't know by its wire
+type, so a field a later proto adds doesn't hide the count, and it reads a message that ends short as
+far as it goes, since a rejected count is worth reporting even from a damaged response. It decodes the
+message with `decodeURIComponent` over the bytes, not `TextDecoder`: Hermes lacks it, and README →
+Audience → Runtimes doesn't require it. Message bytes that aren't UTF-8 drop the message and keep the
+count.
+
+The decoder took `index.js` from 14428 to 14659 bytes gzipped (`gzip -9`, the repo's image), over the
+13312 bytes of "`index.js` is budgeted at 13 KB gzipped", which the build was already over. Goals #6, correct OTLP, is a maintain
+goal and holds whatever it does for #5: a protobuf export that counts a rejected batch as delivered
+loses telemetry without a word, and the JSON transport already reports it. A decoder of the count
+alone would lose the collector's reason, which the JSON report carries.
+
+Serves README → Goals #6. Valid while the OTLP response messages keep these field numbers.
