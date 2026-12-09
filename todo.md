@@ -10,7 +10,6 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
@@ -54,36 +53,6 @@
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
 ## Details
-
-### 01a256c9-99f1-7242-b5d9-b680b714e2aa. Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.
-
-PR #194, Renovate's bump to `typescript` 7.0.2, fails only its Lint job: `@typescript-eslint/eslint-plugin`
-8.61.1, which `@larvit/eslint-config-typescript-esm` pulls in, takes `typescript` `>=4.8.4 <6.1.0`.
-typescript-eslint is built on the compiler's JavaScript API, which the Go port in TypeScript 7 does
-not offer the same way, so the block lasts until typescript-eslint catches up. Oxlint runs its
-type-aware rules through `tsgolint`, built on typescript-go, the compiler TypeScript 7 is.
-
-The maintainer chose oxlint on 2026-12-08, and asked that the rules come as a package other projects
-use the way they use `@larvit/eslint-config-typescript-esm` today: a sibling package in its own repo,
-say `@larvit/oxlint-config-typescript-esm`, carrying every rule the eslint config sets. A rule oxlint
-has no equivalent for is listed in that package's README, with what replaces it or why none does.
-
-This repo's own additions move too: the two `perfectionist/sort-imports` settings in
-`eslint.config.js`, by oxlint's JS plugin support or an equivalent rule, so an import still sorts on
-its first binding. The item is done when `npm run lint` runs oxlint from the new package, eslint and
-its plugins leave `package.json`, the same files lint clean, and PR #194's Lint job passes.
-
-The new package's repo and this repo's oxlint config file name are not predictable; `.oxlintrc.json` stands in for the latter.
-The change deletes `eslint.config.js`.
-Touches:
-
-- `.oxlintrc.json`
-- `eslint.config.js`
-- `package.json`: lines 10-23 (small), lines 24-36 (small)
-- `package-lock.json`
-- `.github/workflows/push.yaml`: `Lint` (small)
-- `README.md`: `## Development` (small)
-- `AGENTS.md`: `## Working here` (small)
 
 ### 01a25764-fa5d-764a-b786-53fb7e8b633b. Lower the reading cost of the files a chunk reads most before its first commit.
 
