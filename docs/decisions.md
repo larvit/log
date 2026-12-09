@@ -652,8 +652,8 @@ you reach for first.
 
 2026-12-09, the implementing agent: the protobuf `partialSuccess` decoder (`otlp/send/response.ts`)
 ships over the budget. `npm run build`, then `gzip -9 -c index.js | wc -c` in the repo's container
-image, gave 14428 bytes at `1434501`, which this branched from, and 14659 with the decoder. Goals #6,
-correct OTLP, is a maintain goal and holds whatever it does for #5: a protobuf export that counts a
+image, gave 14428 bytes at `1434501`, which this branched from, and 14679 with the decoder. Goals #6,
+correct OTLP, is a maintain goal and holds whatever the decoder costs #5: a protobuf export that counts a
 rejected batch as delivered loses telemetry without a word, and the JSON transport already reports it.
 
 ## A retried batch may deliver a log record twice
@@ -764,7 +764,7 @@ readers seated from README → Audience chose the method's name and shape.
 Serves README → Goals #4 and #6. Valid while this library writes no `tracestate` member of its own,
 such as OpenTelemetry's `ot=th:` sampling threshold.
 
-## A protobuf response's `partialSuccess` is read by a small decoder that skips an unknown field by its wire type
+## A protobuf response's `partialSuccess` is read by a small decoder of two fields
 
 2026-12-09, the implementing agent, under the plan item that reports a protobuf export's
 `partialSuccess`: `otlp/send/response.ts` reads field 1 of the response, then its rejected count
