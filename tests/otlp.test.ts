@@ -2282,6 +2282,8 @@ for (const [name, bytes] of [
 	["a partial success with no count", Uint8Array.from([0x0a, 0x03, 0x12, 0x01, 0x78]).buffer],
 	["a message cut short", Uint8Array.from([0x0a, 0x0b, 0x08]).buffer],
 	["a wire type that doesn't exist", Uint8Array.from([0x0a, 0x02, 0x0b, 0x01]).buffer],
+	["a count after a wire type that doesn't exist", Uint8Array.from([0x0a, 0x03, 0x0b, 0x08, 0x05]).buffer],
+	["a count after a wire type that doesn't exist and four more bytes", Uint8Array.from([0x0a, 0x07, 0x0b, 0x01, 0x02, 0x03, 0x04, 0x08, 0x05]).buffer],
 	["something that is not bytes", undefined],
 ] as const) {
 	test(`protobufPartialRejection finds no rejection in ${name}`, t => {
