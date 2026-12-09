@@ -561,8 +561,8 @@ items.
 | `retryDelayMs` | `number` | `1000` | Delay before the first retry; doubles per consecutive failure, capped at 30 s. After a 429 or 503, the queue waits a longer `Retry-After` instead, up to the same 30 s; see below. |
 | `storage` | `QueueStorage` | none | Persists the queue, see above. |
 
-A send has a 3 s timeout. Any 2xx is success; a JSON response whose `partialSuccess` has a rejected
-count is reported with the count and the collector's message, and the batch is not resent. A network
+A send has a 3 s timeout. Any 2xx is success; a response whose `partialSuccess` has a rejected
+count, JSON or protobuf, is reported with the count and the collector's message, and the batch is not resent. A network
 error, timeout, 408, 429 or 5xx keeps the batch for retry; any other non-2xx drops it, a 401 or 403
 reported as `OTLP export unauthorized, batch dropped`.
 

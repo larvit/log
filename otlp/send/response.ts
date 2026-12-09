@@ -45,3 +45,68 @@ export function partialRejection(body: unknown): { message?: string, rejected: n
 
 	return rejected > 0 ? { message: stringField(partial, "errorMessage"), rejected } : undefined;
 }
+
+// A protobuf message's fields by number: a varint's value or a length-delimited field's bytes, the last of a repeated
+// field winning. A field of another wire type is skipped, and a message that ends short or isn't one reads as far as it goes.
+function protobufFields(bytes: Uint8Array): Map<number, number | Uint8Array> {
+	const fields = new Map<number, number | Uint8Array>();
+	let pos = 0;
+	const varint = (): number => {
+		let value = 0;
+		let scale = 1;
+		let byte: number;
+
+		do {
+			byte = bytes[pos++];
+			value += (byte & 0x7f) * scale;
+			scale *= 128;
+		} while (byte & 0x80);
+
+		return value;
+	};
+
+	while (pos < bytes.length) {
+		const tag = varint();
+		const wireType = tag & 7;
+		const fieldNo = tag >> 3;
+
+		if (wireType === 0) {
+			fields.set(fieldNo, varint());
+		} else if (wireType === 2) {
+			const length = varint();
+
+			fields.set(fieldNo, bytes.subarray(pos, pos + length));
+			pos += length;
+		} else if (wireType === 1) {
+			pos += 8;
+		} else if (wireType === 5) {
+			pos += 4;
+		} else {
+			break;
+		}
+	}
+
+	return fields;
+}
+
+// OTLP partialSuccess in a protobuf response, `body` the bytes of an ExportLogsServiceResponse or an
+// ExportTraceServiceResponse. Both put the partial success in field 1, its rejected count in field 1 and its
+// message in field 2. The message is decoded without TextDecoder, which React Native's Hermes lacks.
+export function protobufPartialRejection(body: unknown): { message?: string, rejected: number } | undefined {
+	const partial = protobufFields(new Uint8Array(body as ArrayBuffer)).get(1);
+
+	if (typeof partial !== "object") return undefined;
+
+	const fields = protobufFields(partial);
+	const rejected = fields.get(1);
+	const text = fields.get(2);
+	let message: string | undefined;
+
+	try {
+		message = typeof text === "object" ? decodeURIComponent(Array.from(text, byte => `%${(byte + 256).toString(16).slice(1)}`).join("")) : undefined;
+	} catch {
+		// A message that isn't UTF-8 is left out; the count is still reported.
+	}
+
+	return typeof rejected === "number" && rejected > 0 ? { message, rejected } : undefined;
+}
