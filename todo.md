@@ -16,7 +16,6 @@
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
 | 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
-| 01a256c9-99f1-7242-b5d9-b66043067f7d | 2.7.0 |  | defect | **Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.** | 2 | 1 | 2 | 3 | 3 | 3 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b658c15ae5ef | 2.7.0 |  |  | **Report a protobuf export's `partialSuccess` as the JSON transport does.** | 2 | 1 | 2 | 3 | 4 | 2 by 4 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
@@ -158,20 +157,6 @@ Touches:
 - `tests/otlp.test.ts`
 - `tests/otel-adapter.test.ts`
 - `tests/protobuf-decode.ts`
-
-### 01a256c9-99f1-7242-b5d9-b66043067f7d. Check each persisted or enqueued payload's shape, so one corrupt item never drops its batch.
-
-`isOtlpPayload` checks the top-level array only; `mergePayloads` then throws and every valid record
-merged with it is lost, on the offline phone path. Principle: Validate data and build DTOs as early
-as possible.
-
-Touches:
-
-- `otlp/payloads.ts`: `isOtlpPayload`
-- `otlp/queue/queue-storage.ts`: `parseStoredPayloads`
-- `otlp/queue/queue.ts`: `Queue.enqueue` (small)
-- `README.md`: `## Queue exports` (small)
-- `tests/otlp.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b658c15ae5ef. Report a protobuf export's `partialSuccess` as the JSON transport does.
 
