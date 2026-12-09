@@ -10,7 +10,6 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 01a256c9-99f1-7242-b5d9-b6578e161d5a | 2.7.0 |  | question | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b680b714e2aa | 2.7.0 |  | owner | **Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.** | 2 | 1 | 2 | 3 | 5 | code health by 4 | 3.1 |
 | 01a25764-fa5d-764a-b786-53fb7e8b633b | 2.7.0 |  |  | **Lower the reading cost of the files a chunk reads most before its first commit.** | 2 | 2 | 1 | 3 | 4 | code health by 3 | 2.7 |
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
@@ -47,6 +46,7 @@
 | 01a256c9-99f1-7242-b5d9-b678c51d00fe | 3.0.0 |  |  | **Give the redaction sentinel its own name — `REDACTED by @larvit/log` or similar.** | 1 | 1 | 2 | 2 | 2 | 1 by 3 | 1.1 |
 | 01a256c9-99f1-7242-b5d9-b679291d3298 | 3.0.0 |  |  | **Merge a child's `context` per key with the parent's, as `clone()` does.** | 2 | 1 | 2 | 3 | 3 | 4 by 5 | 1.1 |
 | 01a257b8-0022-7743-bb0f-4e46bcb7b0b4 | 3.0.0 |  | decision | **Default an export queue's `report` to `console.warn`, so its failure lines read as warnings.** | 1 | 1 | 2 | 2 | 1 | 1 by 2 | 1.0 |
+| 01a256c9-99f1-7242-b5d9-b6578e161d5a | 3.0.0 | 01a256c9-99f1-7242-b5d9-b67a67d15e53 |  | **Export span events.** | 3 | 1 | 2 | 4 | 5 | 2 by 6 | 1.0 |
 | 01a257d8-7335-7205-9db1-f9f0f923e6ff | 3.0.0 |  |  | **Record `log.fetch`'s `http.request.method` and `error.type` as HTTP semconv does: `_OTHER` for an unknown method, and the status code on a 4xx or 5xx response.** | 2 | 1 | 2 | 3 | 3 | 2 by 4 | 1.0 |
 | 01a256c9-99f1-7242-b5d9-b67ceb99c89c | 3.0.0 |  | decision | **Export OTLP metrics from instruments that aggregate for the caller.** | 3 | 2 | 2 | 5 | 8 | 2 by 7 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 |  | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
@@ -54,42 +54,6 @@
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
 ## Details
-
-### 01a256c9-99f1-7242-b5d9-b6578e161d5a. Export span events.
-
-Question for the maintainer, 2026-12-09: does this item move to 3.0.0?
-
-Exporting an event puts it in `OtlpSpan.events`, which is typed `[]`. That type is read on
-`log.span` and handed to a custom `OtlpQueue` inside an `OtlpSpanPayload`, and README → Audience
-lets only a major widen what such a key holds. docs/decisions.md → "The OpenTelemetry adapter
-exports a span through the `Log` handed to `runWithLog`, redacted as a `log.fetch` span is" rules
-on that ground that an event is left out and counted until a major. A second field that carries
-events beside the empty `events` would be the worse shape README → Audience makes wait for the major.
-
-The bytes need a ruling too: `index.js` measures 14428 bytes against its 13312 budget
-(docs/decisions.md → "`index.js` is budgeted at 13 KB gzipped"), and events add a payload shape,
-a shape check and a protobuf message to it.
-
-Recommended: move it to 3.0.0, blocked by 01a256c9-99f1-7242-b5d9-b67a67d15e53, which moves the OTLP
-types inside the OTLP transport.
-
-A reader expects to find the exception on an errored span, and the OTLP shape carries a
-dropped-count we would owe them.
-
-The change also touches `primitives/transport-span.ts` and `otlp/payload-shape.ts`, which the list
-below lacks.
-
-Touches:
-
-- `otlp/payloads.ts`: `OtlpSpan` (small)
-- `otlp/protobuf.ts`: `encodeOtlpSpanPayload`
-- `tracing/spans.ts`: `SpanEnd` (small), `spanEnd`
-- `log/log.ts`: `Log.end` (small)
-- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan.addEvent`, `RecordedSpan.recordException`
-- `README.md`: `## Group logs into a trace` (small), `## Export what OpenTelemetry instrumentation records` (small)
-- `tests/otlp.test.ts`
-- `tests/otel-adapter.test.ts`
-- `tests/protobuf-decode.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b680b714e2aa. Lint with oxlint instead of eslint, from a `@larvit` oxlint config package carrying the rules `@larvit/eslint-config-typescript-esm` sets, so TypeScript 7 can land.
 
@@ -475,6 +439,36 @@ fault that leaves the app working a warning, as a failed or dropped export does.
 `console.warn`. The change takes `MIGRATION.md`'s entry, which README → Audience asks of a break.
 Principle: `logging.md`, Levels. `docs/decisions.md` → "The six levels and the console's `stderr`
 stay, and an export queue's `report` defaults to `console.warn` from 3.0.0" holds the reasoning.
+
+### 01a256c9-99f1-7242-b5d9-b6578e161d5a. Export span events.
+
+A reader expects to find the exception on an errored span, and the OTLP shape carries a
+dropped-count we would owe them.
+
+The maintainer moved this item from 2.7.0 to 3.0.0 on 2026-12-09, for two reasons. Exporting an
+event puts it in `OtlpSpan.events`, which is typed `[]`. That type is read on `log.span` and handed
+to a custom `OtlpQueue` inside an `OtlpSpanPayload`, and README → Audience lets only a major widen
+what such a key holds. The bytes are the second reason: `index.js` measured 14428 bytes against its
+13312 budget (docs/decisions.md → "`index.js` is budgeted at 13 KB gzipped"), and events add a
+payload shape, a shape check and a protobuf message to it.
+
+It is blocked by 01a256c9-99f1-7242-b5d9-b67a67d15e53, which moves the OTLP types inside the OTLP
+transport.
+
+The change also touches `primitives/transport-span.ts` and `otlp/payload-shape.ts`, which the list
+below lacks.
+
+Touches:
+
+- `otlp/payloads.ts`: `OtlpSpan` (small)
+- `otlp/protobuf.ts`: `encodeOtlpSpanPayload`
+- `tracing/spans.ts`: `SpanEnd` (small), `spanEnd`
+- `log/log.ts`: `Log.end` (small)
+- `opentelemetry-adapter/recorded-span.ts`: `RecordedSpan.addEvent`, `RecordedSpan.recordException`
+- `README.md`: `## Group logs into a trace` (small), `## Export what OpenTelemetry instrumentation records` (small)
+- `tests/otlp.test.ts`
+- `tests/otel-adapter.test.ts`
+- `tests/protobuf-decode.ts`
 
 ### 01a257d8-7335-7205-9db1-f9f0f923e6ff. Record `log.fetch`'s `http.request.method` and `error.type` as HTTP semconv does: `_OTHER` for an unknown method, and the status code on a 4xx or 5xx response.
 
