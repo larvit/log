@@ -630,7 +630,7 @@ doesn't cost an item. The error goes to a `flush()` waiting on the round it stop
 
 Valid while the clock and the console sinks are injectable.
 
-## `index.js` is budgeted at 13 KB gzipped
+## `index.js` is budgeted at 20 KB gzipped
 
 2026-12-08, the implementing agent, under the plan item that let it shrink the build or restate
 the budget: README → Footprint budgets `index.js` at 13 KB gzipped, 13312 bytes, where it said
@@ -655,6 +655,14 @@ ships over the budget. `npm run build`, then `gzip -9 -c index.js | wc -c` in th
 image, gave 14428 bytes at `1434501`, which this branched from, and 14679 with the decoder. Goals #6,
 correct OTLP, is a maintain goal and holds whatever the decoder costs #5: a protobuf export that counts a
 rejected batch as delivered loses telemetry without a word, and the JSON transport already reports it.
+
+2026-12-09, the maintainer: README → Footprint budgets `index.js` at 20 KB gzipped, 20480 bytes,
+where it said 13 KB, and this heading says so. The build measures 14.3 to 14.7 KB, so the check in
+`npm run test-footprint` passes with about 5.8 KB to spare, and a feature that wants those bytes
+still argues for them. The 13 KB figure had the build over budget on purpose, and that failed `Gate`
+on `main` and on every other pull request. Serves README → Goals #2, which outranks #5. Valid until
+3.0.0, where `todo.md` item 01a2571e-dc59-77b4-8c3d-c645a338d135 measures `index.js` again and
+tightens the budget.
 
 ## A retried batch may deliver a log record twice
 

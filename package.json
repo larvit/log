@@ -15,6 +15,7 @@
     "lint-fix": "oxlint --fix --report-unused-disable-directives oxlint.config.ts index.ts otel.ts credentials e2e-tests log opentelemetry-adapter otlp primitives release-tooling tracing tests",
     "measure-queue-save": "node release-tooling/measure-queue-save-in-playwright.mjs",
     "test": "node release-tooling/gate.mjs",
+    "test-footprint": "node --test release-tooling/footprint-budgets.test.mjs && node --expose-gc release-tooling/footprint.mjs",
     "test-mutation": "docker run --rm --memory 4g --memory-swap 4g \"$(docker build -q .)\" npx stryker run",
     "test-node": "node release-tooling/test-node.mjs"
   },

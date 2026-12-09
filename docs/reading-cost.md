@@ -1170,3 +1170,13 @@ Read most (opens and searches):
 - `release-tooling/build-tests.mjs` 1
 
 ## Reading cost reset, 2026-12-09T06:57:25Z
+
+## Reading cost, chunk 1d896f962286, finished 2026-12-09T07:02:09Z
+
+61130 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `AGENTS.md` 2
+- `README.md` 2
+- `docs/reading-cost.md` 2
