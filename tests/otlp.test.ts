@@ -2254,8 +2254,8 @@ test("Queue posts each batch", async t => {
 	t.end();
 });
 
-// An ExportLogsServiceResponse or ExportTraceServiceResponse: field 1, the partial success, holding field 1's
-// varint count and field 2's message, as the OTLP proto defs lay them out. The tag bytes are 0x0a, 0x08 and 0x12.
+// A response's partial success, as the OTLP proto defs lay it out. The tag bytes 0x0a, 0x08 and 0x12 are field 1
+// holding bytes, field 1 holding a varint and field 2 holding bytes.
 const TOO_OLD = [0x74, 0x6f, 0x6f, 0x20, 0x6f, 0x6c, 0x64];
 const rejectedTooOld = (count: number) => Uint8Array.from([0x0a, 0x0b, 0x08, count, 0x12, 0x07, ...TOO_OLD]).buffer;
 
@@ -2281,9 +2281,9 @@ for (const [name, bytes] of [
 	["a partial success of zero rejected", Uint8Array.from([0x0a, 0x02, 0x08, 0x00]).buffer],
 	["a partial success with no count", Uint8Array.from([0x0a, 0x03, 0x12, 0x01, 0x78]).buffer],
 	["a message cut short", Uint8Array.from([0x0a, 0x0b, 0x08]).buffer],
-	["a wire type that doesn't exist", Uint8Array.from([0x0a, 0x02, 0x0b, 0x01]).buffer],
-	["a count after a wire type that doesn't exist", Uint8Array.from([0x0a, 0x03, 0x0b, 0x08, 0x05]).buffer],
-	["a count after a wire type that doesn't exist and four more bytes", Uint8Array.from([0x0a, 0x07, 0x0b, 0x01, 0x02, 0x03, 0x04, 0x08, 0x05]).buffer],
+	["a group", Uint8Array.from([0x0a, 0x02, 0x0b, 0x01]).buffer],
+	["a count after a group, where the read ends", Uint8Array.from([0x0a, 0x03, 0x0b, 0x08, 0x05]).buffer],
+	["a count after a group and four bytes, where the read ends", Uint8Array.from([0x0a, 0x07, 0x0b, 0x01, 0x02, 0x03, 0x04, 0x08, 0x05]).buffer],
 	["something that is not bytes", undefined],
 ] as const) {
 	test(`protobufPartialRejection finds no rejection in ${name}`, t => {
@@ -2295,12 +2295,15 @@ for (const [name, bytes] of [
 test("a protobuf Queue reports a partial success of each signal from the response, and never resends the batch", async t => {
 	const { calls, fetch } = fetchRecorder(path => response({ bytes: path === "/v1/logs" ? rejectedTooOld(2) : Uint8Array.from([0x0a, 0x02, 0x08, 0x01]).buffer }));
 	const sink = reportSink();
-	const queue = new Queue({ clock: fakeClock(), fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: "http/protobuf", report: sink.report });
+	const clock = fakeClock();
+	const queue = new Queue({ clock, fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", otlpProtocol: "http/protobuf", report: sink.report });
 
 	queue.enqueue(resourceLogsOf("a"));
 	queue.enqueue(resourceSpansOf("b"));
 	await queue.flush();
-	t.strictEqual(calls.length, 2, "one send each");
+	await clock.advance(60000);
+	await queue.flush();
+	t.strictEqual(calls.length, 2, "one send each, and no resend after the backoff");
 	t.deepEqual(sink.lines, [
 		{ error: "too old", items: 1, msg: "OTLP export partially rejected", path: "/v1/logs", rejected: 2, status: 200, url: "http://127.0.0.1:4318/v1/logs" },
 		{ items: 1, msg: "OTLP export partially rejected", path: "/v1/traces", rejected: 1, status: 200, url: "http://127.0.0.1:4318/v1/traces" },
@@ -2315,7 +2318,7 @@ test("a protobuf Queue doesn't read a partialSuccess from a JSON-shaped response
 
 	queue.enqueue(resourceLogsOf("a"));
 	await queue.flush();
-	t.deepEqual(sink.lines, [], "a protobuf response is read as bytes, so nothing is reported");
+	t.deepEqual(sink.lines, [], "the queue reads a protobuf response as bytes, never as JSON, so nothing is reported");
 	t.end();
 });
 
