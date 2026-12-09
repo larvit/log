@@ -2265,6 +2265,7 @@ for (const [name, bytes, expected] of [
 	["a count over one varint byte", Uint8Array.from([0x0a, 0x03, 0x08, 0xac, 0x02]).buffer, { message: undefined, rejected: 300 }],
 	["a message in two-byte characters", Uint8Array.from([0x0a, 0x07, 0x08, 0x02, 0x12, 0x03, 0xc3, 0xa5, 0x21]).buffer, { message: "å!", rejected: 2 }],
 	["a length past the end, as far as it goes", Uint8Array.from([0x0a, 0x7f, 0x08, 0x01]).buffer, { message: undefined, rejected: 1 }],
+	["a message sent as a varint", Uint8Array.from([0x0a, 0x04, 0x08, 0x01, 0x10, 0x05]).buffer, { message: undefined, rejected: 1 }],
 	["a message that is not UTF-8", Uint8Array.from([0x0a, 0x06, 0x08, 0x02, 0x12, 0x02, 0xc3, 0x28]).buffer, { message: undefined, rejected: 2 }],
 	["fields it doesn't know, of each wire type, among the ones it does", Uint8Array.from([
 		0x10, 0x01, 0x0a, 0x1b, 0x18, 0x05, 0x21, 1, 2, 3, 4, 5, 6, 7, 8, 0x08, 0x04, 0x2d, 1, 2, 3, 4, 0x12, 0x01, 0x78, 0x32, 0x02, 0x01, 0x02, 0x40, 0x07,
@@ -2280,6 +2281,7 @@ for (const [name, bytes] of [
 	["a body with no bytes", new ArrayBuffer(0)],
 	["a partial success of zero rejected", Uint8Array.from([0x0a, 0x02, 0x08, 0x00]).buffer],
 	["a partial success with no count", Uint8Array.from([0x0a, 0x03, 0x12, 0x01, 0x78]).buffer],
+	["a count sent as bytes", Uint8Array.from([0x0a, 0x03, 0x0a, 0x01, 0x05]).buffer],
 	["a message cut short", Uint8Array.from([0x0a, 0x0b, 0x08]).buffer],
 	["a group", Uint8Array.from([0x0a, 0x02, 0x0b, 0x01]).buffer],
 	["a count after a group, where the read ends", Uint8Array.from([0x0a, 0x03, 0x0b, 0x08, 0x05]).buffer],
