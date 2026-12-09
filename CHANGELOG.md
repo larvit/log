@@ -116,17 +116,17 @@ change in your code, now or before 3.0.0.
   redacts more: `https://[` nested nine urls deep was exported as written.
 - **`log.fetch` leaves a `Request` object untraced and passes it to the platform whole.** Before, a browser recorded a span for a url made of the page's address and `[object Request]`. Pass a `string` or a `URL` to have the call traced.
 - **Hand a `Log` the `fetch` it sends through, with the new `fetch` option.** `log.fetch` and the queue built from `otlpHttpBaseURI` send with it, and a child and a clone inherit it. A `Log` handed none still sends through the global `fetch`, read at each call, so a polyfill installed later still wins. See README → Options.
-- **A queue's `clock` whose `setTimeout` or `clearTimeout` throws no longer throws out of `log.info`, and the throw costs no item.**
+- **A queue's `clock` whose `setTimeout` or `clearTimeout` throws no longer throws out of `log.info`, and the throw doesn't cost an item.**
   A send it stops is retried. A `flush()` whose round it stops rejects with the error instead of
   throwing it. Otherwise the queue reports "OTLP queue clock threw, queued items are kept" through
-  `report`. A `setTimeout` that keeps throwing sends nothing, so items queue until `maxItems` drops
-  the oldest. Before, the throw reached the app through the level method or a timer,
-  lost the batch being sent, and, while the queue restored its saved payloads, failed every flush.
+  `report`. A `setTimeout` that keeps throwing stops every send, so items queue until `maxItems`
+  drops the oldest. Before, the throw reached the app through the level method or a timer, lost the
+  batch being sent, and, while the queue restored its saved payloads, failed every flush.
 - **A malformed payload costs only itself, never the batch it would be sent in.** The queue checks
   each payload loaded from `storage` or handed to `enqueue` against the shape this library builds,
   drops one that doesn't match, and reports it through `report`. Before, a payload holding a broken
-  log record or span was queued, and its whole batch failed to encode, or the collector rejected it,
-  and was dropped; and one malformed item in `storage` discarded every stored payload.
+  log record or span was queued, and the whole batch it joined was dropped, since the batch failed to
+  encode or the collector rejected it. A stored item of no known kind discarded every stored payload.
 - **CI runs the browser suite in Firefox and WebKit as well as Chromium.** README → Runtimes now says so; no library code changed.
 - **A `stdout`, `stderr` or `clock.now()` that throws no longer throws out of `log.info` and the
   other level methods.** A sink that throws loses its line, and a `clock` whose `now()` throws loses

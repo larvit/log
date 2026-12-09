@@ -11,9 +11,10 @@ const uint = (value: unknown) => Number.isSafeInteger(value) && Number(value) >=
 const nanos = (value: unknown) => typeof value === "string" && /^\d+$/.test(value);
 // This library sends no span events or links.
 const empty = (value: unknown) => Array.isArray(value) && value.length === 0;
-// An id is hex of OTLP's length for it, in bytes: a receiver rejects the whole request over one that isn't.
+// An id is hex, two characters per byte of its OTLP length; a receiver rejects the whole request over one that isn't.
 const id = (bytes: number) => (value: unknown) => typeof value === "string" && new RegExp(`^[0-9a-f]{${bytes * 2}}$`, "i").test(value);
-// Where an id may be left out, it may also be empty, which both encoders send as no id.
+// Where an id may be left out, it may also be empty: the protobuf encoder leaves it out, and a receiver reads JSON's "" as
+// no id.
 const idOrEmpty = (bytes: number) => (value: unknown) => value === "" || id(bytes)(value);
 const attributes: Shape = [{ key: string, value: { stringValue: string } }];
 const scope: Shape = { name: string, "version?": string };
