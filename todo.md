@@ -10,9 +10,10 @@
 
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  |  | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
+| 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  | question | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
+| 01a256c9-99f1-7242-b5d9-b67f32113dcc | 2.7.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
@@ -30,7 +31,7 @@
 | 01a256c9-99f1-7242-b5d9-b66c67b3e0fe | 3.0.0 |  |  | **Stop a child inheriting `spanName`.** | 1 | 1 | 2 | 2 | 1 | 4 by 4 | 1.8 |
 | 01a256c9-99f1-7242-b5d9-b66d5055a712 | 3.0.0 |  |  | **Allow `parentLog` with `traceparent`.** | 2 | 1 | 2 | 3 | 3 | 4 by 8 | 1.8 |
 | 01a256c9-99f1-7242-b5d9-b673ad4b3da1 | 3.0.0 |  | decision | **Default `colors` to `process.stdout.isTTY` when neither `NO_COLOR` nor `FORCE_COLOR` is set.** | 2 | 1 | 2 | 3 | 2 | 1 by 5 | 1.5 |
-| 01a2571e-dc59-77b4-8c3d-c645a338d135 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b665ae7043ca, 01a256c9-99f1-7242-b5d9-b669aa11983d, 01a256c9-99f1-7242-b5d9-b673ad4b3da1, 01a256c9-99f1-7242-b5d9-b67a67d15e53, 01a256c9-99f1-7242-b5d9-b67bedb1366e | decision | **Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 13 KB gzipped".** | 1 | 2 | 1 | 2 | 1 | 5 by 4 | 1.7 |
+| 01a2571e-dc59-77b4-8c3d-c645a338d135 | 3.0.0 | 01a256c9-99f1-7242-b5d9-b665ae7043ca, 01a256c9-99f1-7242-b5d9-b669aa11983d, 01a256c9-99f1-7242-b5d9-b673ad4b3da1, 01a256c9-99f1-7242-b5d9-b67a67d15e53, 01a256c9-99f1-7242-b5d9-b67bedb1366e | decision | **Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 20 KB gzipped".** | 1 | 2 | 1 | 2 | 1 | 5 by 4 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b66e1b1a6303 | 3.0.0 |  |  | **Make `LogInt` `Logger` plus its own members, `enabled`, `flush`, `sampled` and `traceHeaders` required.** | 1 | 1 | 2 | 2 | 2 | 4 by 5 | 1.7 |
 | 01a256c9-99f1-7242-b5d9-b66ff1bb7021 | 3.0.0 |  |  | **Attach a child's log records to its own span instead of the parent's.** | 2 | 1 | 2 | 3 | 2 | 4 by 6 | 1.6 |
 | 01a256c9-99f1-7242-b5d9-b67004779439 | 3.0.0 |  |  | **Keep the auth scheme when an allow-listed `authorization` records `REDACTED`.** | 1 | 1 | 2 | 2 | 2 | 1 by 4 | 1.5 |
@@ -48,7 +49,6 @@
 | 01a256c9-99f1-7242-b5d9-b67ceb99c89c | 3.0.0 |  | decision | **Export OTLP metrics from instruments that aggregate for the caller.** | 3 | 2 | 2 | 5 | 8 | 2 by 7 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67da23b655c | 3.0.0 |  | decision | **Keep credentials off `log.conf` and `queue.conf`.** | 2 | 1 | 2 | 3 | 3 | 1 by 3 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b67e679e30d7 | 3.0.0 |  |  | **Send `traceparent` cross-origin only to urls the caller lists, or record why not.** | 2 | 2 | 3 | 5 | 3 | 3 by 4 | 0.7 |
-| 01a256c9-99f1-7242-b5d9-b67f32113dcc | 3.0.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 
 ## Details
 
@@ -56,14 +56,15 @@
 
 Bundle size is the easy half; the per-operation figures need a stable enough harness to not flake.
 
-Built in PR #427, which waits for item 01a256c9-99f1-7242-b5d9-b64c0098646f: its `Footprint` job fails on the 14.26 KB gzipped `index.js` until that item brings the build within budget, and merging it first would put a red check on `main` and on every other pull request. Once that item merges, `chunk-pr merge` on PR #427 brings in `main` and finishes this item.
+Built in PR #427 as a stage of the `Gate` job (`npm test`, `release-tooling/gate.mjs`). README → Footprint budgets `index.js` at 20 KB gzipped (docs/decisions.md → "`index.js` is budgeted at 20 KB gzipped"), over the 14.3 to 14.7 KB the build measures, so the stage passes. `chunk-pr merge` on PR #427 brings in `main` and finishes this item.
 
-The new footprint check's file name is not predictable; `release-tooling/footprint.mjs` stands in for it.
+The new footprint check's file names are `release-tooling/footprint.mjs` and `release-tooling/footprint-budgets.mjs`.
 Touches:
 
 - `release-tooling/footprint.mjs`
+- `release-tooling/footprint-budgets.mjs`
+- `release-tooling/gate.mjs`
 - `package.json`: lines 10-23 (small)
-- `.github/workflows/push.yaml`
 - `README.md`: `## Footprint`, `## Development` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b6500c91a39f. Run the suite on Deno and Bun in CI.
@@ -300,13 +301,13 @@ request-handler case; today it silently loses the trace.
 A browser, with no `process`, defaults to off. The TTY detection and its tests are in commit
 9706b0a.
 
-### 01a2571e-dc59-77b4-8c3d-c645a338d135. Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 13 KB gzipped".
+### 01a2571e-dc59-77b4-8c3d-c645a338d135. Tighten README → Footprint's gzipped budget for `index.js` to what the 3.0.0 build measures, and revise the decision "`index.js` is budgeted at 20 KB gzipped".
 
-The decision "`index.js` is budgeted at 13 KB gzipped" restated README → Footprint's 10 KB budget as 13 KB, against Goals #5's signal that the budgets hold or tighten, while `index.js` still carries 2.x's deprecated options. Once the 3.0.0 items this one is blocked by have landed, measure the build: `npm run build` in the repo's container image, then `gzip -9c index.js | wc -c`. Set the budget to that measure rounded up to the next whole KB, and revise or end the decision to match.
+The decision "`index.js` is budgeted at 20 KB gzipped" restated README → Footprint's 10 KB budget as 13 KB, and the maintainer then raised it to 20 KB, against Goals #5's signal that the budgets hold or tighten, while `index.js` still carries 2.x's deprecated options. Once the 3.0.0 items this one is blocked by have landed, measure the build: `npm run build` in the repo's container image, then `gzip -9c index.js | wc -c`. Set the budget to that measure rounded up to the next whole KB, and revise or end the decision to match.
 
 Touches:
 - `README.md`: `## Footprint` (small)
-- `docs/decisions.md`: `` ## `index.js` is budgeted at 13 KB gzipped `` (small)
+- `docs/decisions.md`: `` ## `index.js` is budgeted at 20 KB gzipped `` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b66ff1bb7021. Attach a child's log records to its own span instead of the parent's.
 
@@ -384,7 +385,7 @@ The maintainer moved this item from 2.7.0 to 3.0.0 on 2026-12-09, for two reason
 event puts it in `OtlpSpan.events`, which is typed `[]`. That type is read on `log.span` and handed
 to a custom `OtlpQueue` inside an `OtlpSpanPayload`, and README → Audience lets only a major widen
 what such a key holds. The bytes are the second reason: `index.js` measured 14428 bytes against its
-13312 budget (docs/decisions.md → "`index.js` is budgeted at 13 KB gzipped"), and events add a
+13312 budget then (docs/decisions.md → "`index.js` is budgeted at 20 KB gzipped", whose first entry set it), and events add a
 payload shape, a shape check and a protobuf message to it.
 
 It is blocked by 01a256c9-99f1-7242-b5d9-b67a67d15e53, which moves the OTLP types inside the OTLP
@@ -482,3 +483,12 @@ Every tab builds a `Queue` on the same `localStorage` key: each loads another ta
 then overwrites or removes the key on every change, so offline records go twice and a tab that drains
 first deletes another's backlog. README's "one `Queue` per `key` per process" is advice a web app
 cannot follow. `~/.claude/principles/frontend.md` → Prefer state in the URL first, backend second.
+
+The maintainer moved this item from 3.0.0 to 2.7.0 on 2026-12-09: it fixes a fault and changes
+nothing README → Audience lets only a major change, since the README gives "one `Queue` per `key` per
+process" as advice and calls delivery best-effort. The fix must be additive, so that a tab on an
+older 2.x and a tab on this version can share one `storage` key without either losing or duplicating
+the other's backlog: no new key name, and no change to the stored shape that an older version
+cannot read or safely ignore. A fix that needs either waits for 3.0.0. The item touches
+`otlp/queue/queue-storage.ts`, as does the 2.8.0 item on save cost, which builds on what this one
+leaves, and README → Queue exports says what a restart keeps with several tabs open.

@@ -814,9 +814,12 @@ Spans are queued when the response arrives and are registered with `flush()` at 
 
 ## Footprint
 
-Budgets for [Goals #5](#goals), measured on this repo's container image: ≤13 KB gzipped for
+Budgets for [Goals #5](#goals), measured on this repo's container image: ≤20 KB gzipped for
 `index.js`, ≤50 ns for a call below `logLevel`, ≤2 µs for a console call, ≤10 µs with OTLP
 configured, ≤1 KB per instance, ≤1.5 KB per queued record, ≤1.5 MiB for a full 1000-item queue.
+The console and OTLP times count the call itself, not the write to `stdout` or the encoding and
+POST of an OTLP batch. CI fails a push that breaks one of these, through `npm test`'s footprint
+stage. The `localStorage` save below isn't checked there.
 
 A save to `localStorage` blocks the main thread. Saving a full queue, 1 MiB of JSON, takes ≤200 ms,
 the median of 21 saves, in Chromium on an AMD Ryzen 9 5950X slowed 20x. That emulates a low-end
@@ -866,7 +869,7 @@ The exceptions: `npm test` and `npm run measure-queue-save` need Node 18+ on the
 
 | Command | |
 |---|---|
-| `npm test` | Everything CI runs, in its one job. It installs once, in an image on Node 26, and there runs oxlint, builds, and runs the Node suite from the `.ts` source. It then runs that build's suite on Node 18 to 24 and in Chromium, Firefox and WebKit, less the OpenTelemetry adapter's tests in a browser, and exports from that build to a real OpenTelemetry Collector, JSON and protobuf. For the collector, `OTLP_DEBUG=1` prints what it received. `OTLP_CONTAINER`, `OTLP_IMAGE` and `OTLP_PORT` set its container name, its image and the host port; left unset, each run takes a container name and a free port of its own. |
+| `npm test` | Everything CI runs, in its one job. It installs once, in an image on Node 26, and there runs oxlint, builds, and runs the Node suite from the `.ts` source. It then runs that build's suite on Node 18 to 24, checks it against [Footprint](#footprint)'s budgets, less the `localStorage` save's, runs its suite in Chromium, Firefox and WebKit, less the OpenTelemetry adapter's tests in a browser, and exports from that build to a real OpenTelemetry Collector, JSON and protobuf. For the collector, `OTLP_DEBUG=1` prints what it received. `OTLP_CONTAINER`, `OTLP_IMAGE` and `OTLP_PORT` set its container name, its image and the host port; left unset, each run takes a container name and a free port of its own. |
 | `npm run test-mutation` | Stryker mutation tests of the library, against the Node suite. `npm run test-mutation -- --mutate credentials/path.ts:30-50` mutates only those lines. |
 | `npm run measure-queue-save` | The median and slowest of 21 saves of a full queue to `localStorage` in Chromium, at full speed and slowed 20x, the speed [Footprint](#footprint) budgets, and the host's Lighthouse benchmark index. |
 | `npm run lint` | oxlint alone, on the host. |

@@ -89,6 +89,8 @@ await stage(`Lint, build, and the suite from the source on ${NEWEST_NODE_IMAGE}`
 for (const image of OLDER_NODE_IMAGES) {
 	await stage(`The suite on ${image}`, "docker", ["run", "--rm", "--name", STAGE, ...LIMITS, ...BUILT_APP, image, "node", "release-tooling/test-node.mjs"]);
 }
+// Reads the budgets in README → Footprint, and fails where the build breaks one.
+await stage(`The footprint budgets on ${NEWEST_NODE_IMAGE}`, "docker", ["run", "--rm", "--name", STAGE, ...LIMITS, ...BUILT_APP, NEWEST_NODE_IMAGE, "npm", "run", "test-footprint"]);
 // pwuser is the image's unprivileged user: Chromium's sandbox refuses root.
 await stage("The suite in Chromium, Firefox and WebKit", "docker", ["run", "--rm", "--name", STAGE, "--init", "--ipc=host", "--user", "pwuser", ...LIMITS, ...BUILT_APP, PLAYWRIGHT_IMAGE, "node", "e2e-tests/run-browser-tests.mjs"]);
 
