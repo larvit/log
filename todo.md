@@ -94,6 +94,22 @@ Touches:
 - `e2e-tests/run-hermes-tests.mjs`
 - `README.md`: `## Development` (small)
 
+### 01a256c9-99f1-7242-b5d9-b67f32113dcc. Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.
+
+Every tab builds a `Queue` on the same `localStorage` key: each loads another tab's backlog at start,
+then overwrites or removes the key on every change, so offline records go twice and a tab that drains
+first deletes another's backlog. README's "one `Queue` per `key` per process" is advice a web app
+cannot follow. `~/.claude/principles/frontend.md` → Prefer state in the URL first, backend second.
+
+The maintainer moved this item from 3.0.0 to 2.7.0 on 2026-12-09: it fixes a fault and changes
+nothing README → Audience lets only a major change, since the README gives "one `Queue` per `key` per
+process" as advice and calls delivery best-effort. The fix must be additive, so that a tab on an
+older 2.x and a tab on this version can share one `storage` key without either losing or duplicating
+the other's backlog: no new key name, and no change to the stored shape that an older version
+cannot read or safely ignore. A fix that needs either waits for 3.0.0. The item touches
+`otlp/queue/queue-storage.ts`, as does the 2.8.0 item on save cost, which builds on what this one
+leaves, and README → Queue exports says what a restart keeps with several tabs open.
+
 ### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
 
 `docs/decisions.md` → "A `Log` and a `Queue` default their clock, and a `Log` its randomness"
@@ -476,19 +492,3 @@ announced this change (item 01a256c9-99f1-7242-b5d9-b659cfdc95c7) found this.
 OTel's browser fetch instrumentation defaults that way (`propagateTraceHeaderCorsUrls`), because the
 header preflights a cross-origin request; today `log.fetch` sends it everywhere, so narrowing it
 changes a default.
-
-### 01a256c9-99f1-7242-b5d9-b67f32113dcc. Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.
-
-Every tab builds a `Queue` on the same `localStorage` key: each loads another tab's backlog at start,
-then overwrites or removes the key on every change, so offline records go twice and a tab that drains
-first deletes another's backlog. README's "one `Queue` per `key` per process" is advice a web app
-cannot follow. `~/.claude/principles/frontend.md` → Prefer state in the URL first, backend second.
-
-The maintainer moved this item from 3.0.0 to 2.7.0 on 2026-12-09: it fixes a fault and changes
-nothing README → Audience lets only a major change, since the README gives "one `Queue` per `key` per
-process" as advice and calls delivery best-effort. The fix must be additive, so that a tab on an
-older 2.x and a tab on this version can share one `storage` key without either losing or duplicating
-the other's backlog: no new key name, and no change to the stored shape that an older version
-cannot read or safely ignore. A fix that needs either waits for 3.0.0. The item touches
-`otlp/queue/queue-storage.ts`, as does the 2.8.0 item on save cost, which builds on what this one
-leaves, and README → Queue exports says what a restart keeps with several tabs open.
