@@ -96,7 +96,7 @@ queue survives app restarts through a `storage` adapter, and a full one holds ab
 **Runtimes.** Anything with a parser that takes `?.` and working global `fetch`, `TextEncoder`,
 `btoa`, `BigInt`, `URL` and `URLSearchParams`. In a browser that means Chrome 80, Firefox 74 or
 Safari 14, or newer; an older one throws a `SyntaxError` loading `index.js`. CI proves Node 18
-to 26, Bun, Deno and current Chromium, Firefox and WebKit. React Native is supported from 0.74,
+to 26, Bun 1, Deno 2 and current Chromium, Firefox and WebKit. React Native is supported from 0.74,
 where Hermes gained `TextEncoder` and `btoa`. Its own `URL` and `URLSearchParams` throw "not
 implemented" from members this package reads, so an app that doesn't already replace them installs a polyfill, such as
 `react-native-url-polyfill`, before its code uses this package.
@@ -868,7 +868,7 @@ The exceptions: `npm test` and `npm run measure-queue-save` need Node 18+ on the
 
 | Command | |
 |---|---|
-| `npm test` | Everything CI runs, in its one job. It installs once, in an image on Node 26, and there runs oxlint, builds, and runs the Node suite from the `.ts` source. It then runs that build's suite on Node 18 to 24, Bun and Deno, checks it against [Footprint](#footprint)'s budgets, less the `localStorage` save's, runs its suite in Chromium, Firefox and WebKit, less the OpenTelemetry adapter's tests in a browser, and exports from that build to a real OpenTelemetry Collector, JSON and protobuf. For the collector, `OTLP_DEBUG=1` prints what it received. `OTLP_CONTAINER`, `OTLP_IMAGE` and `OTLP_PORT` set its container name, its image and the host port; left unset, each run takes a container name and a free port of its own. |
+| `npm test` | Everything CI runs, in its one job. It installs once, in an image on Node 26, and there runs oxlint, builds, and runs the Node suite from the `.ts` source. It then runs that build's suite on Node 18 to 24, Bun 1 and Deno 2, checks it against [Footprint](#footprint)'s budgets, less the `localStorage` save's, runs its suite in Chromium, Firefox and WebKit, less the OpenTelemetry adapter's tests in a browser, and exports from that build to a real OpenTelemetry Collector, JSON and protobuf. For the collector, `OTLP_DEBUG=1` prints what it received. `OTLP_CONTAINER`, `OTLP_IMAGE` and `OTLP_PORT` set its container name, its image and the host port; left unset, each run takes a container name and a free port of its own. |
 | `npm run test-mutation` | Stryker mutation tests of the library, against the Node suite. `npm run test-mutation -- --mutate credentials/path.ts:30-50` mutates only those lines. |
 | `npm run measure-queue-save` | The median and slowest of 21 saves of a full queue to `localStorage` in Chromium, at full speed and slowed 20x, the speed [Footprint](#footprint) budgets, and the host's Lighthouse benchmark index. |
 | `npm run lint` | oxlint alone, on the host. |
