@@ -686,7 +686,7 @@ function tabOn(storage: ReturnType<typeof fakeStorage>, delivered: { body: any, 
 
 for (const async of [false, true]) {
 	for (const firstOnline of ["the older tab", "the newer tab"]) {
-		test(`Two tabs sharing a ${async ? "async" : "sync"} storage key send an offline record once, ${firstOnline} sending first`, async t => {
+		test(`Two tabs sharing ${async ? "an async" : "a sync"} storage key send an offline record once, ${firstOnline} sending first`, async t => {
 			const storage = fakeStorage(async);
 			const delivered: { body: any, path: string }[] = [];
 			const older = tabOn(storage, delivered);
@@ -711,7 +711,7 @@ for (const async of [false, true]) {
 		});
 	}
 
-	test(`A tab that drains first leaves another tab's backlog in a ${async ? "async" : "sync"} storage`, async t => {
+	test(`A tab that drains first leaves another tab's backlog in ${async ? "an async" : "a sync"} storage`, async t => {
 		const storage = fakeStorage(async);
 		const delivered: { body: any, path: string }[] = [];
 		const first = tabOn(storage, delivered);
@@ -775,7 +775,17 @@ test("Queue reports a storage that refuses the write at its start, and still sen
 	await closed.queue.flush();
 
 	const reports: string[] = [];
-	const full = { ...storage, setItem: () => { throw new Error("quota exceeded"); } };
+	// At its quota: it takes no value longer than the one it holds.
+	const full = {
+		...storage,
+		setItem: (key: string, value: string) => {
+			if (value.length > (storage.data.get(key) ?? "").length) {
+				throw new Error("quota exceeded");
+			}
+
+			return storage.setItem(key, value);
+		},
+	};
 	const tab = tabOn(full, delivered, { report: msg => reports.push(msg) });
 
 	await tab.queue.flush();
@@ -783,33 +793,40 @@ test("Queue reports a storage that refuses the write at its start, and still sen
 	tab.online = true;
 	await tab.retry();
 	t.deepEqual(exportedRecords(delivered), ["stored by a closed tab"], "and the loaded record is sent");
+	await nextTurn();
+
+	const later = tabOn(storage, delivered);
+
+	later.online = true;
+	await later.queue.flush();
+	await later.retry();
+	t.deepEqual(exportedRecords(delivered), ["stored by a closed tab"], "and a queue that starts later sends nothing more");
 	t.end();
 });
 
-test("Queue keeps saving its own items beside whatever else its storage key comes to hold", async t => {
-	const key = "@larvit/log:otlp-queue";
-	const storage = fakeStorage(false);
-	const reports: string[] = [];
-	const tab = tabOn(storage, [], { report: msg => reports.push(msg) });
-	const foreign = [null, 5, { claim: null }, { claim: { owner: 7, seq: 1 } }];
+for (const [held, kept] of [["not json", []], ["{\"some\":\"object\"}", []], ["[null,5,{\"claim\":null},{\"claim\":{\"owner\":7,\"seq\":1}}]", [null, 5, { claim: null }, { claim: { owner: 7, seq: 1 } }]]] as const) {
+	test(`Queue saves its own items beside a storage key that comes to hold ${held}`, async t => {
+		const key = "@larvit/log:otlp-queue";
+		const storage = fakeStorage(false);
+		const reports: string[] = [];
+		const tab = tabOn(storage, [], { report: msg => reports.push(msg) });
 
-	for (const [held, kept] of [["not json", []], ["{\"some\":\"object\"}", []], [JSON.stringify(foreign), foreign]] as const) {
+		await tab.queue.flush();
 		storage.data.set(key, held);
-		tab.log.info(`beside ${held}`);
+		tab.log.info("its own");
 		await tab.queue.flush();
 		await nextTurn();
 
 		const stored: any[] = JSON.parse(storage.data.get(key) ?? "[]");
 
-		t.deepEqual(stored.filter(payload => !payload?.resourceLogs), kept, `what was not a list is replaced, and a list's other elements stay: ${held}`);
-		t.strictEqual(JSON.stringify(stored).includes(JSON.stringify(`beside ${held}`)), true, "its own record is stored");
-	}
+		t.deepEqual(stored.filter(payload => !payload?.resourceLogs), kept, "what was not a list is replaced, and a list's other elements stay");
+		t.strictEqual(JSON.stringify(stored).includes("\"its own\""), true, "its own record is stored");
+		t.deepEqual(reports.filter(msg => msg.includes("storage")), [], "no save fails");
+		t.end();
+	});
+}
 
-	t.deepEqual(reports.filter(msg => msg.includes("storage")), [], "no save fails");
-	t.end();
-});
-
-test("Queue started on stored payloads whose claim is not one leaves no note of a takeover", async t => {
+test("Queue started on stored payloads whose claim names no owner or no number leaves no note of a takeover", async t => {
 	const key = "@larvit/log:otlp-queue";
 	const storage = fakeStorage(false);
 	const closed = tabOn(storage, []);

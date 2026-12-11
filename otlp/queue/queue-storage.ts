@@ -24,8 +24,7 @@ function parseStoredPayloads(raw: string): { dropped: number, payloads: OtlpPayl
 	return { dropped: parsed.length - payloads.length, payloads };
 }
 
-// What storage holds now, for a write or a check: nothing where it holds no list. Unlike the read at the start it
-// checks no payload's shape, since it runs with every save and only the claims are read.
+// Checks no payload's shape, unlike the read at the start: only the claims are read.
 function storedList(raw: string | null | undefined): unknown[] {
 	try {
 		const parsed: unknown = raw ? JSON.parse(raw) : [];
@@ -50,6 +49,16 @@ function claimOf(stored: unknown): Claim | undefined {
 	const { owner, seq, took } = fields(fields(stored)?.claim) ?? {};
 
 	return typeof owner === "string" ? { owner, seq: typeof seq === "number" ? seq : undefined, took: fields(took) } : undefined;
+}
+
+// What a queue finds in the stored list: the other queues' elements, which it keeps, and the highest `seq` of its own
+// that another queue's note says it took over, or -1.
+function readStored(stored: unknown[], owner: string): { others: unknown[], takenUpTo: number } {
+	const claims = stored.map(claimOf);
+	const taken = claims.map(claim => claim?.took?.[owner]).filter(upTo => typeof upTo === "number");
+
+	// Kept: a payload with no claim, which a version before 2.7.0 stored, and another queue's items and note.
+	return { others: stored.filter((_payload, index) => claims[index]?.owner !== owner), takenUpTo: Math.max(-1, ...taken) };
 }
 
 // `writing`: one write runs. `rewriteDue`: one more write follows this one. `unreadable`: a getItem threw, and what storage holds stays untouched, since a
@@ -80,12 +89,11 @@ export function saveTransition(state: SaveState, event: SaveEvent): { startWrite
 
 // A queue's copy in `conf.storage`, which it may share with other queues on the same key, such as a web app's tabs.
 // Storage has no lock and no change event, so the stored claims say which queue sends what:
-// - A queue that starts takes over everything stored, since it cannot tell a stopped queue's items from a running one's,
-//   and stores a note of how far it took each queue's items.
-// - A running queue writes only its own items and note, beside what the others stored, by one writer at a time.
-// - A running queue that finds such a note about itself leaves the items it covers to the queue that took them:
-//   `release` is handed the items to forget. It looks before each batch, and in each write. An item of its own that is
-//   merely missing it keeps, since a version before 2.7.0 overwrites the key with its own items alone.
+// - A queue that starts takes over everything stored, and stores a note of how far it took each queue's items.
+// - A running queue writes only its own items and note, beside what the others stored, one write of its own at a time.
+// - A running queue that finds such a note about itself drops the items it covers: the queue that took them sends
+//   them. It looks before each batch, and in each write. An item of its own that is merely missing it keeps, since a
+//   version before 2.7.0 overwrites the key with its own items alone.
 // An item stays stored while it is sent, so a queue that starts meanwhile sends it too, as a restart does.
 export class StoredQueue {
 	// The one read, restore included.
@@ -98,19 +106,21 @@ export class StoredQueue {
 	// What a write persists. It is read as the write starts, so one write covers every change made
 	// before it.
 	private readonly items: () => readonly QueuedItem[];
-	private readonly release: (taken: ReadonlySet<QueuedItem>) => void;
 	// Tells this queue's claims from another's. It guards no secret, so `Math.random` is random enough.
 	private readonly owner = Math.random().toString(36).slice(2, 10);
 	// Each item's `seq`, given as it is first stored.
 	private readonly numbers = new WeakMap<QueuedItem, number>();
 	private numbered = 0;
-	// The note: the highest `seq` this queue took over from each other queue as it started.
 	private readonly took = new Map<string, number>();
 	// The highest `seq` of this queue's that another has taken over.
-	private releasedUpTo = -1;
-	// What the last write stored, and the other queues' part of it. A stored value that still equals it is not parsed
-	// again, at the price of holding the text, about 1 MiB for a full queue.
-	private written: { others: unknown[], value: string } | undefined;
+	private takenUpTo = -1;
+	// The other queues' part of what the key held when this queue last read it.
+	private others: unknown[] = [];
+	// The text the last write stored. A key that still holds it is not parsed again, at the price of holding the text.
+	private writtenText: string | undefined;
+	// False from a takeover until a write has stored it. Until then the key holds what this queue took over, which
+	// is no other queue's to keep.
+	private takeoverStored = true;
 
 	// `restore` is handed the items storage holds, if it holds any that can be read. Storage is read
 	// asynchronously, so `restore` runs only after this constructor returns.
@@ -119,12 +129,10 @@ export class StoredQueue {
 		report: (msg: string, metadata: Metadata) => void,
 		items: () => readonly QueuedItem[],
 		restore: (items: QueuedItem[]) => void,
-		release: (taken: ReadonlySet<QueuedItem>) => void,
 	) {
 		this.conf = conf;
 		this.report = report;
 		this.items = items;
-		this.release = release;
 		// Without storage nothing writes, so nothing reads the `true`.
 		this.readable = conf.storage ? this.read(conf.storage, restore) : Promise.resolve(true);
 		this.loaded = this.readable.then(() => undefined);
@@ -141,57 +149,37 @@ export class StoredQueue {
 		}
 	}
 
-	// Leaves to another queue each item it has taken over. A read that fails shows no takeover, so the queue keeps
-	// what it holds.
-	async releaseTakenOver(): Promise<void> {
-		const { storage } = this.conf;
+	// The items another queue has taken over and sends itself, for the queue to drop. A read that fails shows no
+	// takeover.
+	async takenOver(): Promise<ReadonlySet<QueuedItem>> {
+		try {
+			await this.readKey();
+		} catch {
+			// Not reported here: a storage that keeps failing is reported by the read at the start or by the next write.
+		}
 
-		if (!storage) {
+		return new Set(this.items().filter(item => this.isTaken(item)));
+	}
+
+	// An item not yet stored has no `seq`, and is newer than any note.
+	private isTaken(item: QueuedItem): boolean {
+		return (this.numbers.get(item) ?? Infinity) <= this.takenUpTo;
+	}
+
+	// Brings `others` and `takenUpTo` up to date with what the key holds.
+	private async readKey(): Promise<void> {
+		const raw = await this.conf.storage?.getItem(this.conf.key);
+
+		// Parsing a full queue takes longer than building its text, and with no other queue on the key every save
+		// would pay it.
+		if (raw === this.writtenText) {
 			return;
 		}
 
-		try {
-			await this.othersStored(storage);
-			this.ownItems();
-		} catch {
-			// The read that failed at the start, or the write that fails next, reports it.
-		}
-	}
+		const { others, takenUpTo } = readStored(storedList(raw), this.owner);
 
-	// What other queues hold in storage now, after reading their notes of what they took over from this queue.
-	private async othersStored(storage: QueueStorage): Promise<unknown[]> {
-		const raw = await storage.getItem(this.conf.key);
-
-		// Parsing a full queue costs more than writing it, and with no other queue on the key every save would pay it.
-		if (this.written && raw === this.written.value) {
-			return this.written.others;
-		}
-
-		const stored = storedList(raw);
-
-		for (const claim of stored.map(claimOf)) {
-			const upTo = claim?.took?.[this.owner];
-
-			if (typeof upTo === "number") {
-				this.releasedUpTo = Math.max(this.releasedUpTo, upTo);
-			}
-		}
-
-		// Kept: a payload with no claim, which a version before 2.7.0 stored, and another queue's items and note.
-		return stored.filter(payload => claimOf(payload)?.owner !== this.owner);
-	}
-
-	// The queue's items that no other queue has taken over, after releasing the ones another has.
-	private ownItems(): QueuedItem[] {
-		const items = this.items();
-		// An item not yet numbered is newer than any note.
-		const taken = new Set(items.filter(item => (this.numbers.get(item) ?? Infinity) <= this.releasedUpTo));
-
-		if (taken.size) {
-			this.release(taken);
-		}
-
-		return items.filter(item => !taken.has(item));
+		this.others = this.takeoverStored ? others : [];
+		this.takenUpTo = Math.max(this.takenUpTo, takenUpTo);
 	}
 
 	// Takes over what another queue stored: its items become this queue's, and the note says how far.
@@ -217,10 +205,10 @@ export class StoredQueue {
 		return items;
 	}
 
-	// Stores this queue's items and its note, under its claim, after what `others` stored.
-	private async put(storage: QueueStorage, others: unknown[], own: readonly QueuedItem[]): Promise<void> {
+	// Stores `own`, this queue's items, and its note, under its claim, after what the other queues stored.
+	private async put(storage: QueueStorage, own: readonly QueuedItem[]): Promise<void> {
 		const { owner } = this;
-		const persisted = [...others];
+		const persisted = [...this.others];
 
 		for (const item of own) {
 			const seq = this.numbers.get(item) ?? this.numbered++;
@@ -233,16 +221,18 @@ export class StoredQueue {
 			persisted.push({ claim: { owner, took: Object.fromEntries(this.took) }, resourceLogs: [] });
 		}
 
-		this.written = undefined;
+		this.writtenText = undefined;
 
 		if (persisted.length) {
 			const value = JSON.stringify(persisted);
 
 			await storage.setItem(this.conf.key, value);
-			this.written = { others, value };
+			this.writtenText = value;
 		} else {
 			await storage.removeItem(this.conf.key);
 		}
+
+		this.takeoverStored = true;
 	}
 
 	// `saveTransition` decides; this returns whether a write starts next.
@@ -277,11 +267,13 @@ export class StoredQueue {
 				this.report("OTLP queue storage held malformed payloads, dropped", { dropped: stored.dropped, key });
 			}
 			restore(this.takeOver(stored.payloads));
+			this.takeoverStored = false;
 
 			// Everything stored is replaced by what the queue kept of it, under its own claim, before its first send. So the
-			// malformed and the trimmed are gone, and so is a stopped queue's note.
+			// malformed and the trimmed are gone, and so is a stopped queue's note. Where this write is refused, the next
+			// one that succeeds replaces it all the same.
 			try {
-				await this.put(storage, [], this.items());
+				await this.put(storage, this.items());
 			} catch (err) {
 				this.reportWriteFailed(err);
 			}
@@ -311,10 +303,9 @@ export class StoredQueue {
 			this.dispatch("writeStarted");
 
 			try {
-				const others = await this.othersStored(storage);
-
-				// The items are read after the stored value, so the write covers every change made until it starts.
-				await this.put(storage, others, this.ownItems());
+				// Before the items are filtered: it reads the notes `isTaken` goes by.
+				await this.readKey();
+				await this.put(storage, this.items().filter(item => !this.isTaken(item)));
 			} catch (err) {
 				this.reportWriteFailed(err);
 			}
