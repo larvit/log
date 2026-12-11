@@ -833,7 +833,9 @@ What this leaves between two queues on this version:
 Between a queue on this version and one before 2.7.0, an item stored under the key may be sent by
 both, whichever started last, as between two queues before 2.7.0: the older one loads everything at
 its start, sends it and tells nobody, and this version cannot tell its payloads from a stopped
-queue's backlog. Neither loses the other's backlog. The plan item's condition, that the two share a
+queue's backlog. This version keeps the older queue's stored items. The older one overwrites the
+key with its own, so this version's items are out of storage until its next save, and lost if it
+stops before then. The plan item's condition, that the two share a
 key "without either losing or duplicating the other's backlog", is read as what the fix may not add:
 it needs no new key name and no stored shape an older version cannot read, the two things the item
 says would wait for 3.0.0, and it makes no case between the two worse than it was.
@@ -841,18 +843,18 @@ says would wait for 3.0.0, and it makes no case between the two worse than it wa
 A tombstone per item was rejected for one note per queue, which stays a few bytes however many
 items it covers.
 
-`Math.random` draws `owner`, and no option overrides it. The technical principle "Sane defaults"
-asks a library to take randomness as an input because output changes with it. Nothing a consumer or
-a test reads changes with `owner`: no export carries it, and only its difference from another
-queue's matters. So it is no departure like the `Log`'s in "A `Log` and a `Queue` default their
-clock, and a `Log` its randomness", and "A platform read stays a default, and a consumer injects
-through `colors`, `clock` and `fetch`" covers the read. It guards no secret, and the import direction
+`Math.random` draws `owner`, and no option overrides it. This departs from the technical principle
+"Sane defaults", which has a library ask for its randomness, as "A `Log` and a `Queue` default
+their clock, and a `Log` its randomness" does, and here no documented option overrides the default
+either. `todo.md` item 01a264b9-17ce-72fa-8f65-edf007feb91c ends the departure. Until then the
+default stays: Goal 2 ("Useful with no config") needs it, no export carries `owner`, and only its
+difference from another queue's matters. It guards no secret, and the import direction
 keeps `otlp/` from `tracing/`'s random bytes.
 
 A save reads the key before it writes. Parsing a full queue's text takes longer than building it,
 3.7 ms against 2.5 ms on Node at full speed, and a full queue's save measured a median of 182 to 205 ms with the parse, against README → Footprint's 200 ms,
 where it measured 120 to 151 ms before this change. So the queue holds the text of its last write, and
-parses only a stored value that differs from it: 151, 163 and 153 ms in three runs. The price is that text in memory,
+doesn't parse a stored value that still equals it, unless it has parsed another since: 151, 163 and 153 ms in three runs. The price is that text in memory,
 about 1 MiB for a full queue with `storage`, which README → Footprint's memory budget, measured
 without `storage`, doesn't count.
 

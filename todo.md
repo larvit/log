@@ -13,6 +13,7 @@
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  | question | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 2.7.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 4 | 2 | 2 | 6 | 6 | 3 by 5 | 0.6 |
+| 01a264b9-17ce-72fa-8f65-edf007feb91c | 2.8.0 |  | principle | **Let a consumer or a test set what draws the id a `Queue` claims its stored payloads with.** | 2 | 1 | 2 | 3 | 2 | code health by 2 | 2.5 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
@@ -108,6 +109,26 @@ Touches:
 - `tests/otlp.test.ts`
 - `tests/test-doubles.ts`: `fakeStorage` (small)
 - `README.md`: `## Queue exports` (small)
+
+### 01a264b9-17ce-72fa-8f65-edf007feb91c. Let a consumer or a test set what draws the id a `Queue` claims its stored payloads with.
+
+`StoredQueue` in `otlp/queue/queue-storage.ts` draws `owner`, the id in each stored payload's
+`claim`, from `Math.random`, and no option overrides it. The technical principle "Sane defaults"
+has a library ask for its randomness, and the exception planned for it covers only a default that a
+documented option overrides. So `docs/decisions.md` → "Queues sharing a `storage` key each store a
+`claim` on their payloads, and a queue that starts takes over what is stored" records a departure.
+A test cannot fix `owner` today either: the tests of two queues on one key compare a claim's keys
+and never its value. End the departure with a documented way to override the draw, and reword the
+decision to cite the principle as applied. Filed by the prose pass of the chunk that added the
+claim.
+
+Touches:
+
+- `otlp/queue/queue-storage.ts`: `StoredQueue`
+- `otlp/queue/queue.ts`: `QueueConf`, `Queue`
+- `README.md`: `## Queue exports`
+- `docs/decisions.md`: `` ## Queues sharing a `storage` key each store a `claim` on their payloads, and a queue that starts takes over what is stored ``
+- `tests/otlp.test.ts`
 
 ### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
 
