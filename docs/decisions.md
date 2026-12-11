@@ -801,7 +801,7 @@ the stored list itself:
   which nobody else will send, from a running one's. It stores a note beside its items,
   `{ claim: { owner, took }, resourceLogs: [] }`, where `took` holds the highest `seq` it took from
   each owner.
-- **A running queue that reads such a note about itself forgets the items it covers.** It reads
+- **A running queue that reads such a note about itself drops the items it covers.** It reads
   before each batch and in each write. A note, not the item's absence, tells it: a version before
   2.7.0 overwrites the key with its own items, and a queue that dropped its items then would lose
   them.
@@ -813,27 +813,48 @@ the stored list itself:
   decided. Removing it first would keep a starting queue from sending it again, and would lose
   every batch in flight when a phone kills the app.
 
-What this leaves, each a duplicate and never a loss between two queues on this version:
+What this leaves between two queues on this version:
 
-- A queue that starts while another's batch is in flight sends that batch too.
-- A queue takes items over and stops before sending them, a third queue starts and removes its
-  note, and the first queue, still running, has not read storage in between: both send them.
-- Two queues read and write the key in the same instant.
+- **A duplicate:** a queue that starts while another's batch is in flight sends that batch too.
+- **A duplicate:** queue A's items are taken over by queue B, which stops before sending them. A
+  third queue starts, takes them over from B and removes B's note. Where A has not read storage in
+  between, A and the third queue both send them.
+- **An item unstored for a while:** two queues read the key in the same instant and then write, so
+  the second write leaves out the first one's newest item until that queue's next save. It is lost
+  where that queue stops first. Versions before 2.7.0 do the same, and a storage with no lock
+  cannot close it.
+- **A delay:** items taken over by a queue that stops before sending wait for the next start,
+  though their first owner still runs. A lease that expires would hand them back, and needs a timer
+  in every tab and a threshold with no source to cite.
+- **A refused first write:** the takeover is stored by the queue's next write that succeeds, which
+  replaces everything under the key, another queue's items since then included. That queue stores
+  them again with its next save.
 
-One loss remains, of a delay: items taken over by a queue that stops before sending wait for the
-next start, though their first owner still runs. A lease that expires would hand them back, and
-needs a timer in every tab and a threshold with no source to cite.
+Between a queue on this version and one before 2.7.0, an item stored under the key may be sent by
+both, whichever started last, as between two queues before 2.7.0: the older one loads everything at
+its start, sends it and tells nobody, and this version cannot tell its payloads from a stopped
+queue's backlog. Neither loses the other's backlog. The plan item's condition, that the two share a
+key "without either losing or duplicating the other's backlog", is read as what the fix may not add:
+it needs no new key name and no stored shape an older version cannot read, the two things the item
+says would wait for 3.0.0, and it makes no case between the two worse than it was.
 
 A tombstone per item was rejected for one note per queue, which stays a few bytes however many
-items it covers. `Math.random` draws `owner`: it guards no secret, and the import direction keeps
-`otlp/` from `tracing/`'s random bytes.
+items it covers.
 
-A save reads the key before it writes. Parsing what it read costs more than writing it: a full
-queue's save measured a median of 182 to 205 ms with the parse, against README → Footprint's 200 ms,
+`Math.random` draws `owner`, and no option overrides it. The technical principle "Sane defaults"
+asks a library to take randomness as an input because output changes with it. Nothing a consumer or
+a test reads changes with `owner`: no export carries it, and only its difference from another
+queue's matters. So it is no departure like the `Log`'s in "A `Log` and a `Queue` default their
+clock, and a `Log` its randomness", and "A platform read stays a default, and a consumer injects
+through `colors`, `clock` and `fetch`" covers the read. It guards no secret, and the import direction
+keeps `otlp/` from `tracing/`'s random bytes.
+
+A save reads the key before it writes. Parsing a full queue's text takes longer than building it,
+3.7 ms against 2.5 ms on Node at full speed, and a full queue's save measured a median of 182 to 205 ms with the parse, against README → Footprint's 200 ms,
 where it measured 120 to 151 ms before this change. So the queue holds the text of its last write, and
-parses only a stored value that differs from it: 151 and 163 ms. The price is that text in memory,
+parses only a stored value that differs from it: 151, 163 and 153 ms in three runs. The price is that text in memory,
 about 1 MiB for a full queue with `storage`, which README → Footprint's memory budget, measured
-without `storage`, doesn't count. The plan item on save cost builds on this.
+without `storage`, doesn't count.
 
 Serves README → Goals #3 and #9, and the Audience's offline mobile app. Valid while `QueueStorage`
 has no lock or change event, and while a 2.x before 2.7.0 may share the key.
