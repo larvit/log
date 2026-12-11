@@ -49,7 +49,7 @@ In [docs/decisions.md](docs/decisions.md):
 - A constructor parameter marked "Not part of the API" carries what only this library passes
 - The package publishes one bundled file per entry point, built from a module per part
 - The OpenTelemetry adapter exports a span through the `Log` handed to `runWithLog`, redacted as a `log.fetch` span is
-- CI is one `Gate` job that tests the source on the newest Node and one build on Node 18 to 24, Bun, Deno and in three browsers, and a branch changing only Markdown skips its tests
+- CI is one `Gate` job that tests the source on the newest Node and one build on Node 18 to 24, on Bun and Deno, and in three browsers, and a branch changing only Markdown skips its tests
 - A clock or console sink that throws costs at most one record, never the call that logged
 - `index.js` is budgeted at 20 KB gzipped
 - A retried batch may deliver a log record twice
@@ -93,8 +93,8 @@ In [docs/decisions.md](docs/decisions.md):
   start.
 - Import a module by its `.ts` name: the newest Node runs the suite from the source, where a `.js`
   name doesn't find a file.
-- `npm test` runs everything CI does: lint, the Node suite on Node 18 to 26, the Bun and Deno
-  suites, the browser suite and the collector tests. [README](README.md) → Development has the lint and mutation test commands.
+- `npm test` runs everything CI does: lint, the Node suite on Node 18 to 26, the same suite on Bun
+  and Deno, the browser suite and the collector tests. [README](README.md) → Development has the lint and mutation test commands.
 - Print one README section with `markdown-section README.md <fragment of its heading>` instead of
   opening the file, which runs to about 900 lines. The fragment for `log.fetch` in depth is
   `log.fetch`, since the heading's backticks count. Where to look, in the README's order:

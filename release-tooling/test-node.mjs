@@ -1,4 +1,4 @@
-// Runs the Node suites, on Bun or Deno where one of them runs this file. With `--source`, it runs
+// Runs the Node suites on the runtime that runs this file: Node, Bun or Deno. With `--source`, it runs
 // the .ts suites, which import the source modules. That needs Node 22.18 or later, and the bundle
 // `npm run build` makes for tests/bundle.test.ts.
 // Without it, it runs the compiled suites in .tmp/test, which `npm run build-tests` fills. There

@@ -1,4 +1,4 @@
-// Node only: these read the built files' text, which a browser test cannot. They import the built
+// Not in a browser: these read the built files' text, which a browser test cannot. They import the built
 // index.js and otel.js, not the source.
 import * as core from "../index.js";
 import * as otel from "../otel.js";

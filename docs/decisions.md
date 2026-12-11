@@ -575,13 +575,13 @@ and the `Log` handed over explicitly at the request's edge. What that left open:
   the public surface. `Log` passes that function its deprecated console, and the adapter doesn't
   pass one: it exports only spans, which no console takes.
 - **The peer range is `>=1.3.0 <2`,** the floor OpenTelemetry's own `sdk-trace-base` accepts.
-- **The suite covers the adapter on Node only,** in `tests/otel-adapter.test.ts`, which
+- **The suite covers the adapter outside a browser only,** in `tests/otel-adapter.test.ts`, which
   `release-tooling/test-node.mjs` runs after `tests/test.ts`. The browser run serves the compiled
   modules with no bundler, which cannot resolve the bare `@opentelemetry/api` import.
 
 Serves README → Goals #2 and #4. Valid while the adapter ships from this package.
 
-## CI is one `Gate` job that tests the source on the newest Node and one build on Node 18 to 24, Bun, Deno and in three browsers, and a branch changing only Markdown skips its tests
+## CI is one `Gate` job that tests the source on the newest Node and one build on Node 18 to 24, on Bun and Deno, and in three browsers, and a branch changing only Markdown skips its tests
 
 2026-12-08, lilleman's ask through the plan's CI gate item. `release-tooling/gate.mjs` installs
 once, in an image on the newest Node it tests, and there lints the source, builds, and runs the
@@ -597,12 +597,12 @@ three browsers, from a read-only mount, and that build's `index.js` against a re
   and stay so. A run from the source proves that, and tests the modules without a compile. Node 18
   and 20 can't strip types, so they need the compiled suite. Node 22, 24, Bun, Deno and the browsers
   run it too, so a fault of the bundle still fails the gate. `tests/bundle.test.ts` checks the built
-  files' text on every Node.
+  files' text on every runtime that runs the suite outside a browser.
 - **The gate builds once.** Each Node version used to install and build for itself, so Node 18
   tested a build nobody publishes. What the gate no longer proves is that esbuild and tsc run on
   Node 18 to 24: no consumer builds this package, and a contributor builds in the `Dockerfile`'s
   image.
-- **`gate.mjs` names all five Node images, one Bun and one Deno, and Renovate keeps each on its
+- **`gate.mjs` names all five Node images, one Bun image and one Deno image, and Renovate keeps each on its
   major.** The `Dockerfile`'s default, which Renovate may move to a new major, is the Node of `npm run test-mutation` alone.
 - **A branch that changes only Markdown skips the tests and reports green,** since no test, build
   or lint step reads a Markdown file, and 78 of 200 commits on `main` changed only Markdown. A
