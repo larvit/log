@@ -11,6 +11,27 @@
 			"matchStrings": [
 				"(?<depName>node):(?<currentValue>\\d+\\.\\d+\\.\\d+-bookworm-slim)"
 			]
+		},
+		{
+			"customType": "regex",
+			"datasourceTemplate": "docker",
+			"managerFilePatterns": [
+				"/^release-tooling/gate\\.mjs$/"
+			],
+			"matchStrings": [
+				"\"(?<depName>oven/bun):(?<currentValue>\\d+\\.\\d+\\.\\d+-debian)\""
+			]
+		},
+		{
+			"customType": "regex",
+			"datasourceTemplate": "docker",
+			"managerFilePatterns": [
+				"/^release-tooling/gate\\.mjs$/"
+			],
+			"matchStrings": [
+				"\"(?<depName>denoland/deno):(?<currentValue>debian-\\d+\\.\\d+\\.\\d+)\""
+			],
+			"versioningTemplate": "regex:^debian-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
 		}
 	],
 	"extends": [
@@ -19,7 +40,7 @@
 	"minimumReleaseAge": "3 days",
 	"packageRules": [
 		{
-			"description": "Each Node image the gate tests stays on its major.",
+			"description": "Each Node, Bun and Deno image the gate tests stays on its major.",
 			"enabled": false,
 			"matchFileNames": [
 				"release-tooling/gate.mjs"

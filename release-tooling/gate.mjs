@@ -8,6 +8,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 // Renovate bumps each image within its major.
 const NEWEST_NODE_IMAGE = "node:26.14.0-bookworm-slim";
 const OLDER_NODE_IMAGES = ["node:18.20.8-bookworm-slim", "node:20.20.2-bookworm-slim", "node:22.23.5-bookworm-slim", "node:24.23.0-bookworm-slim"];
+// Each runs the same compiled suite as the older Node images, on its own runtime. Renovate bumps each image within its major.
+const BUN_IMAGE = "oven/bun:1.4.5-debian";
+const DENO_IMAGE = "denoland/deno:debian-2.9.9";
 const PACKAGE_FILES = ["index.js", "index.js.map", "otel.js", "otel.js.map", "types"];
 const LIMITS = ["--memory", "4g", "--memory-swap", "4g"];
 // Named per run, so it shares no image, container or volume with a run beside it, or with one killed before it.
@@ -89,6 +92,8 @@ await stage(`Lint, build, and the suite from the source on ${NEWEST_NODE_IMAGE}`
 for (const image of OLDER_NODE_IMAGES) {
 	await stage(`The suite on ${image}`, "docker", ["run", "--rm", "--name", STAGE, ...LIMITS, ...BUILT_APP, image, "node", "release-tooling/test-node.mjs"]);
 }
+await stage(`The suite on ${BUN_IMAGE}`, "docker", ["run", "--rm", "--name", STAGE, ...LIMITS, ...BUILT_APP, BUN_IMAGE, "bun", "release-tooling/test-node.mjs"]);
+await stage(`The suite on ${DENO_IMAGE}`, "docker", ["run", "--rm", "--name", STAGE, ...LIMITS, ...BUILT_APP, DENO_IMAGE, "deno", "run", "--allow-all", "release-tooling/test-node.mjs"]);
 // Reads the budgets in README → Footprint, and fails where the build breaks one.
 await stage(`The footprint budgets on ${NEWEST_NODE_IMAGE}`, "docker", ["run", "--rm", "--name", STAGE, ...LIMITS, ...BUILT_APP, NEWEST_NODE_IMAGE, "npm", "run", "test-footprint"]);
 // pwuser is the image's unprivileged user: Chromium's sandbox refuses root.
