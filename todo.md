@@ -98,6 +98,17 @@ cannot read or safely ignore. A fix that needs either waits for 3.0.0. The item 
 `otlp/queue/queue-storage.ts`, as does the 2.8.0 item on save cost, which builds on what this one
 leaves, and README → Queue exports says what a restart keeps with several tabs open.
 
+Which parts of `otlp/queue/queue-storage.ts` change is not predictable: the fix may rework how
+`StoredQueue` reads, merges and writes the key, so the list names the whole file.
+
+Touches:
+
+- `otlp/queue/queue-storage.ts`
+- `otlp/queue/queue.ts`: `constructor`, `restore` (small)
+- `tests/otlp.test.ts`
+- `tests/test-doubles.ts`: `fakeStorage` (small)
+- `README.md`: `## Queue exports` (small)
+
 ### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
 
 `docs/decisions.md` → "A `Log` and a `Queue` default their clock, and a `Log` its randomness"
