@@ -766,6 +766,67 @@ for (const firstOnline of ["the older tab", "the newer tab"]) {
 	});
 }
 
+test("Two tabs on a storage that reads an absent key as undefined send a record once after the tab that sent it emptied the key", async t => {
+	const backing = fakeStorage(false);
+	// As a storage built on a Map reads an absent key.
+	const storage = { ...backing, getItem: (key: string) => backing.data.get(key) };
+	const delivered: { body: any, path: string }[] = [];
+	const reader = tabOn(storage, delivered);
+	const sender = tabOn(storage, delivered);
+
+	sender.log.info("sender's");
+	await sender.queue.flush();
+	await waitFor(() => storedRecords(storage).length === 1);
+	// The reader holds nothing, so its round reads the key and writes nothing.
+	await reader.queue.flush();
+	sender.online = true;
+	await sender.retry();
+	await waitFor(() => storage.data.size === 0);
+	reader.log.info("reader's");
+	await waitFor(() => storedRecords(storage).includes("reader's"));
+
+	const later = tabOn(storage, delivered);
+
+	later.online = true;
+	await later.queue.flush();
+	t.deepEqual(exportedRecords(delivered), ["sender's", "reader's"], "each record reaches the collector once");
+	t.end();
+});
+
+test("A tab that read another tab's record before that tab sent it doesn't store it again when the key comes back to its own last write", async t => {
+	const storage = fakeStorage(false);
+	const delivered: { body: any, path: string }[] = [];
+	const holder = tabOn(storage, delivered);
+	const reader = tabOn(storage, delivered);
+	const sender = tabOn(storage, delivered);
+
+	holder.log.info("holder's");
+	await holder.queue.flush();
+	reader.log.info("reader's first");
+	reader.online = true;
+	await reader.queue.flush();
+	await nextTurn();
+
+	// The sender's write adds its record after the holder's, and once sent leaves the text the reader last wrote.
+	sender.log.info("sender's");
+	await sender.queue.flush();
+	await waitFor(() => storedRecords(storage).length === 2);
+	// The reader holds nothing, so its round reads the key and writes nothing.
+	await reader.queue.flush();
+	sender.online = true;
+	await sender.retry();
+	await waitFor(() => storedRecords(storage).join() === "holder's");
+	reader.log.info("reader's second");
+	await waitFor(() => storedRecords(storage).includes("reader's second"));
+
+	const later = tabOn(storage, delivered);
+
+	later.online = true;
+	await later.queue.flush();
+	t.deepEqual(exportedRecords(delivered).sort(), ["holder's", "reader's first", "reader's second", "sender's"], "each record reaches the collector once");
+	t.end();
+});
+
 test("Queue reports a storage that refuses the write at its start, and still sends what it loaded", async t => {
 	const storage = fakeStorage(false);
 	const delivered: { body: any, path: string }[] = [];

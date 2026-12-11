@@ -116,7 +116,8 @@ export class StoredQueue {
 	private takenUpTo = -1;
 	// The other queues' part of what the key held when this queue last read it.
 	private others: unknown[] = [];
-	// The text the last write stored. A key that still holds it is not parsed again, at the price of holding the text.
+	// The text the last write stored, until a read parses another text into `others`. A key that still holds it is not
+	// parsed again, at the price of holding the text.
 	private writtenText: string | undefined;
 	// False from a takeover until a write has stored it. Until then the key holds what this queue took over, which
 	// is no other queue's to keep.
@@ -171,8 +172,8 @@ export class StoredQueue {
 		const raw = await this.conf.storage?.getItem(this.conf.key);
 
 		// Parsing a full queue takes longer than building its text, and with no other queue on the key every save
-		// would pay it.
-		if (raw === this.writtenText) {
+		// would pay it. An absent key, which a storage may read as `undefined`, is no text this queue wrote.
+		if (raw && raw === this.writtenText) {
 			return;
 		}
 
@@ -180,6 +181,7 @@ export class StoredQueue {
 
 		this.others = this.takeoverStored ? others : [];
 		this.takenUpTo = Math.max(this.takenUpTo, takenUpTo);
+		this.writtenText = undefined;
 	}
 
 	// Takes over what another queue stored: its items become this queue's, and the note says how far.
