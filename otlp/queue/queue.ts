@@ -121,7 +121,7 @@ export class Queue implements OtlpQueue {
 
 		this.sender = new OtlpSender(this.conf, report, msg => this.warnOnceToSink(msg));
 		// A batch being sent is out of the buffer, but stays in storage until its send settles.
-		this.stored = new StoredQueue(this.conf, report, () => [...this.batchBeingSent, ...this.buffer.items], payloads => this.restore(payloads));
+		this.stored = new StoredQueue(this.conf, report, () => [...this.batchBeingSent, ...this.buffer.items], items => this.restore(items), taken => this.buffer.remove(taken));
 		// Leftovers load before the first round.
 		this.scheduler = new ExportScheduler(this.conf, this.stored.loaded, () => this.round(), err => this.clockThrew(err));
 	}
@@ -155,7 +155,14 @@ export class Queue implements OtlpQueue {
 	}
 
 	private async round(): Promise<void> {
-		while (this.buffer.items.length) {
+		for (;;) {
+			// Another queue on the same storage key may have taken items over since the last batch, and sends them itself.
+			await this.stored.releaseTakenOver();
+
+			if (!this.buffer.items.length) {
+				break;
+			}
+
 			const batch = this.takeBatch();
 
 			this.batchBeingSent = batch;
@@ -240,8 +247,8 @@ export class Queue implements OtlpQueue {
 		}
 	}
 
-	private restore(payloads: OtlpPayload[]): void {
-		this.prepend(payloads.map(withBytes));
+	private restore(items: QueuedItem[]): void {
+		this.prepend(items);
 
 		if (this.buffer.items.length) {
 			this.scheduler.schedule();

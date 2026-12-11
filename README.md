@@ -509,10 +509,23 @@ const appLog = new Log({
 With `storage`, undelivered items are written after every change and loaded, ahead of new ones, by
 the next queue created with the same `storage` and `key`. `AsyncStorage` and `localStorage` fit
 `storage` as they are; anything with `getItem`, `setItem` and `removeItem`, sync or async, does.
-Create one queue per `key` per process, two would overwrite each other. If `getItem` throws, the
+If `getItem` throws, the
 stored queue is left as it is and nothing is written to it until the next start. Without `storage`
 the queue is in memory only. A payload loaded from `storage` or handed to `enqueue` that doesn't have
 the shape this library builds is dropped and reported, so the payloads beside it still send.
+
+Several queues can share a `key`, as the tabs of a web app sharing `localStorage` do. Each writes
+only its own items, beside the others'. A queue that starts takes over every item stored under the
+key, and a queue still running leaves those items to it, so one queue sends each item. Three things
+follow:
+
+- An item taken over by a tab that closes before sending it waits in storage for the next queue that
+  starts on the key.
+- After sending items it took over, a queue leaves a short note under the key, which tells a queue
+  still running not to send them. The next queue that starts removes it.
+- A tab running a version before 2.7.0 overwrites the key with its own items and sends everything
+  it loaded when it started, as before. A tab on this version keeps what that tab stored, and still
+  sends its own items after that tab has overwritten them.
 
 The options below are the queue's own names, which `new Queue(options)` takes;
 `otlpTransport` takes the same ones, with `baseUrl`, `headers` and `protocol` for the three `otlp*`
@@ -572,7 +585,8 @@ backoff for any other value. Each `OTLP export failed, will retry` line's `retry
 
 A batch can reach the collector twice. After a network error, a timeout or a 5xx, the collector may
 have stored the batch already, and the retry sends it again. With `storage`, a restart sends a
-batch again where the app stopped after the collector's 2xx but before the queue saved it. OTLP
+batch again where the app stopped after the collector's 2xx but before the queue saved it, and a
+queue that starts on the same `key` while another's batch is in flight sends that batch too. OTLP
 prefers a duplicate to a lost batch. A span arrives again with the same span id, which a trace store
 can deduplicate on, but a log record has no id, so a log store may show it twice.
 
@@ -825,7 +839,9 @@ the median of 21 saves, in Chromium on an AMD Ryzen 9 5950X slowed 20x. That emu
 phone: [Lighthouse's throttling guide](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md)
 slows a high-end desktop 5x to 20x, taking more for one that scores high in the bracket's 1500–2000
 on its benchmark index. This one scores 2,100 to 2,900 across runs, above the bracket, so the
-budget takes the top of the range. `npm run measure-queue-save` measures both.
+budget takes the top of the range. `npm run measure-queue-save` measures both. A queue with `storage`
+also keeps the text it last stored in memory, about 1 MiB when full, which the memory budget above
+doesn't count: with it, a save skips parsing what the key holds unless another queue wrote there.
 
 ## Exports
 

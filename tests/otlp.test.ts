@@ -664,6 +664,160 @@ test("Queue keeps a batch in storage while it is sent, so a record logged meanwh
 	t.end();
 });
 
+// A tab of a web app: a Queue and a Log on the storage the tabs share. While `tab.online` is false its sends fail,
+// and `delivered` collects what any tab's collector call accepted. `tab.retry()` runs the retry a failed send set up,
+// which a flush() doesn't start early.
+function tabOn(storage: ReturnType<typeof fakeStorage>, delivered: { body: any, path: string }[], conf: { maxItems?: number } = {}) {
+	const tab = { online: false };
+	const { fetch } = fetchRecorder(async (path, body) => {
+		if (!tab.online) {
+			throw new Error("offline");
+		}
+
+		delivered.push({ body, path });
+
+		return undefined;
+	});
+	const clock = fakeClock();
+	const queue = new Queue({ ...conf, clock, fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: () => {}, storage });
+
+	return Object.assign(tab, { log: new Log({ clock, otlpQueue: queue, stderr: () => {}, stdout: () => {} }), queue, retry: () => clock.advance(60_000) });
+}
+
+for (const async of [false, true]) {
+	for (const firstOnline of ["the older tab", "the newer tab"]) {
+		test(`Two tabs sharing a ${async ? "async" : "sync"} storage key send an offline record once, ${firstOnline} sending first`, async t => {
+			const storage = fakeStorage(async);
+			const delivered: { body: any, path: string }[] = [];
+			const older = tabOn(storage, delivered);
+
+			older.log.info("logged offline");
+			await older.queue.flush();
+
+			const newer = tabOn(storage, delivered);
+
+			await newer.queue.flush();
+			older.online = true;
+			newer.online = true;
+
+			for (const tab of firstOnline === "the older tab" ? [older, newer] : [newer, older]) {
+				await tab.retry();
+			}
+
+			t.deepEqual(exportedRecords(delivered), ["logged offline"], "the record the newer tab loaded reaches the collector once");
+			await nextTurn();
+			t.deepEqual(storedRecords(storage), [], "and leaves storage once sent");
+			t.end();
+		});
+	}
+
+	test(`A tab that drains first leaves another tab's backlog in a ${async ? "async" : "sync"} storage`, async t => {
+		const storage = fakeStorage(async);
+		const delivered: { body: any, path: string }[] = [];
+		const first = tabOn(storage, delivered);
+		const second = tabOn(storage, delivered);
+
+		first.log.info("first tab's");
+		await first.queue.flush();
+		second.log.info("second tab's");
+		await second.queue.flush();
+		await waitFor(() => storedRecords(storage).length === 2);
+		t.deepEqual(storedRecords(storage).sort(), ["first tab's", "second tab's"], "each tab's write keeps the other's record");
+
+		first.online = true;
+		await first.retry();
+		await waitFor(() => storedRecords(storage).length === 1);
+		t.deepEqual(storedRecords(storage), ["second tab's"], "the tab that drained removed only its own record");
+
+		// The second tab closes before it gets online, and the app's next start finds its backlog.
+		const restarted = tabOn(storage, delivered);
+
+		restarted.online = true;
+		await restarted.queue.flush();
+		t.deepEqual(exportedRecords(delivered), ["first tab's", "second tab's"], "each record reaches the collector once");
+		t.end();
+	});
+}
+
+test("A tab whose backlog a newer tab took over still sends what it logs afterwards", async t => {
+	const storage = fakeStorage(false);
+	const delivered: { body: any, path: string }[] = [];
+	const older = tabOn(storage, delivered);
+
+	older.log.info("before the newer tab");
+	await older.queue.flush();
+
+	const newer = tabOn(storage, delivered);
+
+	await newer.queue.flush();
+	older.log.info("after the newer tab");
+	await waitFor(() => storedRecords(storage).length === 2);
+	t.deepEqual(storedRecords(storage), ["before the newer tab", "after the newer tab"], "storage holds each record once");
+
+	older.online = true;
+	await older.retry();
+	t.deepEqual(exportedRecords(delivered), ["after the newer tab"], "the older tab sends only the record the newer tab didn't take");
+
+	newer.online = true;
+	await newer.retry();
+	t.deepEqual(exportedRecords(delivered), ["after the newer tab", "before the newer tab"], "and the newer tab sends the one it took");
+	t.strictEqual(JSON.stringify(delivered).includes("claim"), false, "no export carries what a queue adds to a stored payload");
+	t.end();
+});
+
+test("A tab sharing a storage key with a tab on an older version keeps that tab's backlog, and sends its own though the older tab overwrote it", async t => {
+	const storage = fakeStorage(false);
+	const delivered: { body: any, path: string }[] = [];
+	const key = "@larvit/log:otlp-queue";
+
+	// What an older version stores: a list of the payloads alone.
+	const olderTab = tabOn(fakeStorage(false), []);
+	const olderPayloads = (olderTab.queue.conf.storage as ReturnType<typeof fakeStorage>).data;
+
+	olderTab.log.info("older tab's");
+	await olderTab.queue.flush();
+
+	const olderValue = JSON.stringify(JSON.parse(olderPayloads.get(key) ?? "[]").map((payload: any) => ({ resourceLogs: payload.resourceLogs })));
+	const tab = tabOn(storage, delivered);
+
+	tab.log.info("first");
+	await tab.queue.flush();
+	await waitFor(() => storedRecords(storage).length === 1);
+	storage.data.set(key, olderValue);
+	tab.log.info("second");
+	await waitFor(() => storedRecords(storage).length === 3);
+	t.deepEqual(storedRecords(storage), ["older tab's", "first", "second"], "the write keeps the older tab's payload, ahead of its own");
+
+	const stored: any[] = JSON.parse(storage.data.get(key) ?? "");
+
+	t.ok(stored.every(payload => Array.isArray(payload.resourceLogs)), "and every stored element is still a payload an older version loads");
+
+	storage.data.set(key, olderValue);
+	tab.online = true;
+	await tab.retry();
+	t.deepEqual(exportedRecords(delivered), ["first", "second"], "the tab sends what the older tab's overwrite removed from storage");
+	await nextTurn();
+	t.deepEqual(storedRecords(storage), ["older tab's"], "and leaves the older tab's payload stored");
+	t.end();
+});
+
+test("Queue started on a full stored queue doesn't let storage grow past maxItems", async t => {
+	const storage = fakeStorage(false);
+	const stopped = tabOn(storage, [], { maxItems: 2 });
+
+	stopped.log.info("a");
+	stopped.log.info("b");
+	await stopped.queue.flush();
+
+	const started = tabOn(storage, [], { maxItems: 2 });
+
+	started.log.info("c");
+	await started.queue.flush();
+	await waitFor(() => storedRecords(storage).join() === "b,c");
+	t.deepEqual(storedRecords(storage), ["b", "c"], "the oldest loaded item is dropped from storage too");
+	t.end();
+});
+
 for (const async of [false, true]) {
 	test(`Queue leaves what storage holds alone when its ${async ? "async" : "sync"} getItem throws, and stops writing to it`, async t => {
 		const storage = fakeStorage(async);
@@ -717,7 +871,7 @@ test("Queue restoring under a clock whose setTimeout throws keeps what it restor
 	nodeProcess?.off("unhandledRejection", onNode);
 	globalThis.removeEventListener?.("unhandledrejection", onBrowser);
 
-	t.strictEqual(storage.data.get("@larvit/log:otlp-queue"), stored, "storage still holds the payloads");
+	t.deepEqual(storedRecords(storage), ["held"], "storage still holds the payloads");
 	t.deepEqual(unhandled, [], "no rejection reaches the runtime");
 	t.deepEqual(reports.lines, [{ error: "no timers here", msg: "OTLP queue clock threw, queued items are kept" }], "the failure is reported once");
 	t.end();
@@ -942,9 +1096,16 @@ for (const async of [false, true]) {
 		await after.flush();
 		t.deepEqual(exportedRecords(calls), ["before restart", "after restart"], "leftovers are sent before new records");
 		t.strictEqual(exportedSpans(calls).length, 1, "the persisted span is delivered too");
-		await waitFor(() => storage.data.size === 0);
-		t.strictEqual(storage.data.size, 0, "storage is cleared once everything is delivered");
+		const held = () => storage.data.get("@larvit/log:otlp-queue") ?? "";
+
+		await waitFor(() => !held().includes("restart"));
+		t.strictEqual(/logRecords|spans/.test(held()), false, "storage holds no record or span once everything is delivered");
 		t.deepEqual(afterReports.lines, [], "a readable store is reported nowhere");
+
+		// What is left is the queue's note of the items it took over, for a queue that may still hold them.
+		new Queue({ fetch, otlpHttpBaseURI, report: afterReports.report, storage });
+		await waitFor(() => storage.data.size === 0);
+		t.strictEqual(storage.data.size, 0, "and the next start clears storage");
 		t.end();
 	});
 }

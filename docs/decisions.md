@@ -786,3 +786,54 @@ Audience → Runtimes doesn't require.
 
 A decoder of the count alone would lose the collector's reason, which the JSON report carries.
 Serves README → Goals #6. Valid while the OTLP response messages keep these field numbers.
+
+## Queues sharing a `storage` key each store a `claim` on their payloads, and a queue that starts takes over what is stored
+
+2026-12-11, the implementing agent, under the plan item on two tabs sharing a `storage` key.
+Storage is `getItem`, `setItem` and `removeItem`: no lock, no change event, and nothing that says
+whether another queue still runs. `otlp/queue/queue-storage.ts` therefore keeps who sends what in
+the stored list itself:
+
+- **Each stored payload carries `claim: { owner, seq }`,** where `owner` is a random id per queue and
+  `seq` counts that queue's items. A write reads the key first and replaces only the queue's own
+  payloads, so it keeps another queue's.
+- **A queue that starts takes over everything stored.** It cannot tell a stopped queue's backlog,
+  which nobody else will send, from a running one's. It stores a note beside its items,
+  `{ claim: { owner, took }, resourceLogs: [] }`, where `took` holds the highest `seq` it took from
+  each owner.
+- **A running queue that reads such a note about itself forgets the items it covers.** It reads
+  before each batch and in each write. A note, not the item's absence, tells it: a version before
+  2.7.0 overwrites the key with its own items, and a queue that dropped its items then would lose
+  them.
+- **The stored shape stays one an older 2.x reads.** It is still a list of payloads, under the same
+  key. `isOtlpPayload` passes a payload with an extra key, and one with no log records. Every
+  version since 2.4.0 builds a batch from `resourceLogs` and `resourceSpans` alone, so no version
+  sends a `claim`. An older version that loads a note sends at most one export of no records.
+- **An item stays stored while it is sent,** as "A retried batch may deliver a log record twice"
+  decided. Removing it first would keep a starting queue from sending it again, and would lose
+  every batch in flight when a phone kills the app.
+
+What this leaves, each a duplicate and never a loss between two queues on this version:
+
+- A queue that starts while another's batch is in flight sends that batch too.
+- A queue takes items over and stops before sending them, a third queue starts and removes its
+  note, and the first queue, still running, has not read storage in between: both send them.
+- Two queues read and write the key in the same instant.
+
+One loss remains, of a delay: items taken over by a queue that stops before sending wait for the
+next start, though their first owner still runs. A lease that expires would hand them back, and
+needs a timer in every tab and a threshold with no source to cite.
+
+A tombstone per item was rejected for one note per queue, which stays a few bytes however many
+items it covers. `Math.random` draws `owner`: it guards no secret, and the import direction keeps
+`otlp/` from `tracing/`'s random bytes.
+
+A save reads the key before it writes. Parsing what it read costs more than writing it: a full
+queue's save measured a median of 182 to 205 ms with the parse, against README → Footprint's 200 ms,
+where it measured 120 to 151 ms before this change. So the queue holds the text of its last write, and
+parses only a stored value that differs from it: 151 and 163 ms. The price is that text in memory,
+about 1 MiB for a full queue with `storage`, which README → Footprint's memory budget, measured
+without `storage`, doesn't count. The plan item on save cost builds on this.
+
+Serves README → Goals #3 and #9, and the Audience's offline mobile app. Valid while `QueueStorage`
+has no lock or change event, and while a 2.x before 2.7.0 may share the key.
