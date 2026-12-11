@@ -12,7 +12,6 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  | question | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b67f32113dcc | 2.7.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 4 | 2 | 2 | 6 | 6 | 3 by 5 | 0.6 |
 | 01a264b9-17ce-72fa-8f65-edf007feb91c | 2.8.0 |  | principle | **Let a consumer or a test set what draws the id a `Queue` claims its stored payloads with.** | 2 | 1 | 2 | 3 | 2 | code health by 2 | 2.5 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
@@ -82,33 +81,6 @@ Touches:
 - `release-tooling/test-hermes.mjs`
 - `e2e-tests/run-hermes-tests.mjs`
 - `README.md`: `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b67f32113dcc. Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.
-
-Every tab builds a `Queue` on the same `localStorage` key: each loads another tab's backlog at start,
-then overwrites or removes the key on every change, so offline records go twice and a tab that drains
-first deletes another's backlog. README's "one `Queue` per `key` per process" is advice a web app
-cannot follow. `~/.claude/principles/frontend.md` → Prefer state in the URL first, backend second.
-
-The maintainer moved this item from 3.0.0 to 2.7.0 on 2026-12-09: it fixes a fault and changes
-nothing README → Audience lets only a major change, since the README gives "one `Queue` per `key` per
-process" as advice and calls delivery best-effort. The fix must be additive, so that a tab on an
-older 2.x and a tab on this version can share one `storage` key without either losing or duplicating
-the other's backlog: no new key name, and no change to the stored shape that an older version
-cannot read or safely ignore. A fix that needs either waits for 3.0.0. The item touches
-`otlp/queue/queue-storage.ts`, as does the 2.8.0 item on save cost, which builds on what this one
-leaves, and README → Queue exports says what a restart keeps with several tabs open.
-
-Which parts of `otlp/queue/queue-storage.ts` change is not predictable: the fix may rework how
-`StoredQueue` reads, merges and writes the key, so the list names the whole file.
-
-Touches:
-
-- `otlp/queue/queue-storage.ts`
-- `otlp/queue/queue.ts`: `constructor`, `restore` (small)
-- `tests/otlp.test.ts`
-- `tests/test-doubles.ts`: `fakeStorage` (small)
-- `README.md`: `## Queue exports` (small)
 
 ### 01a264b9-17ce-72fa-8f65-edf007feb91c. Let a consumer or a test set what draws the id a `Queue` claims its stored payloads with.
 
