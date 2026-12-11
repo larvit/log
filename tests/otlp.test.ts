@@ -794,6 +794,7 @@ test("Queue reports a storage that refuses the write at its start, and still sen
 	await tab.retry();
 	t.deepEqual(exportedRecords(delivered), ["stored by a closed tab"], "and the loaded record is sent");
 	await nextTurn();
+	t.deepEqual(JSON.parse(storage.data.get("@larvit/log:otlp-queue") ?? "[]").map((stored: any) => Object.keys(stored.claim)), [["owner", "took"]], "the next write that fits replaces what was stored with the queue's note alone");
 
 	const later = tabOn(storage, delivered);
 
