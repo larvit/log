@@ -667,7 +667,7 @@ test("Queue keeps a batch in storage while it is sent, so a record logged meanwh
 // A tab of a web app: a Queue and a Log on the storage the tabs share. While `tab.online` is false its sends fail,
 // and `delivered` collects what any tab's collector call accepted. `tab.retry()` runs the retry a failed send set up,
 // which a flush() doesn't start early.
-function tabOn(storage: ReturnType<typeof fakeStorage>, delivered: { body: any, path: string }[], conf: { maxItems?: number } = {}) {
+function tabOn(storage: ReturnType<typeof fakeStorage>, delivered: { body: any, path: string }[], conf: { maxItems?: number, report?: (msg: string) => void } = {}) {
 	const tab = { online: false };
 	const { fetch } = fetchRecorder(async (path, body) => {
 		if (!tab.online) {
@@ -679,7 +679,7 @@ function tabOn(storage: ReturnType<typeof fakeStorage>, delivered: { body: any, 
 		return undefined;
 	});
 	const clock = fakeClock();
-	const queue = new Queue({ ...conf, clock, fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: () => {}, storage });
+	const queue = new Queue({ clock, fetch, otlpHttpBaseURI: "http://127.0.0.1:4318", report: () => {}, ...conf, storage });
 
 	return Object.assign(tab, { log: new Log({ clock, otlpQueue: queue, stderr: () => {}, stdout: () => {} }), queue, retry: () => clock.advance(60_000) });
 }
@@ -738,6 +738,96 @@ for (const async of [false, true]) {
 		t.end();
 	});
 }
+
+for (const firstOnline of ["the older tab", "the newer tab"]) {
+	test(`Two tabs sharing a storage key send each of two offline batches once, ${firstOnline} sending first`, async t => {
+		const storage = fakeStorage(false);
+		const delivered: { body: any, path: string }[] = [];
+		const older = tabOn(storage, delivered);
+
+		older.log.info("first batch");
+		await older.queue.flush();
+		older.log.info("second batch");
+		await older.queue.flush();
+		t.strictEqual(JSON.parse(storage.data.get("@larvit/log:otlp-queue") ?? "[]").length, 2, "the older tab stored two payloads");
+
+		const newer = tabOn(storage, delivered);
+
+		await newer.queue.flush();
+		older.online = true;
+		newer.online = true;
+
+		for (const tab of firstOnline === "the older tab" ? [older, newer] : [newer, older]) {
+			await tab.retry();
+		}
+
+		t.deepEqual(exportedRecords(delivered).sort(), ["first batch", "second batch"], "each record reaches the collector once");
+		t.end();
+	});
+}
+
+test("Queue reports a storage that refuses the write at its start, and still sends what it loaded", async t => {
+	const storage = fakeStorage(false);
+	const delivered: { body: any, path: string }[] = [];
+	const closed = tabOn(storage, delivered);
+
+	closed.log.info("stored by a closed tab");
+	await closed.queue.flush();
+
+	const reports: string[] = [];
+	const full = { ...storage, setItem: () => { throw new Error("quota exceeded"); } };
+	const tab = tabOn(full, delivered, { report: msg => reports.push(msg) });
+
+	await tab.queue.flush();
+	t.deepEqual(reports.filter(msg => msg.includes("storage")), ["OTLP queue storage write failed"], "the refused write is reported once");
+	tab.online = true;
+	await tab.retry();
+	t.deepEqual(exportedRecords(delivered), ["stored by a closed tab"], "and the loaded record is sent");
+	t.end();
+});
+
+test("Queue keeps saving its own items beside whatever else its storage key comes to hold", async t => {
+	const key = "@larvit/log:otlp-queue";
+	const storage = fakeStorage(false);
+	const reports: string[] = [];
+	const tab = tabOn(storage, [], { report: msg => reports.push(msg) });
+	const foreign = [null, 5, { claim: null }, { claim: { owner: 7, seq: 1 } }];
+
+	for (const [held, kept] of [["not json", []], ["{\"some\":\"object\"}", []], [JSON.stringify(foreign), foreign]] as const) {
+		storage.data.set(key, held);
+		tab.log.info(`beside ${held}`);
+		await tab.queue.flush();
+		await nextTurn();
+
+		const stored: any[] = JSON.parse(storage.data.get(key) ?? "[]");
+
+		t.deepEqual(stored.filter(payload => !payload?.resourceLogs), kept, `what was not a list is replaced, and a list's other elements stay: ${held}`);
+		t.strictEqual(JSON.stringify(stored).includes(JSON.stringify(`beside ${held}`)), true, "its own record is stored");
+	}
+
+	t.deepEqual(reports.filter(msg => msg.includes("storage")), [], "no save fails");
+	t.end();
+});
+
+test("Queue started on stored payloads whose claim is not one leaves no note of a takeover", async t => {
+	const key = "@larvit/log:otlp-queue";
+	const storage = fakeStorage(false);
+	const closed = tabOn(storage, []);
+
+	closed.log.info("stored");
+	await closed.queue.flush();
+
+	const [payload] = JSON.parse(storage.data.get(key) ?? "[]");
+
+	storage.data.set(key, JSON.stringify([{ ...payload, claim: { owner: 7, seq: 1 } }, { ...payload, claim: { owner: "other", seq: "x" } }]));
+	await tabOn(storage, []).queue.flush();
+
+	const stored: any[] = JSON.parse(storage.data.get(key) ?? "[]");
+
+	t.strictEqual(stored.length, 2, "both payloads are stored again, with no note beside them");
+	t.strictEqual(stored.some(payload => "took" in payload.claim), false, "and no claim names a takeover");
+	t.end();
+});
 
 test("A tab whose backlog a newer tab took over still sends what it logs afterwards", async t => {
 	const storage = fakeStorage(false);

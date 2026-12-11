@@ -47,10 +47,9 @@ const fields = (value: unknown): Record<string, unknown> | undefined =>
 	typeof value === "object" && value !== null ? Object.fromEntries(Object.entries(value)) : undefined;
 
 function claimOf(stored: unknown): Claim | undefined {
-	const claim = fields(fields(stored)?.claim);
-	const owner = claim?.owner;
+	const { owner, seq, took } = fields(fields(stored)?.claim) ?? {};
 
-	return typeof owner === "string" ? { owner, seq: typeof claim?.seq === "number" ? claim.seq : undefined, took: fields(claim?.took) } : undefined;
+	return typeof owner === "string" ? { owner, seq: typeof seq === "number" ? seq : undefined, took: fields(took) } : undefined;
 }
 
 // `writing`: one write runs. `rewriteDue`: one more write follows this one. `unreadable`: a getItem threw, and what storage holds stays untouched, since a
@@ -173,9 +172,8 @@ export class StoredQueue {
 		for (const claim of stored.map(claimOf)) {
 			const upTo = claim?.took?.[this.owner];
 
-			// Only an item this queue has stored can be taken, whatever a note says.
-			if (typeof upTo === "number" && claim?.owner !== this.owner) {
-				this.releasedUpTo = Math.max(this.releasedUpTo, Math.min(upTo, this.numbered - 1));
+			if (typeof upTo === "number") {
+				this.releasedUpTo = Math.max(this.releasedUpTo, upTo);
 			}
 		}
 
@@ -212,10 +210,8 @@ export class StoredQueue {
 				this.took.set(claim.owner, Math.max(claim.seq, this.took.get(claim.owner) ?? 0));
 			}
 
-			const item = { ...payload };
-
-			Reflect.deleteProperty(item, "claim");
-			items.push(withBytes(item));
+			// The claim it carries stays until this queue stores the item under its own.
+			items.push(withBytes(payload));
 		}
 
 		return items;
