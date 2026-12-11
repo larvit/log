@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  | question | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b67f32113dcc | 2.7.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
+| 01a256c9-99f1-7242-b5d9-b67f32113dcc | 2.7.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 4 | 2 | 2 | 6 | 6 | 3 by 5 | 0.6 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
