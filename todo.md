@@ -11,7 +11,6 @@
 | ID | Release | Blocked by | Exempt | Item | L | E | I | R | S | Moves | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  | question | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
-| 01a256c9-99f1-7242-b5d9-b6500c91a39f | 2.7.0 |  |  | **Run the suite on Deno and Bun in CI.** | 2 | 1 | 1 | 2 | 3 | 3 by 5 | 1.4 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
 | 01a256c9-99f1-7242-b5d9-b67f32113dcc | 2.7.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
@@ -66,17 +65,6 @@ Touches:
 - `release-tooling/gate.mjs`
 - `package.json`: lines 10-23 (small)
 - `README.md`: `## Footprint`, `## Development` (small)
-
-### 01a256c9-99f1-7242-b5d9-b6500c91a39f. Run the suite on Deno and Bun in CI.
-
-README → Runtimes says Deno and Bun meet the rule and are not in CI; CI proving more runtimes is Goals #3's signal. Found by the goals principles audit on 2026-10-26.
-
-Touches:
-
-- `.github/workflows/push.yaml`
-- `package.json`: lines 10-23 (small)
-- `release-tooling/test-node.mjs`
-- `README.md`: `## Audience` (small), `## Development` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b65393e87f1d. Run the suite on React Native's Hermes in CI.
 
