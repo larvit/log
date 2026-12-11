@@ -12,6 +12,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  | question | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
+| 01a264c8-4ae4-7621-a9bb-ac1b22d32a07 | 2.8.0 |  | defect | **Keep the footprint check of a log call with OTLP configured from failing a CI run whose code is within budget.** | 1 | 2 | 1 | 2 | 1 | code health by 2 | 4.2 |
 | 01a264b9-17ce-72fa-8f65-edf007feb91c | 2.8.0 |  | principle | **Let a consumer or a test set what draws the id a `Queue` claims its stored payloads with.** | 2 | 1 | 2 | 3 | 2 | code health by 2 | 2.5 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
@@ -81,6 +82,19 @@ Touches:
 - `release-tooling/test-hermes.mjs`
 - `e2e-tests/run-hermes-tests.mjs`
 - `README.md`: `## Development` (small)
+
+### 01a264c8-4ae4-7621-a9bb-ac1b22d32a07. Keep the footprint check of a log call with OTLP configured from failing a CI run whose code is within budget.
+
+`release-tooling/footprint.mjs` times 1000 calls per round for README → Footprint's "≤10 µs with
+OTLP configured" and keeps the fastest round. On 2026-12-11 two CI runs in a row measured 11.04 and
+12.03 µs on a branch whose reruns and other runs measured 8.05 to 8.48 µs, and `main` measured
+9.07 µs. So a slow runner fails the gate with no change in the code, and a rerun passes. Make the
+check hold its figure on such a runner, or the budget say what hardware it is for.
+
+Touches:
+
+- `release-tooling/footprint.mjs`: `fastestNsPerCall`
+- `README.md`: `## Footprint`
 
 ### 01a264b9-17ce-72fa-8f65-edf007feb91c. Let a consumer or a test set what draws the id a `Queue` claims its stored payloads with.
 
