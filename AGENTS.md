@@ -57,6 +57,7 @@ In [docs/decisions.md](docs/decisions.md):
 - A transport is handed a span in a consumer's shape, with millisecond times, and its own copy of each record
 - `log.traceHeaders()` hands on a `tracestate`, each member held to W3C's grammar and to OpenTelemetry JS's two limits
 - A protobuf response's `partialSuccess` is read by a small decoder of two fields
+- Queues sharing a `storage` key each store a `claim` on their payloads, and a queue that starts takes over what is stored
 
 ## Working here
 

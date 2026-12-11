@@ -1180,3 +1180,20 @@ Read most (opens and searches):
 - `AGENTS.md` 2
 - `README.md` 2
 - `docs/reading-cost.md` 2
+
+## Reading cost, chunk c3d2f402e255, finished 2026-12-11T09:45:17Z
+
+124143 new input tokens before the first commit.
+
+Read most (opens and searches):
+
+- `README.md` 4
+- `AGENTS.md` 3
+- `CHANGELOG.md` 3
+- `docs/decisions.md` 3
+- `otlp/queue/queue-storage.ts` 3
+- `release-tooling/gate.mjs` 3
+- `release-tooling/test-node.mjs` 3
+- `otlp/queue/queue.ts` 2
+- `package.json` 2
+- `renovate.json` 2

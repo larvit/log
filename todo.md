@@ -12,7 +12,8 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 01a256c9-99f1-7242-b5d9-b64dea94bf2d | 2.7.0 |  | question | **Check the footprint budget in CI, so the numbers in README → Footprint fail a build instead of going stale.** | 2 | 1 | 1 | 2 | 5 | 5 by 8 | 1.5 |
 | 01a256c9-99f1-7242-b5d9-b65393e87f1d | 2.7.0 |  | principle | **Run the suite on React Native's Hermes in CI.** | 3 | 1 | 1 | 3 | 5 | 3 by 7 | 1.2 |
-| 01a256c9-99f1-7242-b5d9-b67f32113dcc | 2.7.0 |  | principle | **Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.** | 3 | 2 | 2 | 5 | 5 | 3 by 5 | 0.7 |
+| 01a264c8-4ae4-7621-a9bb-ac1b22d32a07 | 2.8.0 |  | defect | **Keep the footprint check of a log call with OTLP configured from failing a CI run whose code is within budget.** | 1 | 2 | 1 | 2 | 1 | code health by 2 | 4.2 |
+| 01a264b9-17ce-72fa-8f65-edf007feb91c | 2.8.0 |  | principle | **Let a consumer or a test set what draws the id a `Queue` claims its stored payloads with.** | 2 | 1 | 2 | 3 | 2 | code health by 2 | 2.5 |
 | 01a256c9-99f1-7242-b5d9-b6472ae8d5cc | 2.8.0 |  | principle | **Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.** | 1 | 2 | 1 | 2 | 1 | code health by 1 | 2.1 |
 | 01a25735-feca-70a8-9942-ea26a923477b | 2.8.0 |  |  | **Keep a full persisted queue's saves from blocking a low-end phone's main thread while an offline app keeps logging.** | 3 | 2 | 2 | 5 | 5 | 5 by 6 | 0.8 |
 | 01a256c9-99f1-7242-b5d9-b66365fbeb98 | 3.0.0 |  | principle | **Make `log.span` and `ended` read-only, and an open span carry no end time.** | 2 | 1 | 1 | 2 | 3 | code health by 4 | 5.0 |
@@ -82,32 +83,38 @@ Touches:
 - `e2e-tests/run-hermes-tests.mjs`
 - `README.md`: `## Development` (small)
 
-### 01a256c9-99f1-7242-b5d9-b67f32113dcc. Keep two tabs of one web app sharing a `storage` key from sending a record twice or deleting each other's backlog.
+### 01a264c8-4ae4-7621-a9bb-ac1b22d32a07. Keep the footprint check of a log call with OTLP configured from failing a CI run whose code is within budget.
 
-Every tab builds a `Queue` on the same `localStorage` key: each loads another tab's backlog at start,
-then overwrites or removes the key on every change, so offline records go twice and a tab that drains
-first deletes another's backlog. README's "one `Queue` per `key` per process" is advice a web app
-cannot follow. `~/.claude/principles/frontend.md` → Prefer state in the URL first, backend second.
-
-The maintainer moved this item from 3.0.0 to 2.7.0 on 2026-12-09: it fixes a fault and changes
-nothing README → Audience lets only a major change, since the README gives "one `Queue` per `key` per
-process" as advice and calls delivery best-effort. The fix must be additive, so that a tab on an
-older 2.x and a tab on this version can share one `storage` key without either losing or duplicating
-the other's backlog: no new key name, and no change to the stored shape that an older version
-cannot read or safely ignore. A fix that needs either waits for 3.0.0. The item touches
-`otlp/queue/queue-storage.ts`, as does the 2.8.0 item on save cost, which builds on what this one
-leaves, and README → Queue exports says what a restart keeps with several tabs open.
-
-Which parts of `otlp/queue/queue-storage.ts` change is not predictable: the fix may rework how
-`StoredQueue` reads, merges and writes the key, so the list names the whole file.
+`release-tooling/footprint.mjs` times 1000 calls per round for README → Footprint's "≤10 µs with
+OTLP configured" and keeps the fastest round. On 2026-12-11 two CI runs in a row measured 11.04 and
+12.03 µs on a branch whose reruns and other runs measured 8.05 to 8.48 µs, and `main` measured
+9.07 µs. So a slow runner fails the gate with no change in the code, and a rerun passes. Make the
+check hold its figure on such a runner, or the budget say what hardware it is for.
 
 Touches:
 
-- `otlp/queue/queue-storage.ts`
-- `otlp/queue/queue.ts`: `constructor`, `restore` (small)
+- `release-tooling/footprint.mjs`: `fastestNsPerCall`
+- `README.md`: `## Footprint`
+
+### 01a264b9-17ce-72fa-8f65-edf007feb91c. Let a consumer or a test set what draws the id a `Queue` claims its stored payloads with.
+
+`StoredQueue` in `otlp/queue/queue-storage.ts` draws `owner`, the id in each stored payload's
+`claim`, from `Math.random`, and no option overrides it. The technical principle "Sane defaults"
+has a library ask for its randomness, and the exception planned for it covers only a default that a
+documented option overrides. So `docs/decisions.md` → "Queues sharing a `storage` key each store a
+`claim` on their payloads, and a queue that starts takes over what is stored" records a departure.
+A test cannot fix `owner` today either: the tests of two queues on one key compare a claim's keys
+and never its value. End the departure with a documented way to override the draw, and reword the
+decision to cite the principle as applied. Filed by the prose pass of the chunk that added the
+claim.
+
+Touches:
+
+- `otlp/queue/queue-storage.ts`: `StoredQueue`
+- `otlp/queue/queue.ts`: `QueueConf`, `Queue`
+- `README.md`: `## Queue exports`
+- `docs/decisions.md`: `` ## Queues sharing a `storage` key each store a `claim` on their payloads, and a queue that starts takes over what is stored ``
 - `tests/otlp.test.ts`
-- `tests/test-doubles.ts`: `fakeStorage` (small)
-- `README.md`: `## Queue exports` (small)
 
 ### 01a256c9-99f1-7242-b5d9-b6472ae8d5cc. Cite "Sane defaults" as applied in the clock and randomness decision, once the principle carries its exception for a library.
 
