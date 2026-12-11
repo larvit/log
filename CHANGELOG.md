@@ -72,6 +72,8 @@ change in your code, now or before 3.0.0.
 
 ### Everything else
 
+- **Bun and Deno are tested in CI.** Every push now runs the suite on Bun 1 and Deno 2, beside Node
+  18 to 26 and Chromium, Firefox and WebKit.
 - **A `Log` hands on the W3C `tracestate` it is given.** Pass the incoming header as the new
   `tracestate` option beside `traceparent`: children inherit it, `log.fetch` sends it,
   `@larvit/log/otel` puts it in the span context, and the new `log.traceHeaders()` returns
