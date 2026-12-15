@@ -72,6 +72,12 @@ change in your code, now or before 3.0.0.
 
 ### Everything else
 
+- **Queues that share a `storage` key, as two tabs of one web app do, no longer send each other's
+  stored items twice or overwrite each other's backlog.** Each queue now writes only its own items
+  beside the others', and a queue that starts takes over what is stored, so a queue still running
+  drops those items. A batch in flight at that moment can still arrive twice, and so can an item
+  stored by a tab on a version before 2.7.0. A save now reads the key before it writes.
+  README → Queue exports has the details.
 - **Bun and Deno are tested in CI.** Every push now runs the suite on Bun 1 and Deno 2, beside Node
   18 to 26 and Chromium, Firefox and WebKit.
 - **A `Log` hands on the W3C `tracestate` it is given.** Pass the incoming header as the new
