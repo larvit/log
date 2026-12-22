@@ -8,7 +8,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 // Renovate bumps each image within its major.
 const NEWEST_NODE_IMAGE = "node:26.15.0-bookworm-slim";
 const OLDER_NODE_IMAGES = ["node:18.20.8-bookworm-slim", "node:20.20.2-bookworm-slim", "node:22.24.0-bookworm-slim", "node:24.24.0-bookworm-slim"];
-const BUN_IMAGE = "oven/bun:1.4.5-debian";
+const BUN_IMAGE = "oven/bun:1.5.0-debian";
 const DENO_IMAGE = "denoland/deno:debian-2.9.9";
 const PACKAGE_FILES = ["index.js", "index.js.map", "otel.js", "otel.js.map", "types"];
 const LIMITS = ["--memory", "4g", "--memory-swap", "4g"];
