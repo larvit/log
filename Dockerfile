@@ -1,6 +1,6 @@
 # Installs the dependencies *inside* the image, so a local run is byte-for-byte the same as CI.
 # release-tooling/gate.mjs passes the newest Node it tests; `npm run test-mutation` builds on this default.
-ARG BASE_IMAGE=node:26.15.0-bookworm-slim
+ARG BASE_IMAGE=node:26.15.1-bookworm-slim
 FROM ${BASE_IMAGE}
 
 # The gate runs the browser suite in Playwright's own image; never let the npm install download browsers.
