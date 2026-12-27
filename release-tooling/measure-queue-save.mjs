@@ -57,7 +57,7 @@ const full = await page.evaluate(async () => {
 	}
 
 	await new Promise(settled => setTimeout(settled, 1000));
-	globalThis.saved = { key: saved.key, payloads: JSON.parse(saved.value) };
+	globalThis.saved = { key: saved.key, payloads: JSON.parse(saved.value), value: saved.value };
 
 	return { chars: saved.value.length, items: globalThis.saved.payloads.length };
 });
@@ -115,9 +115,18 @@ for (const rate of RATES) {
 			globalThis.saved.payloads.push(globalThis.saved.payloads.shift());
 
 			const start = performance.now();
+			// As the queue's save does with no other queue on the key: read what is stored, find it is what the last save
+			// wrote, and write its payloads again, each under its claim.
+			const unchanged = localStorage.getItem(globalThis.saved.key) === globalThis.saved.value;
+			const { owner } = globalThis.saved.payloads[0].claim;
 
-			localStorage.setItem(globalThis.saved.key, JSON.stringify(globalThis.saved.payloads));
+			globalThis.saved.value = JSON.stringify(globalThis.saved.payloads.map((payload, seq) => ({ ...payload, claim: { owner, seq } })));
+			localStorage.setItem(globalThis.saved.key, globalThis.saved.value);
 			durations.push(performance.now() - start);
+
+			if (!unchanged) {
+				throw new Error("the stored value is not what the last save wrote");
+			}
 		}
 
 		return durations.sort((left, right) => left - right);
